@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { weddingBrand } from '@/lib/brand'
 import type { Palette } from '../palette'
 import { type ArtProps, svgUrl, type ThemeArt } from './types'
 
@@ -110,7 +111,7 @@ function Envelope({ palette: p }: ArtProps) {
         <circle cx="264" cy="190" r="9" fill={p.accent} />
         <path d="M248 216q16-20 32 0z" fill={p.second} />
       </Stamp>
-      <Postmark x={214} y={194} r={24} color={p.ink} label="HARI BERSAMA" />
+      <Postmark x={214} y={194} r={24} color={p.ink} label={weddingBrand.toUpperCase()} />
       <g className="env-seal">
         <circle cx="160" cy="164" r="17" fill={p.accent} />
         <path d="M160 174c-8-6-13-10-13-15a6 6 0 0 1 13-2 6 6 0 0 1 13 2c0 5-5 9-13 15z" fill="#fffdf6" />
@@ -136,7 +137,7 @@ function Hero({ palette: p }: ArtProps) {
           <circle cx="320" cy="218" r="10" fill={p.accent} />
           <path d="M300 252q20-24 40 0z" fill={p.second} />
         </Stamp>
-        <Postmark x={270} y={250} r={26} color={p.ink} label="HARI BERSAMA" />
+        <Postmark x={270} y={250} r={26} color={p.ink} label={weddingBrand.toUpperCase()} />
       </g>
       <Stamp x={30} y={540} w={60} h={70} p={p}>
         <path d="M40 596q20-30 40 0z" fill="#7aa36a" />

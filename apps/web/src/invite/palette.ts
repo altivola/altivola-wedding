@@ -1,4 +1,5 @@
 import type { ThemeId } from '@app/api/invitation-model'
+import { weddingBrand } from '@/lib/brand'
 
 export type Palette = {
   /** Page background. */
@@ -173,5 +174,5 @@ export const songs = {
   gymnopedie: { src: '/wedding/gymnopedie.mp3', title: 'Gymnopédie No. 1', artist: 'Erik Satie' },
   'thinking-of-you': { src: '/wedding/thinking-of-you.mp3', title: 'Thinking of You', artist: 'Kevin MacLeod' },
   'love-away': { src: '/wedding/love-away.mp3', title: "Can't Take Our Love Away", artist: 'Josh Woodward' },
-  'selepas-senja': { src: '/wedding/selepas-senja.wav', title: 'Selepas Senja', artist: 'Hari Bersama' },
+  'selepas-senja': { src: '/wedding/selepas-senja.wav', title: 'Selepas Senja', artist: weddingBrand },
 } as const

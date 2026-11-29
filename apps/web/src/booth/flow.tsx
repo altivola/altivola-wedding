@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { Check, ChevronRight, Download, ImagePlus, Images, RotateCcw, Share2, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { mediaUrl } from '@/lib/image'
+import { useLanguage } from '@/lib/language'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 import {
@@ -57,6 +58,7 @@ type Step = 'landing' | 'layout' | 'frame' | 'capture' | 'result'
 type Shot = ShotSource & { url: string }
 
 export function BoothFlow({ data }: { data: GuestData }) {
+  const { say } = useLanguage()
   const names = coupleNames(data.doc)
   const text = useMemo(() => frameText(data.doc), [data.doc])
   const allowed = useMemo(() => allowedFrames(data.booth.frames), [data.booth.frames])
@@ -113,7 +115,10 @@ export function BoothFlow({ data }: { data: GuestData }) {
     return (
       <GuestPage>
         <TopBar title="Photobooth" names={names} onBack={() => setStep('landing')} step="1/4" />
-        <StepTitle title="Pilih layout" text="Mau berapa foto dalam satu cetakan?" />
+        <StepTitle
+          title={say('Pilih susunan foto', 'Choose a layout')}
+          text={say('Tentukan jumlah foto dalam satu cetakan.', 'Choose how many photos to put in your print.')}
+        />
         <fieldset className="grid grid-cols-2 gap-3 pb-4">
           <legend className="sr-only">Layout</legend>
           {layouts.map((item) => (
@@ -137,7 +142,7 @@ export function BoothFlow({ data }: { data: GuestData }) {
               setStep('frame')
             }}
           >
-            Lanjut
+            {say('Lanjut', 'Continue')}
           </PrimaryButton>
         </BottomBar>
       </GuestPage>
@@ -148,7 +153,10 @@ export function BoothFlow({ data }: { data: GuestData }) {
     return (
       <GuestPage>
         <TopBar title="Photobooth" names={names} onBack={() => setStep(fromResult ? 'result' : 'layout')} step="2/4" />
-        <StepTitle title="Pilih frame" text="Frame masih bisa diganti setelah berfoto." />
+        <StepTitle
+          title={say('Pilih bingkai', 'Choose a frame')}
+          text={say('Bingkai bisa diganti setelah berfoto.', 'You can change the frame after taking your photos.')}
+        />
         <FramePicker
           frames={allowed}
           layoutId={layoutId}
@@ -159,7 +167,7 @@ export function BoothFlow({ data }: { data: GuestData }) {
         />
         <BottomBar>
           <PrimaryButton onClick={() => setStep(complete ? 'result' : 'capture')}>
-            {complete ? 'Pakai frame ini' : 'Lanjut'}
+            {complete ? say('Pakai bingkai ini', 'Use this frame') : say('Lanjut', 'Continue')}
           </PrimaryButton>
         </BottomBar>
       </GuestPage>
@@ -225,6 +233,7 @@ function Landing({
   setName: (value: string) => void
   onStart: () => void
 }) {
+  const { say } = useLanguage()
   const demo = data.slug === null
   const open = demo || isOpenNow(data.booth.open, data.doc)
   const text = useMemo(() => frameText(data.doc), [data.doc])
@@ -240,7 +249,10 @@ function Landing({
           <p className="font-mono text-[12px] text-terra uppercase tracking-[0.22em]">Photobooth</p>
           <h1 className="mt-2 font-bold font-display text-[38px] text-ink leading-[1.05]">{names}</h1>
           <p className="mx-auto mt-3 max-w-[340px] text-[15px] text-soft">
-            Ambil foto strip pakai ponselmu, pilih frame, lalu titipkan di album tamu.
+            {say(
+              'Pilih bingkai, ambil foto, lalu titipkan stripnya di album tamu.',
+              'Pick a frame, take your photos, and leave a strip in the guest album.',
+            )}
           </p>
         </div>
 
@@ -263,11 +275,11 @@ function Landing({
           <div className="flex items-start gap-3 rounded-[22px] border border-border bg-white p-4">
             <Sparkles className="mt-0.5 size-5 shrink-0 text-terra" aria-hidden="true" />
             <p className="text-[14px] text-soft">
-              Ini mode coba. Fotomu tidak disimpan ke album mana pun.{' '}
+              {say('Ini contoh. Foto hanya ada di perangkatmu.', 'This is a demo. Photos stay on your device.')}{' '}
               <Link to="/buat" className="font-semibold text-ink underline underline-offset-4">
-                Buat undanganmu
+                {say('Buat undangan', 'Start an invitation')}
               </Link>{' '}
-              untuk membuka photobooth di hari kalian.
+              {say('untuk membuka photobooth di hari H.', 'to open a photo booth for your guests.')}
             </p>
           </div>
         ) : (
@@ -279,9 +291,13 @@ function Landing({
       {open ? (
         <BottomBar>
           <PrimaryButton disabled={!ready} onClick={onStart}>
-            Mulai
+            {say('Mulai foto', 'Start taking photos')}
           </PrimaryButton>
-          {!ready ? <p className="mt-2 text-center text-[13px] text-soft">Isi namamu dulu ya.</p> : null}
+          {!ready ? (
+            <p className="mt-2 text-center text-[13px] text-soft">
+              {say('Isi namamu untuk mulai.', 'Enter your name to get started.')}
+            </p>
+          ) : null}
         </BottomBar>
       ) : null}
     </GuestPage>

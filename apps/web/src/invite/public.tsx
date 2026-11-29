@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useSearch } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { weddingBrand } from '@/lib/brand'
 import { orpc } from '@/lib/orpc'
 import { Invitation } from './render'
 import { Stage } from './stage'
@@ -38,7 +39,7 @@ export function PublicInvitationPage() {
         <div className="stage-message">
           <h1>Undangan tidak ditemukan</h1>
           <p>Periksa lagi link-nya, atau tanyakan ke mempelai.</p>
-          <a href="/">hari bersama</a>
+          <a href="/">{weddingBrand}</a>
         </div>
       </div>
     )

@@ -1,62 +1,79 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { authClient } from '@/lib/auth'
+import { weddingBrand } from '@/lib/brand'
+import { useLanguage } from '@/lib/language'
 import './site.css'
+import './album.css'
 
 export function Wordmark({ light = false }: { light?: boolean }) {
+  const { say } = useLanguage()
   return (
-    <Link to="/" className={`wordmark ${light ? 'is-light' : ''}`} aria-label="Hari Bersama, beranda">
-      hari bersama<span>.</span>
+    <Link
+      to="/"
+      className={`wordmark ${light ? 'is-light' : ''}`}
+      aria-label={`${weddingBrand}, ${say('beranda', 'home')}`}
+    >
+      <svg className="brand-stamp" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="3" width="26" height="26" rx="6" fill="none" stroke="currentColor" />
+        <path
+          d="M9 12h14v10H9zm0 .5 7 5 7-5m-7-5v2m-4-1 1 1m7-1-1 1"
+          fill="none"
+          stroke="currentColor"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {weddingBrand}
     </Link>
   )
 }
 
-const features = [
-  { hash: 'undangan', title: 'Undangan digital', text: 'Satu link untuk RSVP, ucapan, dan daftar tamu.' },
-  { hash: 'photobooth', title: 'Photobooth', text: 'Foto strip berbingkai dari HP setiap tamu.' },
-  { hash: 'kamera', title: 'Kamera sekali pakai', text: '24 jepretan per tamu, album dibuka belakangan.' },
-  { hash: 'check-in', title: 'Check-in QR', text: 'Tanpa buku tamu. Scan, lalu tamu masuk.' },
-]
+export function LanguageSwitch() {
+  const { language, setLanguage, say } = useLanguage()
+  return (
+    <fieldset className="album-language">
+      <legend className="sr-only">{say('Bahasa situs', 'Site language')}</legend>
+      {(['id', 'en'] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-label={value === 'id' ? 'Bahasa Indonesia' : 'English'}
+          aria-pressed={language === value}
+          onClick={() => setLanguage(value)}
+        >
+          {value.toUpperCase()}
+        </button>
+      ))}
+    </fieldset>
+  )
+}
 
 export function SiteNav() {
   const { data: session } = authClient.useSession()
+  const { say } = useLanguage()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
   return (
-    <header className={`site-nav ${scrolled ? 'is-scrolled' : ''}`}>
+    <header className="site-nav album-nav">
       <div className="site-wrap site-nav-row">
         <Wordmark />
-        <nav className="site-links" aria-label="Utama">
-          <details className="site-menu">
-            <summary>Fitur</summary>
-            <div className="site-menu-panel">
-              {features.map((feature) => (
-                <Link key={feature.hash} to="/" hash={feature.hash}>
-                  <strong>{feature.title}</strong>
-                  <span>{feature.text}</span>
-                </Link>
-              ))}
-            </div>
-          </details>
-          <Link to="/tema">Tema</Link>
+        <nav className="site-links" aria-label={say('Utama', 'Main')}>
+          <Link to="/" hash="undangan">
+            {say('Cara kerja', 'How it works')}
+          </Link>
+          <Link to="/tema">{say('Desain undangan', 'Invitation designs')}</Link>
           <Link to="/" hash="faq">
             FAQ
           </Link>
         </nav>
         <div className="site-nav-actions">
+          <LanguageSwitch />
           {session ? (
             <Link to="/studio" className="site-button is-dark is-small">
               Studio
             </Link>
           ) : (
             <Link to="/login" className="site-button is-dark is-small">
-              Masuk
+              {say('Masuk', 'Sign in')}
             </Link>
           )}
           <button
@@ -64,6 +81,7 @@ export function SiteNav() {
             className="site-burger"
             aria-label="Menu"
             aria-expanded={open}
+            aria-controls="album-mobile-menu"
             onClick={() => setOpen(!open)}
           >
             <span />
@@ -72,64 +90,61 @@ export function SiteNav() {
         </div>
       </div>
       {open && (
-        <div className="site-mobile-menu">
-          {features.map((feature) => (
-            <Link key={feature.hash} to="/" hash={feature.hash} onClick={() => setOpen(false)}>
-              {feature.title}
-            </Link>
-          ))}
+        <nav id="album-mobile-menu" className="site-mobile-menu" aria-label={say('Utama', 'Main')}>
+          <Link to="/" hash="undangan" onClick={() => setOpen(false)}>
+            {say('Cara kerja', 'How it works')}
+          </Link>
           <Link to="/tema" onClick={() => setOpen(false)}>
-            Tema
+            {say('Desain undangan', 'Invitation designs')}
           </Link>
           <Link to="/" hash="faq" onClick={() => setOpen(false)}>
             FAQ
           </Link>
-          <Link to="/buat" className="site-button is-dark" onClick={() => setOpen(false)}>
-            Buat undangan
-          </Link>
-        </div>
+        </nav>
       )}
     </header>
   )
 }
 
 export function SiteFooter() {
+  const { say, language } = useLanguage()
   return (
     <footer className="site-footer">
       <div className="site-wrap site-footer-grid">
         <div className="site-footer-brand">
           <Wordmark light />
-          <p>Undangan, photobooth, dan kamera sekali pakai untuk hari yang layak dikenang.</p>
+          <p>
+            {say(
+              'Undangan pernikahan dan foto dari orang-orang yang merayakannya bersamamu.',
+              'Wedding invitations and photos from the people who celebrate with you.',
+            )}
+          </p>
         </div>
         <div>
-          <h3>Jelajahi</h3>
-          <Link to="/tema">Tema</Link>
-          <Link to="/buat">Buat undangan</Link>
+          <h3>{say('Undangan', 'Invitations')}</h3>
+          <Link to="/tema">{say('Pilih desain', 'Browse designs')}</Link>
+          <Link to="/buat">{say('Mulai undangan', 'Start an invitation')}</Link>
           <Link to="/" hash="faq">
             FAQ
           </Link>
         </div>
         <div>
-          <h3>Coba</h3>
+          <h3>{say('Lihat cara kerjanya', 'Try it out')}</h3>
           <Link to="/coba/booth">Photobooth</Link>
-          <Link to="/coba/kamera">Kamera sekali pakai</Link>
-          <Link to="/tema/$theme" params={{ theme: 'kawung' }}>
-            Contoh undangan
+          <Link to="/coba/kamera">{say('Kamera film digital', 'Digital film camera')}</Link>
+          <Link to="/tema/$theme" params={{ theme: 'sawah' }} search={{ lang: language }}>
+            {say('Contoh undangan', 'Sample invitation')}
           </Link>
         </div>
         <div>
           <h3>Altivola</h3>
-          <a href="https://www.altivola.workers.dev" target="_blank" rel="noreferrer">
-            Produk lain
-          </a>
-          <a href="https://github.com/altivola/altivola-wedding" target="_blank" rel="noreferrer">
-            Kode sumber
-          </a>
+          <a href="https://www.altivola.workers.dev">{say('Produk lain', 'Other products')}</a>
+          <a href="https://github.com/altivola/altivola-wedding">{say('Kode sumber', 'Source code')}</a>
         </div>
       </div>
       <div className="site-wrap site-footer-bottom">
-        <span>Hari Bersama, bagian dari Altivola</span>
-        <span>Dibuat di Indonesia</span>
+        <span>{weddingBrand} · Altivola</span>
+        <span>{say('Dibuat di Indonesia', 'Made in Indonesia')}</span>
       </div>
     </footer>
   )

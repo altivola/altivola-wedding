@@ -1,3 +1,4 @@
+import type { Lang } from '@app/api/invitation-model'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cn } from 'cn'
 import { useMemo, useState } from 'react'
@@ -12,14 +13,16 @@ type Guest = Awaited<ReturnType<typeof client.invitations.guests>>[number]
 type Filter = 'all' | 'yes' | 'no' | 'none'
 
 const templateKey = 'hb-wa-template'
-const defaultTemplate =
-  'Halo {nama}!\n\nDengan penuh syukur, kami mengundangmu ke pernikahan {mempelai}.\n\nBuka undangannya di sini:\n{link}\n\nSampai jumpa di hari bahagia kami.'
+const defaultTemplate = {
+  id: 'Hai {nama}! Kami ingin kamu ikut merayakan pernikahan {mempelai}.\n\nJadwal dan konfirmasi hadir ada di undangan ini:\n{link}\n\nSampai jumpa!',
+  en: 'Hi {nama}! We’d love for you to join us for the wedding of {mempelai}.\n\nYou’ll find the details and RSVP here:\n{link}\n\nSee you there!',
+}
 
-function readTemplate() {
+function readTemplate(lang: Lang) {
   try {
-    return localStorage.getItem(templateKey) ?? defaultTemplate
+    return localStorage.getItem(`${templateKey}-${lang}`) ?? localStorage.getItem(templateKey)
   } catch {
-    return defaultTemplate
+    return null
   }
 }
 
@@ -324,7 +327,9 @@ function GuestList() {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<string[]>([])
   const [editing, setEditing] = useState<Guest | null>(null)
-  const [template, setTemplate] = useState(readTemplate)
+  const [editedTemplate, setTemplate] = useState<{ lang: Lang; text: string } | null>(null)
+  const template =
+    (editedTemplate?.lang === doc.lang ? editedTemplate.text : readTemplate(doc.lang)) ?? defaultTemplate[doc.lang]
   const [showTemplate, setShowTemplate] = useState(false)
   const reload = () =>
     queryClient.invalidateQueries({ queryKey: orpc.invitations.guests.key({ input: { id: invitation.id } }) })
@@ -421,9 +426,9 @@ function GuestList() {
               rows={6}
               value={template}
               onChange={(event) => {
-                setTemplate(event.target.value)
+                setTemplate({ lang: doc.lang, text: event.target.value })
                 try {
-                  localStorage.setItem(templateKey, event.target.value)
+                  localStorage.setItem(`${templateKey}-${doc.lang}`, event.target.value)
                 } catch {
                   // The template still works for this session.
                 }

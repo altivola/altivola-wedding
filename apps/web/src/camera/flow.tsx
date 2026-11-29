@@ -18,6 +18,7 @@ import {
   useCamera,
   useGuestName,
 } from '@/booth/shared'
+import { useLanguage } from '@/lib/language'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 import { cropFrame, type FilmId, filmIds, filmOf, filmSamples, isFilmId } from './films'
@@ -231,6 +232,7 @@ function Landing({
   roll: Roll | null
   onNext: () => void
 }) {
+  const { say } = useLanguage()
   const demo = data.slug === null
   const open = demo || isOpenNow(data.camera.open, data.doc)
   const shots = demo ? demoShots : data.camera.shots
@@ -241,20 +243,28 @@ function Landing({
     <GuestPage>
       <div className="flex flex-1 flex-col gap-6 pt-10 pb-4">
         <div className="text-center">
-          <p className="font-mono text-[12px] text-terra uppercase tracking-[0.22em]">Kamera sekali pakai</p>
+          <p className="font-mono text-[12px] text-terra uppercase tracking-[0.22em]">
+            {say('Kamera film digital', 'Digital film camera')}
+          </p>
           <h1 className="mt-2 font-bold font-display text-[38px] text-ink leading-[1.05]">{names}</h1>
           <p className="mx-auto mt-3 max-w-[340px] text-[15px] text-soft">
-            Satu rol isi {shots} jepretan. Tanpa preview, semua foto dicuci jadi album bersama.
+            {say(
+              `Satu rol, ${shots} jepretan. Hasilnya muncul saat album dibuka.`,
+              `One roll, ${shots} shots. See the photos when the album opens.`,
+            )}
           </p>
         </div>
         <CameraArt />
         {demo ? (
           <p className="rounded-[22px] border border-border bg-white p-4 text-[14px] text-soft">
-            Ini mode coba dengan rol isi {demoShots}. Fotomu tidak diunggah ke mana pun.{' '}
+            {say(
+              `Ini contoh dengan ${demoShots} jepretan. Foto hanya ada di perangkatmu.`,
+              `Try a roll with ${demoShots} shots. Photos stay on your device.`,
+            )}{' '}
             <Link to="/buat" className="font-semibold text-ink underline underline-offset-4">
-              Buat undanganmu
+              {say('Buat undangan', 'Start an invitation')}
             </Link>{' '}
-            untuk membagikan kamera ini ke tamu.
+            {say('untuk membagikan kamera ini ke tamu.', 'to give your guests a camera roll.')}
           </p>
         ) : (
           <CameraAlbumCard slug={data.slug as string} />
@@ -282,9 +292,13 @@ function Landing({
       {open ? (
         <BottomBar>
           <PrimaryButton disabled={!ready} onClick={onNext}>
-            {resume ? 'Lanjut memotret' : 'Lanjut'}
+            {resume ? say('Lanjut memotret', 'Keep shooting') : say('Pilih film', 'Choose your film')}
           </PrimaryButton>
-          {!ready ? <p className="mt-2 text-center text-[13px] text-soft">Isi namamu dulu ya.</p> : null}
+          {!ready ? (
+            <p className="mt-2 text-center text-[13px] text-soft">
+              {say('Isi namamu untuk mulai.', 'Enter your name to get started.')}
+            </p>
+          ) : null}
         </BottomBar>
       ) : null}
     </GuestPage>
@@ -396,20 +410,27 @@ function FilmStage({
   onBack: () => void
   onStart: () => void
 }) {
+  const { say } = useLanguage()
   const info = filmOf(film)
   return (
     <div className="cam-screen">
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4">
-        <DarkHeader title="Kamera sekali pakai" names={names} onBack={onBack} />
+        <DarkHeader title={say('Kamera film digital', 'Digital film camera')} names={names} onBack={onBack} />
         <div className="flex flex-col gap-5 pt-4 pb-4">
           <div>
             <h1 className="font-display font-semibold text-[26px] leading-tight">
-              {demo ? 'Pilih film' : 'Film untuk rolmu'}
+              {demo ? say('Pilih film', 'Choose a film') : say('Film untuk rolmu', 'Your film')}
             </h1>
             <p className="mt-1 text-[15px] text-white/65">
               {demo
-                ? 'Di undangan asli, pengantin yang memilih filmnya.'
-                : `Pengantin memilih film ini. Rolmu isi ${shots} jepretan.`}
+                ? say(
+                    'Di acara sungguhan, mempelai yang memilih filmnya.',
+                    'At a real wedding, the couple chooses the film.',
+                  )
+                : say(
+                    `Mempelai memilih film ini. Kamu punya ${shots} jepretan.`,
+                    `The couple chose this film. You have ${shots} shots.`,
+                  )}
             </p>
           </div>
           {demo ? (
@@ -463,7 +484,7 @@ function FilmStage({
             onClick={onStart}
             className="inline-flex h-13 w-full items-center justify-center rounded-full bg-[#f4f1ea] px-6 font-semibold text-[15px] text-ink outline-none transition focus-visible:ring-[3px] focus-visible:ring-[var(--hb-kunyit)] active:scale-[0.98] disabled:opacity-50"
           >
-            {busy ? 'Menyiapkan rol...' : 'Mulai memotret'}
+            {busy ? say('Menyiapkan rol…', 'Getting your roll ready…') : say('Mulai memotret', 'Start shooting')}
           </button>
         </div>
       </div>

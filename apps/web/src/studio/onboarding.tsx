@@ -2,27 +2,24 @@ import { isThemeId, type Lang, type ThemeId, themes } from '@app/api/invitation-
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { useEffect, useState } from 'react'
+import { weddingBrand } from '@/lib/brand'
 import { rememberDraft, setActiveDraft } from '@/lib/drafts'
+import { useLanguage } from '@/lib/language'
 import { client, errorMessage } from '@/lib/orpc'
-import { HeroDoodle } from '@/site/doodles'
+import { LanguageSwitch } from '@/site/layout'
 import { ThemeCard, ThemeFilters, useThemeFilter } from '@/site/theme-grid'
 import { Icon } from './icons'
 import './studio.css'
 
-const kinds = [
-  { id: 'wedding', title: 'Pernikahan', text: 'Rayakan hari besarmu bersama orang tersayang', ready: true },
-  { id: 'birthday', title: 'Ulang tahun', text: 'Segera hadir', ready: false },
-  { id: 'office', title: 'Acara kantor', text: 'Segera hadir', ready: false },
-] as const
-
-const stepNames = ['Jenis', 'Tema', 'Mempelai'] as const
-
 export function OnboardingPage() {
-  const { tema } = useSearch({ from: '/buat' })
+  const { language, say } = useLanguage()
+  const { tema, lang: defaultLanguage } = useSearch({ from: '/buat' })
+  const stepNames = [say('Desain', 'Design'), say('Nama', 'Names')]
   const navigate = useNavigate()
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(tema && isThemeId(tema) ? 1 : 0)
   const [theme, setTheme] = useState<ThemeId | null>(tema && isThemeId(tema) ? tema : null)
-  const [lang, setLang] = useState<Lang>('id')
+  const [selectedLanguage, setInvitationLanguage] = useState<Lang | undefined>(defaultLanguage)
+  const lang = selectedLanguage ?? language
   const [bride, setBride] = useState('')
   const [groom, setGroom] = useState('')
   const [busy, setBusy] = useState(false)
@@ -31,10 +28,10 @@ export function OnboardingPage() {
   const { list, filters } = useThemeFilter()
 
   useEffect(() => {
-    document.title = 'Buat undangan · Hari Bersama'
-  }, [])
+    document.title = `${language === 'en' ? 'Start your invitation' : 'Mulai undangan'} · ${weddingBrand}`
+  }, [language])
 
-  const canContinue = step === 0 || (step === 1 && theme) || (step === 2 && bride.trim() && groom.trim())
+  const canContinue = step === 0 ? Boolean(theme) : Boolean(bride.trim() && groom.trim())
 
   const start = async () => {
     if (!theme) return
@@ -55,8 +52,7 @@ export function OnboardingPage() {
   if (done) {
     return (
       <div className="ob-done">
-        <HeroDoodle className="ob-done-art" />
-        <h1>Siap! Undanganmu sedang disiapkan.</h1>
+        <h1>{say('Drafmu hampir siap.', 'Your draft is almost ready.')}</h1>
       </div>
     )
   }
@@ -67,11 +63,12 @@ export function OnboardingPage() {
         <button
           type="button"
           className="st-icon-button"
-          aria-label="Kembali"
+          aria-label={say('Kembali', 'Back')}
           onClick={() => (step === 0 ? navigate({ to: '/' }) : setStep(step - 1))}
         >
           <Icon name="back" />
         </button>
+        <LanguageSwitch />
         <span className="ob-count">
           {step + 1}/{stepNames.length}
         </span>
@@ -83,33 +80,17 @@ export function OnboardingPage() {
       </div>
       <main className="ob-body">
         <p className="ob-kicker">
-          Langkah {step + 1} dari {stepNames.length} · {stepNames[step]}
+          {say('Langkah', 'Step')} {step + 1} {say('dari', 'of')} {stepNames.length} · {stepNames[step]}
         </p>
         {step === 0 && (
           <>
-            <h1>Mau bikin undangan apa?</h1>
-            <p className="ob-lead">Pilih jenis undangannya. Akun baru dibutuhkan saat kamu menyimpan.</p>
-            <div className="ob-kinds">
-              {kinds.map((kind) => (
-                <button
-                  key={kind.id}
-                  type="button"
-                  className={cn('ob-kind', kind.id === 'wedding' && 'is-on')}
-                  disabled={!kind.ready}
-                  onClick={() => setStep(1)}
-                >
-                  <span className="ob-kind-art">{kind.id === 'wedding' ? <HeroDoodle /> : <span>Segera</span>}</span>
-                  <strong>{kind.title}</strong>
-                  <small>{kind.text}</small>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <h1>Pilih tampilan</h1>
-            <p className="ob-lead">Pilih satu tema. Semua warna, foto, dan kata masih bisa kamu ubah nanti.</p>
+            <h1>{say('Pilih desain undangan', 'Choose an invitation design')}</h1>
+            <p className="ob-lead">
+              {say(
+                'Pilih desain untuk drafmu. Warna, foto, dan teks bisa diubah nanti.',
+                'Choose a design for your draft. You can change its colors, photos, and wording later.',
+              )}
+            </p>
             <ThemeFilters {...filters} />
             <div className="ob-themes">
               {list.map((item) => (
@@ -117,7 +98,7 @@ export function OnboardingPage() {
                   key={item.id}
                   theme={item}
                   action={{
-                    label: theme === item.id ? 'Terpilih' : 'Pilih',
+                    label: theme === item.id ? say('Terpilih', 'Selected') : say('Pilih', 'Select'),
                     selected: theme === item.id,
                     onClick: () => setTheme(item.id),
                   }}
@@ -125,7 +106,7 @@ export function OnboardingPage() {
               ))}
             </div>
             <div className="ob-lang">
-              <span>Bahasa teks bawaan</span>
+              <span>{say('Bahasa undangan untuk tamu', 'Language guests will see')}</span>
               <div className="st-segment">
                 {(
                   [
@@ -133,7 +114,12 @@ export function OnboardingPage() {
                     ['en', 'English'],
                   ] as const
                 ).map(([value, label]) => (
-                  <button key={value} type="button" aria-pressed={lang === value} onClick={() => setLang(value)}>
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={lang === value}
+                    onClick={() => setInvitationLanguage(value)}
+                  >
                     {label}
                   </button>
                 ))}
@@ -141,10 +127,15 @@ export function OnboardingPage() {
             </div>
           </>
         )}
-        {step === 2 && (
+        {step === 1 && (
           <>
-            <h1>Ceritakan tentang mempelai</h1>
-            <p className="ob-lead">Cukup nama panggilan dulu. Nama lengkap dan orang tua bisa diisi di builder.</p>
+            <h1>{say('Siapa yang akan menikah?', 'Who’s getting married?')}</h1>
+            <p className="ob-lead">
+              {say(
+                'Mulai dengan nama panggilan. Nama lengkap dan nama orang tua bisa ditambahkan di Studio.',
+                'Start with your first names. You can add full names and family details in Studio.',
+              )}
+            </p>
             <form
               className="ob-names"
               onSubmit={(event) => {
@@ -153,7 +144,7 @@ export function OnboardingPage() {
               }}
             >
               <label className="st-label">
-                Nama panggilan mempelai wanita
+                {say('Nama panggilan mempelai wanita', 'Bride’s first name')}
                 <input
                   className="st-input is-large"
                   value={bride}
@@ -162,7 +153,7 @@ export function OnboardingPage() {
                 />
               </label>
               <label className="st-label">
-                Nama panggilan mempelai pria
+                {say('Nama panggilan mempelai pria', 'Groom’s first name')}
                 <input
                   className="st-input is-large"
                   value={groom}
@@ -178,20 +169,20 @@ export function OnboardingPage() {
       </main>
       <footer className="ob-foot">
         <span className="ob-summary">
-          {step >= 1 && theme ? `Tema: ${themes.find((item) => item.id === theme)?.name}` : ''}
+          {theme ? `${say('Desain', 'Design')} · ${themes.find((item) => item.id === theme)?.name}` : ''}
         </span>
-        {step < 2 ? (
+        {step < 1 ? (
           <button
             type="button"
             className="st-button is-dark is-large"
             disabled={!canContinue}
             onClick={() => setStep(step + 1)}
           >
-            Lanjut
+            {say('Lanjut', 'Continue')}
           </button>
         ) : (
           <button type="button" className="st-button is-dark is-large" disabled={!canContinue || busy} onClick={start}>
-            {busy ? 'Menyiapkan...' : 'Mulai bikin'}
+            {busy ? say('Menyiapkan draf…', 'Creating your draft…') : say('Buat draf', 'Create draft')}
           </button>
         )}
       </footer>

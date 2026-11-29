@@ -42,7 +42,7 @@ const cameraDemoRoute = createRoute({
 export const onboardingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/buat',
-  validateSearch: z.object({ tema: z.string().optional() }),
+  validateSearch: z.object({ tema: z.string().optional(), lang: z.enum(['id', 'en']).optional() }),
   component: lazyRouteComponent(() => import('./studio/onboarding'), 'OnboardingPage'),
 })
 

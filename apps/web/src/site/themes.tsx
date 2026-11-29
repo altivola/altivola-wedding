@@ -1,21 +1,28 @@
 import { useEffect } from 'react'
+import { weddingBrand } from '@/lib/brand'
+import { useLanguage } from '@/lib/language'
 import { SiteFooter, SiteNav } from './layout'
+import './album.css'
 import { ThemeCard, ThemeFilters, useThemeFilter } from './theme-grid'
 
 export function ThemesPage() {
+  const { language, say } = useLanguage()
   const { list, filters } = useThemeFilter()
   useEffect(() => {
-    document.title = 'Tema undangan · Hari Bersama'
-  }, [])
+    document.title = `${language === 'en' ? 'Invitation designs' : 'Desain undangan'} · ${weddingBrand}`
+  }, [language])
   return (
-    <div className="site">
+    <div className="site album-site">
       <SiteNav />
       <main className="site-section">
         <div className="site-wrap">
           <div className="section-head">
-            <h1 className="display-2">Semua tema</h1>
+            <h1 className="display-2">{say('Pilih desain undangan', 'Find your invitation design')}</h1>
             <p>
-              Setiap tema punya amplop, ilustrasi, bingkai foto, dan frame photobooth sendiri. Semuanya bisa kamu ubah.
+              {say(
+                'Buka contohnya untuk melihat amplop, ilustrasi, dan bingkai fotonya. Pilih desain yang paling cocok dengan kalian.',
+                'Open a sample to see its envelope, illustrations, and photo frames. Then choose the one that feels like you.',
+              )}
             </p>
           </div>
           <ThemeFilters {...filters} />
@@ -24,7 +31,9 @@ export function ThemesPage() {
               <ThemeCard key={theme.id} theme={theme} />
             ))}
           </div>
-          {list.length === 0 && <p className="site-muted">Tidak ada tema yang cocok.</p>}
+          {list.length === 0 && (
+            <p className="site-muted">{say('Tidak ada desain yang cocok.', 'No designs match your search.')}</p>
+          )}
         </div>
       </main>
       <SiteFooter />

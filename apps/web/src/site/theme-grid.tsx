@@ -1,16 +1,16 @@
 import { type Collection, type ThemeId, themes } from '@app/api/invitation-model'
 import { Link } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
+import { useLanguage } from '@/lib/language'
 import { ThemeThumb } from './theme-thumb'
 import './site.css'
 
-const collectionLabels: Record<Collection | 'all', string> = {
-  all: 'Semua',
-  klasik: 'Klasik',
-  ilustrasi: 'Ilustrasi',
-  ceria: 'Ceria',
-}
-
+const collectionLabels = {
+  all: ['Semua', 'All'],
+  klasik: ['Klasik', 'Classic'],
+  ilustrasi: ['Ilustrasi', 'Illustrated'],
+  ceria: ['Ceria', 'Playful'],
+} as const
 type Sort = 'rekomendasi' | 'nama'
 
 export function ThemeFilters({
@@ -28,10 +28,11 @@ export function ThemeFilters({
   sort: Sort
   setSort: (value: Sort) => void
 }) {
+  const { say } = useLanguage()
   return (
     <div className="theme-filters">
       <fieldset className="theme-chips">
-        <legend className="sr-only">Koleksi</legend>
+        <legend className="sr-only">{say('Koleksi', 'Collections')}</legend>
         {(Object.keys(collectionLabels) as (Collection | 'all')[]).map((value) => (
           <button
             key={value}
@@ -40,7 +41,7 @@ export function ThemeFilters({
             aria-pressed={collection === value}
             onClick={() => setCollection(value)}
           >
-            {collectionLabels[value]}
+            {say(collectionLabels[value][0], collectionLabels[value][1])}
             <span className="chip-count">
               {value === 'all' ? themes.length : themes.filter((theme) => theme.collection === value).length}
             </span>
@@ -52,12 +53,16 @@ export function ThemeFilters({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari tema"
-          aria-label="Cari tema"
+          placeholder={say('Cari desain', 'Search designs')}
+          aria-label={say('Cari desain', 'Search designs')}
         />
-        <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label="Urutkan">
-          <option value="rekomendasi">Urutkan: rekomendasi</option>
-          <option value="nama">Urutkan: nama</option>
+        <select
+          value={sort}
+          onChange={(event) => setSort(event.target.value as Sort)}
+          aria-label={say('Urutkan', 'Sort by')}
+        >
+          <option value="rekomendasi">{say('Rekomendasi', 'Recommended')}</option>
+          <option value="nama">{say('Nama', 'Name')}</option>
         </select>
       </div>
     </div>
@@ -65,6 +70,7 @@ export function ThemeFilters({
 }
 
 export function useThemeFilter() {
+  const { language } = useLanguage()
   const [collection, setCollection] = useState<Collection | 'all'>('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<Sort>('rekomendasi')
@@ -73,10 +79,13 @@ export function useThemeFilter() {
     const filtered = themes.filter(
       (theme) =>
         (collection === 'all' || theme.collection === collection) &&
-        (!needle || `${theme.name} ${theme.blurb.id} ${theme.collection}`.toLowerCase().includes(needle)),
+        (!needle ||
+          `${theme.name} ${theme.blurb[language]} ${collectionLabels[theme.collection].join(' ')}`
+            .toLowerCase()
+            .includes(needle)),
     )
     return sort === 'nama' ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : filtered
-  }, [collection, query, sort])
+  }, [collection, language, query, sort])
   return { list, filters: { collection, setCollection, query, setQuery, sort, setSort } }
 }
 
@@ -87,26 +96,34 @@ export function ThemeCard({
   theme: (typeof themes)[number]
   action?: { label: string; onClick: () => void; selected?: boolean }
 }) {
+  const { language, say } = useLanguage()
   return (
     <article className={`theme-card ${action?.selected ? 'is-selected' : ''}`}>
       <div className="theme-card-art">
-        <ThemeThumb theme={theme.id as ThemeId} />
-        <span className="theme-card-tag">{collectionLabels[theme.collection]}</span>
+        <ThemeThumb theme={theme.id as ThemeId} language={language} />
+        <span className="theme-card-tag">
+          {say(collectionLabels[theme.collection][0], collectionLabels[theme.collection][1])}
+        </span>
       </div>
       <div className="theme-card-body">
         <h3>{theme.name}</h3>
-        <p>{theme.blurb.id}</p>
+        <p>{theme.blurb[language]}</p>
         <div className="theme-card-actions">
-          <Link to="/tema/$theme" params={{ theme: theme.id }} className="site-button is-ghost">
-            Pratinjau
+          <Link
+            to="/tema/$theme"
+            params={{ theme: theme.id }}
+            search={{ lang: language }}
+            className="site-button is-ghost"
+          >
+            {say('Lihat contoh', 'View sample')}
           </Link>
           {action ? (
             <button type="button" className="site-button is-dark" onClick={action.onClick}>
               {action.label}
             </button>
           ) : (
-            <Link to="/buat" search={{ tema: theme.id }} className="site-button is-dark">
-              Pakai tema
+            <Link to="/buat" search={{ tema: theme.id, lang: language }} className="site-button is-dark">
+              {say('Pakai desain', 'Use design')}
             </Link>
           )}
         </div>

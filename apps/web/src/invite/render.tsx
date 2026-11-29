@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { weddingBrand } from '@/lib/brand'
 import { mediaUrl } from '@/lib/image'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
@@ -70,20 +71,20 @@ const copy = {
     hours: 'jam',
     minutes: 'menit',
     seconds: 'detik',
-    today: 'Hari ini harinya!',
+    today: 'Sampai jumpa hari ini!',
     seeAll: (count: number) => `Lihat semua ${count} foto`,
     decline: 'Maaf, tidak bisa',
-    attendingAsk: (name: string) => `Bisa hadir, ${name}?`,
+    attendingAsk: (name: string) => `${name}, kami tunggu kabar kehadiranmu.`,
     people: 'Jumlah yang datang',
     send: 'Kirim',
     yourName: 'Nama kamu',
     yourWish: 'Tulis ucapan dan doa',
     wishes: (count: number) => `${count} ucapan`,
     noWishes: 'Belum ada ucapan. Jadilah yang pertama.',
-    rsvpYes: (party: number) => `Kamu akan hadir bersama ${party} orang.`,
+    rsvpYes: (party: number) => `Kehadiran dikonfirmasi untuk ${party} orang.`,
     rsvpNo: 'Kamu tidak bisa hadir. Terima kasih sudah mengabari.',
     change: 'Ubah jawaban',
-    qr: 'Tunjukkan kode ini di meja tamu',
+    qr: 'Tunjukkan kode ini saat tiba',
     privateLink: 'Konfirmasi kehadiran ada di link pribadi dari mempelai.',
     preview: 'Ini pratinjau. Tamu bisa membalas di undangan yang sudah terbit.',
     copy: 'Salin',
@@ -109,17 +110,17 @@ const copy = {
     today: 'Today is the day!',
     seeAll: (count: number) => `View all ${count} photos`,
     decline: "Can't make it",
-    attendingAsk: (name: string) => `Can you come, ${name}?`,
+    attendingAsk: (name: string) => `${name}, let us know if you can make it.`,
     people: 'How many are coming',
     send: 'Send',
     yourName: 'Your name',
     yourWish: 'Write your wishes',
     wishes: (count: number) => `${count} wishes`,
     noWishes: 'No wishes yet. Be the first.',
-    rsvpYes: (party: number) => `You are coming with ${party} people.`,
+    rsvpYes: (party: number) => `Attendance confirmed for ${party}.`,
     rsvpNo: "You can't make it. Thank you for letting us know.",
     change: 'Change reply',
-    qr: 'Show this code at the guest desk',
+    qr: 'Show this code when you arrive',
     privateLink: 'Replies use the personal link from the couple.',
     preview: 'This is a preview. Guests can reply on the published invitation.',
     copy: 'Copy',
@@ -1029,7 +1030,7 @@ function Thanks() {
       <Text s="thanks" k="names" className="inv-kicker" />
       <art.Footer palette={palette} />
       <a className="inv-made" href="/" target="_blank" rel="noreferrer">
-        {t.madeWith} <strong>hari bersama</strong>
+        {t.madeWith} <strong>{weddingBrand}</strong>
       </a>
     </Section>
   )

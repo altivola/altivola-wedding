@@ -1,6 +1,7 @@
 // Route components for the guest photobooth and album. The router lazy loads them by name.
 import { useParams } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
+import { LanguageContext, useLanguage } from '@/lib/language'
 import { AlbumPage } from './album'
 import { BoothFlow } from './flow'
 import { demoData, type GuestData, LoadingScreen, PrimaryButton, StatusScreen, useGuestData } from './shared'
@@ -19,6 +20,7 @@ export function AlbumPublicPage(): ReactElement {
 
 /** Loads the live invitation for the slug in the URL and shows friendly states while it does. */
 export function WithInvitation({ children }: { children: (data: GuestData) => ReactElement }): ReactElement {
+  const { say, setLanguage } = useLanguage()
   const { slug } = useParams({ strict: false })
   const view = useGuestData(slug)
   if (!slug) return <NotFound />
@@ -28,24 +30,32 @@ export function WithInvitation({ children }: { children: (data: GuestData) => Re
     if (status === 404) return <NotFound />
     return (
       <StatusScreen
-        title="Halaman belum bisa dibuka"
-        text="Periksa koneksi internetmu, lalu coba lagi."
+        title={say('Halaman belum bisa dibuka', 'Could not open this page')}
+        text={say('Periksa koneksi internet, lalu coba lagi.', 'Check your internet connection and try again.')}
         action={
           <PrimaryButton className="mt-3 max-w-[240px]" onClick={() => void view.refetch()}>
-            Coba lagi
+            {say('Coba lagi', 'Try again')}
           </PrimaryButton>
         }
       />
     )
   }
-  return children(view.data)
+  return (
+    <LanguageContext.Provider value={{ language: view.data.doc.lang, setLanguage }}>
+      <div lang={view.data.doc.lang}>{children(view.data)}</div>
+    </LanguageContext.Provider>
+  )
 }
 
 function NotFound() {
+  const { say } = useLanguage()
   return (
     <StatusScreen
-      title="Undangan tidak ditemukan"
-      text="Link ini mungkin salah ketik atau undangannya belum diterbitkan. Cek lagi link dari pengantin ya."
+      title={say('Undangan tidak ditemukan', 'Invitation not found')}
+      text={say(
+        'Periksa link dari mempelai. Undangannya mungkin belum terbit.',
+        'Check the link from the couple. The invitation may not be published yet.',
+      )}
     />
   )
 }

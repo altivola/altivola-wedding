@@ -5,6 +5,7 @@ import { cn } from 'cn'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { authClient } from '@/lib/auth'
 import { draftToken, forgetDraft, setActiveDraft } from '@/lib/drafts'
+import { useLanguage } from '@/lib/language'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
 import { ThemeThumb } from '@/site/theme-thumb'
@@ -22,14 +23,14 @@ type TabRoute =
   | '/studio/$id/check-in'
   | '/studio/$id/pengaturan'
 
-const tabs: { to: TabRoute; slug: string; label: string; icon: IconName; needsAccount?: boolean }[] = [
-  { to: '/studio/$id', slug: '', label: 'Builder', icon: 'brush' },
-  { to: '/studio/$id/tamu', slug: 'tamu', label: 'Tamu', icon: 'users', needsAccount: true },
-  { to: '/studio/$id/booth', slug: 'booth', label: 'Booth', icon: 'booth', needsAccount: true },
-  { to: '/studio/$id/kamera', slug: 'kamera', label: 'Kamera', icon: 'camera', needsAccount: true },
-  { to: '/studio/$id/ucapan', slug: 'ucapan', label: 'Ucapan', icon: 'heart', needsAccount: true },
-  { to: '/studio/$id/check-in', slug: 'check-in', label: 'Check-in', icon: 'scan', needsAccount: true },
-  { to: '/studio/$id/pengaturan', slug: 'pengaturan', label: 'Pengaturan', icon: 'gear' },
+const tabs: { to: TabRoute; slug: string; label: [string, string]; icon: IconName; needsAccount?: boolean }[] = [
+  { to: '/studio/$id', slug: '', label: ['Editor', 'Editor'], icon: 'brush' },
+  { to: '/studio/$id/tamu', slug: 'tamu', label: ['Tamu', 'Guests'], icon: 'users', needsAccount: true },
+  { to: '/studio/$id/booth', slug: 'booth', label: ['Photobooth', 'Photo booth'], icon: 'booth', needsAccount: true },
+  { to: '/studio/$id/kamera', slug: 'kamera', label: ['Kamera', 'Camera'], icon: 'camera', needsAccount: true },
+  { to: '/studio/$id/ucapan', slug: 'ucapan', label: ['Ucapan', 'Wishes'], icon: 'heart', needsAccount: true },
+  { to: '/studio/$id/check-in', slug: 'check-in', label: ['Check-in', 'Check-in'], icon: 'scan', needsAccount: true },
+  { to: '/studio/$id/pengaturan', slug: 'pengaturan', label: ['Pengaturan', 'Settings'], icon: 'gear' },
 ]
 
 export function suggestSlug(doc: InvitationDoc) {
@@ -147,6 +148,7 @@ function PublishDialog({ value, onClose }: { value: StudioValue; onClose: () => 
 }
 
 export function StudioShell() {
+  const { say, language } = useLanguage()
   const { id } = useParams({ from: '/studio/$id' })
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -291,33 +293,33 @@ export function StudioShell() {
   const tab = tabs.find((item) => item.slug === current) ?? tabs[0]
   const names = `${value.doc.names.bride || 'Wanita'} & ${value.doc.names.groom || 'Pria'}`
   const saveLabel = {
-    saved: 'Tersimpan',
-    saving: 'Menyimpan...',
-    unsaved: 'Belum tersimpan',
-    error: 'Gagal tersimpan',
+    saved: say('Tersimpan', 'Saved'),
+    saving: say('Menyimpan…', 'Saving…'),
+    unsaved: say('Belum tersimpan', 'Unsaved'),
+    error: say('Gagal tersimpan', 'Save failed'),
   }[saveState]
 
   return (
     <StudioContext.Provider value={value}>
       <div className="st">
-        <aside className="st-rail" aria-label="Navigasi studio">
+        <aside className="st-rail" aria-label={say('Navigasi Studio', 'Studio navigation')}>
           <Link to="/studio" className="st-rail-item is-home" aria-label="Dashboard">
             <Icon name="home" />
             <span>Dashboard</span>
           </Link>
           <div className="st-rail-thumb" title={theme?.name}>
-            <ThemeThumb theme={value.doc.theme} />
+            <ThemeThumb theme={value.doc.theme} language={language} />
           </div>
           <nav className="st-rail-tabs">
             {tabs.map((item) => (
               <Link
-                key={item.label}
+                key={item.to}
                 to={item.to}
                 params={{ id }}
                 className={cn('st-rail-item', item === tab && 'is-active')}
               >
                 <Icon name={item.icon} />
-                <span>{item.label}</span>
+                <span>{say(...item.label)}</span>
                 {item.needsAccount && !value.owned && <i className="st-dot" aria-hidden="true" />}
               </Link>
             ))}
@@ -348,7 +350,7 @@ export function StudioShell() {
             <div>
               <h1>{names}</h1>
               <p>
-                Undangan · {tab?.label}
+                {say('Undangan', 'Invitation')} · {tab && say(...tab.label)}
                 <span className={cn('st-save', `is-${saveState}`)}>{saveLabel}</span>
               </p>
             </div>
@@ -360,12 +362,15 @@ export function StudioShell() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <Icon name="external" /> Lihat undangan
+                  <Icon name="external" /> {say('Lihat undangan', 'View invitation')}
                 </a>
               )}
               {value.owned ? (
                 <button type="button" className="st-button is-dark is-small" onClick={() => setPublishing(true)}>
-                  <Icon name="send" /> {value.invitation.publishedAt ? 'Terbitkan perubahan' : 'Terbitkan'}
+                  <Icon name="send" />{' '}
+                  {value.invitation.publishedAt
+                    ? say('Terbitkan perubahan', 'Publish changes')
+                    : say('Terbitkan', 'Publish')}
                 </button>
               ) : (
                 <button
@@ -373,7 +378,7 @@ export function StudioShell() {
                   className="st-button is-dark is-small"
                   onClick={() => requireAccount('Daftar atau masuk untuk menyimpan dan menerbitkan undangan ini.')}
                 >
-                  <Icon name="send" /> Daftar untuk terbit
+                  <Icon name="send" /> {say('Daftar untuk terbit', 'Sign in to publish')}
                 </button>
               )}
             </div>
@@ -382,11 +387,14 @@ export function StudioShell() {
             <div className="st-banner">
               <Icon name="cloud" />
               <div>
-                <strong>Simpan drafmu</strong>
+                <strong>{say('Simpan drafmu', 'Keep your draft')}</strong>
                 <p>
-                  Daftar supaya undangan ini tidak hilang. Draf tanpa akun dihapus 3 hari setelah dibuat
+                  {say(
+                    'Buat akun untuk menyimpan undangan. Draf tanpa akun dihapus setelah tiga hari',
+                    'Create an account to keep your invitation. Guest drafts expire after three days',
+                  )}
                   {value.invitation.expiresAt
-                    ? `, yaitu ${new Date(value.invitation.expiresAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}`
+                    ? `, ${say('yaitu', 'on')} ${new Date(value.invitation.expiresAt).toLocaleDateString(language === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long' })}`
                     : ''}
                   .
                 </p>
@@ -396,22 +404,22 @@ export function StudioShell() {
                 className="st-button is-dark is-small"
                 onClick={() => requireAccount('Daftar untuk menyimpan undangan ini.')}
               >
-                Daftar / Masuk
+                {say('Daftar / Masuk', 'Sign in or create an account')}
               </button>
             </div>
           )}
           <Outlet />
         </div>
-        <nav className="st-tabbar" aria-label="Navigasi studio">
+        <nav className="st-tabbar" aria-label={say('Navigasi Studio', 'Studio navigation')}>
           {tabs.map((item) => (
             <Link
-              key={item.label}
+              key={item.to}
               to={item.to}
               params={{ id }}
               className={cn('st-tabbar-item', item === tab && 'is-active')}
             >
               <Icon name={item.icon} />
-              <span>{item.label}</span>
+              <span>{say(...item.label)}</span>
             </Link>
           ))}
         </nav>

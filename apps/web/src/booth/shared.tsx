@@ -3,6 +3,7 @@ import { type InvitationDoc, sampleInvitation } from '@app/api/invitation-model'
 import { useQuery } from '@tanstack/react-query'
 import { CameraOff, ChevronLeft, Download, ImagePlus, Link2, RefreshCw, Smartphone, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '@/lib/language'
 import { orpc } from '@/lib/orpc'
 import { copyText } from '@/lib/toast'
 import './booth.css'
@@ -48,7 +49,7 @@ export function isOpenNow(open: OpenMode, doc: InvitationDoc, now = new Date()) 
 export function eventDayLabel(doc: InvitationDoc) {
   const date = doc.events.find((event) => event.date)?.date
   if (!date) return null
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat(doc.lang === 'en' ? 'en-GB' : 'id-ID', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -171,13 +172,14 @@ export function TopBar({
   onBack?: () => void
   step?: string
 }) {
+  const { say } = useLanguage()
   return (
     <header className="sticky top-0 z-20 -mx-4 grid grid-cols-[44px_1fr_44px] items-center bg-paper/90 px-2 py-2 backdrop-blur">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
-          aria-label="Kembali"
+          aria-label={say('Kembali', 'Back')}
           className={`grid size-11 place-items-center rounded-full text-ink hover:bg-sand ${focusRing}`}
         >
           <ChevronLeft className="size-6" />
@@ -190,7 +192,7 @@ export function TopBar({
         <p className="truncate text-[12px] text-soft">{names}</p>
       </div>
       <span className="text-center font-mono text-[13px] text-soft">
-        {step ? <span className="sr-only">Langkah </span> : null}
+        {step ? <span className="sr-only">{say('Langkah', 'Step')} </span> : null}
         {step}
       </span>
     </header>
@@ -207,10 +209,11 @@ export function BottomBar({ children }: { children: ReactNode }) {
 }
 
 export function NameField({ value, onChange, id }: { value: string; onChange: (value: string) => void; id: string }) {
+  const { say } = useLanguage()
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="font-semibold text-[14px] text-ink">
-        Nama kamu
+        {say('Nama kamu', 'Your name')}
       </label>
       <input
         id={id}
@@ -218,7 +221,7 @@ export function NameField({ value, onChange, id }: { value: string; onChange: (v
         onChange={(event) => onChange(event.target.value)}
         maxLength={80}
         autoComplete="name"
-        placeholder="Misalnya Rina dan keluarga"
+        placeholder={say('Contoh: Rina dan keluarga', 'For example, Rina and family')}
         className="h-12 rounded-2xl border border-[#d6cebd] bg-white px-4 text-[16px] text-ink outline-none placeholder:text-[var(--hb-faint)] focus-visible:border-ink focus-visible:ring-[3px] focus-visible:ring-ink/15"
       />
     </div>
@@ -238,11 +241,12 @@ export function StatusScreen({ title, text, action }: { title: string; text: str
 }
 
 export function LoadingScreen() {
+  const { say } = useLanguage()
   return (
     <GuestPage>
       <div className="my-auto flex flex-col items-center gap-3 py-16" role="status">
         <span className="hb-spinner" aria-hidden="true" />
-        <span className="text-[14px] text-soft">Sebentar ya...</span>
+        <span className="text-[14px] text-soft">{say('Sedang memuat…', 'Loading…')}</span>
       </div>
     </GuestPage>
   )
@@ -490,10 +494,10 @@ export function Lightbox({ item, onClose }: { item: LightboxItem | null; onClose
   )
 }
 
-export function timeLabel(createdAt: string) {
+export function timeLabel(createdAt: string, language: 'id' | 'en' = 'id') {
   const date = new Date(createdAt.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'))
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'id-ID', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

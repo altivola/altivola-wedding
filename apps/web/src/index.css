@@ -15,7 +15,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Hari Bersama brand. The site is warm paper with ink, a terracotta dot and bright blocks of colour. */
+/* Shared colors and fonts for the wedding app and invitation themes. */
 :root {
   --hb-paper: #fbf8f2;
   --hb-sand: #f1ebdf;

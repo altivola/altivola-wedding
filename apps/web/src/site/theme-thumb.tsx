@@ -1,4 +1,4 @@
-import type { ThemeId } from '@app/api/invitation-model'
+import type { Lang, ThemeId } from '@app/api/invitation-model'
 import type { CSSProperties, ReactNode } from 'react'
 import { formatDate } from '@/invite/format'
 import { palettes } from '@/invite/palette'
@@ -15,7 +15,15 @@ function MiniPhone({ children, className, style }: { children: ReactNode; classN
 }
 
 /** Three small phones that show a theme's cover, opening and event card without rendering a whole invitation. */
-export function ThemeThumb({ theme, names = ['Sekar', 'Bima'] }: { theme: ThemeId; names?: [string, string] }) {
+export function ThemeThumb({
+  theme,
+  names = ['Sekar', 'Bima'],
+  language = 'id',
+}: {
+  theme: ThemeId
+  names?: [string, string]
+  language?: Lang
+}) {
   const palette = palettes[theme]
   const art = themeArt[theme]
   const vars = {
@@ -36,12 +44,12 @@ export function ThemeThumb({ theme, names = ['Sekar', 'Bima'] }: { theme: ThemeI
     <div className={`thumb thumb-${theme}`} style={vars}>
       <MiniPhone className="is-left">
         <div className={`thumb-cover ${coverDark ? 'is-dark' : ''}`}>
-          <span className="thumb-kicker">Undangan</span>
+          <span className="thumb-kicker">{language === 'id' ? 'Undangan' : 'Invitation'}</span>
           <span className="thumb-names">
             {names[0]} &amp; {names[1]}
           </span>
           <art.Envelope palette={palette} />
-          <span className="thumb-pill">Buka</span>
+          <span className="thumb-pill">{language === 'id' ? 'Buka' : 'Open'}</span>
         </div>
       </MiniPhone>
       <MiniPhone className="is-center">
@@ -51,22 +59,22 @@ export function ThemeThumb({ theme, names = ['Sekar', 'Bima'] }: { theme: ThemeI
             <span className="thumb-names is-big">{names[0]}</span>
             <span className="thumb-amp">&amp;</span>
             <span className="thumb-names is-big">{names[1]}</span>
-            <span className="thumb-date">{formatDate('2027-06-12', 'id', 'short')}</span>
+            <span className="thumb-date">{formatDate('2027-06-12', language, 'short')}</span>
           </div>
         </div>
       </MiniPhone>
       <MiniPhone className="is-right">
         <div className="thumb-panel-page">
           <art.Ornament palette={palette} />
-          <span className="thumb-title">Acara</span>
+          <span className="thumb-title">{language === 'id' ? 'Acara' : 'Events'}</span>
           <div className={`thumb-panel panel-${art.panel}`}>
-            <span className="thumb-kicker is-accent">Resepsi</span>
-            <span className="thumb-event">12 Juni 2027</span>
+            <span className="thumb-kicker is-accent">{language === 'id' ? 'Resepsi' : 'Reception'}</span>
+            <span className="thumb-event">{formatDate('2027-06-12', language, 'short')}</span>
             <span className="thumb-small">11.00 WIB</span>
           </div>
           <div className={`thumb-panel panel-${art.panel}`}>
-            <span className="thumb-kicker is-accent">Akad</span>
-            <span className="thumb-event">12 Juni 2027</span>
+            <span className="thumb-kicker is-accent">{language === 'id' ? 'Akad' : 'Ceremony'}</span>
+            <span className="thumb-event">{formatDate('2027-06-12', language, 'short')}</span>
           </div>
         </div>
       </MiniPhone>

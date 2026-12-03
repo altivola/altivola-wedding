@@ -1,14 +1,184 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Camera,
+  Check,
+  CircleCheck,
+  Heart,
+  ScanLine,
+  Sparkles,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { ThemeScene } from '@/invite/themes/scene'
 import { weddingBrand } from '@/lib/brand'
 import { useLanguage } from '@/lib/language'
 import { SiteFooter, SiteNav } from './layout'
-import './album.css'
+import './home.css'
+
+const featuredThemes = [
+  { id: 'pasar-malam', name: 'Pasar Malam' },
+  { id: 'melati', name: 'Untai Melati' },
+  { id: 'sawah', name: 'Sawah Pagi' },
+] as const
+
+function FilmStrip({ revealed }: { revealed: boolean }) {
+  const { say } = useLanguage()
+
+  return (
+    <div className="premiere-film" data-revealed={revealed}>
+      <img
+        src="/wedding/guest-film.webp"
+        alt={revealed ? say('Tiga foto candid dari pesta pernikahan', 'Three wedding candids') : ''}
+        width="1080"
+        height="360"
+        loading="lazy"
+      />
+    </div>
+  )
+}
+
+function GuestPreview() {
+  const { language, say } = useLanguage()
+  const [step, setStep] = useState('invite')
+  useEffect(() => {
+    function openChapter() {
+      const hash = window.location.hash
+      if (hash === '#check-in') setStep('rsvp')
+      if (['#foto', '#kamera', '#photobooth'].includes(hash)) setStep('film')
+    }
+
+    openChapter()
+    window.addEventListener('hashchange', openChapter)
+    return () => window.removeEventListener('hashchange', openChapter)
+  }, [])
+  const [rsvp, setRsvp] = useState(false)
+  const [revealed, setRevealed] = useState(false)
+  const steps = [
+    {
+      id: 'invite',
+      icon: Heart,
+      label: say('Undangan', 'Invitation'),
+      heading: say('Nama mereka, di undangan kalian.', 'Their name on your invitation.'),
+      copy: say(
+        'Kirim link pribadi lewat WhatsApp. Tiap tamu bisa melihat acara yang kamu pilih untuk mereka.',
+        'Send a personal WhatsApp link. Each guest sees the events you choose for them.',
+      ),
+    },
+    {
+      id: 'rsvp',
+      icon: ScanLine,
+      label: say('RSVP & check-in', 'RSVP & check-in'),
+      heading: say('Dari balas undangan sampai tiba.', 'From their reply to their arrival.'),
+      copy: say(
+        'Tamu bisa mengisi RSVP dari HP. Saat mereka tiba, pindai QR atau cari nama di daftar tamu.',
+        'Guests RSVP from their phones. When they arrive, scan their QR code or find them by name.',
+      ),
+    },
+    {
+      id: 'film',
+      icon: Camera,
+      label: say('Foto tamu', 'Guest photos'),
+      heading: say('Pestanya, dari mata mereka.', 'The party through their eyes.'),
+      copy: say(
+        'Tamu bisa mengisi rol film digital atau bikin strip photobooth. Buka album ketika kamu siap.',
+        'Guests can fill a digital film roll or make photo booth strips. Open the album when you’re ready.',
+      ),
+    },
+  ] as const
+  const active = steps.find(({ id }) => id === step) ?? steps[0]
+
+  return (
+    <section className="premiere-experience site-wrap" id="undangan">
+      <h2 className="premiere-title">{say('Coba jadi tamu.', 'Try it as a guest.')}</h2>
+      <fieldset id="check-in" className="premiere-switch">
+        <legend className="sr-only">{say('Pilih pengalaman tamu', 'Choose a guest experience')}</legend>
+        {steps.map(({ id, icon: Icon, label }) => (
+          <button type="button" key={id} aria-pressed={step === id} onClick={() => setStep(id)}>
+            <Icon size={18} aria-hidden="true" /> {label}
+          </button>
+        ))}
+      </fieldset>
+      <div className="premiere-stage" id="foto" data-step={step} aria-live="polite">
+        <div className="premiere-stage-copy" key={`copy-${active.id}`}>
+          <h3>{active.heading}</h3>
+          <p>{active.copy}</p>
+          {step === 'invite' && (
+            <Link
+              className="premiere-pill is-ink"
+              to="/tema/$theme"
+              params={{ theme: 'melati' }}
+              search={{ lang: language }}
+            >
+              {say('Buka contoh undangan', 'Open sample invitation')} <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          )}
+          {step === 'film' && (
+            <div className="premiere-actions">
+              <Link className="premiere-pill is-ink" to="/coba/kamera" id="kamera">
+                {say('Coba kamera', 'Try the camera')} <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+              <Link className="premiere-text-link" to="/coba/booth" id="photobooth">
+                {say('Coba photobooth', 'Try the photo booth')}
+              </Link>
+            </div>
+          )}
+        </div>
+        <div className="premiere-demo" key={`demo-${step}`}>
+          {step === 'invite' && (
+            <div className="premiere-phone">
+              <ThemeScene theme="melati" thumbnail />
+              <div className="premiere-phone-copy">
+                <span>{say('12 Juni 2027 · Yogyakarta', 'June 12, 2027 · Yogyakarta')}</span>
+                <strong>
+                  Sekar <i>&amp;</i> Bima
+                </strong>
+                <span>{say('Untuk Ayu Pramesti', 'For Ayu Pramesti')}</span>
+              </div>
+            </div>
+          )}
+          {step === 'rsvp' && (
+            <div className="premiere-ticket">
+              <div>
+                <span>{say('Resepsi Sekar & Bima', 'Sekar & Bima’s reception')}</span>
+                <strong>Ayu Pramesti</strong>
+              </div>
+              <div className="premiere-ticket-status">
+                {rsvp ? (
+                  <span>
+                    <CircleCheck size={18} aria-hidden="true" /> {say('Kehadiran dikonfirmasi', 'Attendance confirmed')}
+                  </span>
+                ) : (
+                  <button className="premiere-pill is-ink" type="button" onClick={() => setRsvp(true)}>
+                    {say('Coba RSVP hadir', 'Try replying yes')} <Check size={17} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+          {step === 'film' && (
+            <div className="premiere-film-demo">
+              <FilmStrip revealed={revealed} />
+              <button
+                className="premiere-pill is-ink"
+                type="button"
+                aria-pressed={revealed}
+                onClick={() => setRevealed(!revealed)}
+              >
+                {revealed ? say('Tutup rol foto', 'Close film roll') : say('Buka rol foto', 'Open film roll')}
+                <Camera size={17} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export function HomePage() {
   const { say, language } = useLanguage()
-  const title = say('Dari undangan sampai kenangan.', 'From the first invite to the photos you keep.')
   useEffect(() => {
     document.title = `${weddingBrand} · ${language === 'id' ? 'Undangan pernikahan digital' : 'Digital wedding invitations'}`
   }, [language])
@@ -58,156 +228,89 @@ export function HomePage() {
     ],
   ]
   return (
-    <div className="site album-site">
+    <div className="site premiere-site">
       <SiteNav />
       <main>
-        <section className="album-hero site-wrap">
-          <div className="album-intro">
-            <p className="album-label">{say('Undangan pernikahan digital', 'Digital wedding invitations')}</p>
-            <h1>{title}</h1>
-            <p>
-              {say(
-                'Undang orang tersayang, sambut mereka di hari H, dan kumpulkan foto dari sudut pandang mereka.',
-                'Invite your favorite people, welcome them on the day, and collect the photos they take along the way.',
-              )}
-            </p>
-            <div className="album-actions">
-              <Link to="/buat" className="site-button is-dark">
-                {say('Mulai buat undangan', 'Start your invitation')}
-              </Link>
-              <Link
-                to="/tema/$theme"
-                params={{ theme: 'sawah' }}
-                search={{ lang: language }}
-                className="site-text-link"
-              >
-                {say('Buka contoh undangan', 'Open a sample invitation')}
-              </Link>
+        <section className="premiere-hero">
+          <div className="premiere-hero-content site-wrap">
+            <div className="premiere-hero-copy">
+              <p className="premiere-kicker">{say('Undangan pernikahan digital', 'Digital wedding invitations')}</p>
+              <h1>
+                {say('Akhirnya,', 'We’re getting')} <span>{say('nikah!', 'married!')}</span>
+              </h1>
+              <p className="premiere-intro">
+                {say(
+                  'Kirim undangan, atur RSVP, dan simpan foto dari tamu. Semuanya lewat satu link.',
+                  'Send invitations, manage RSVPs, and collect guest photos through one link.',
+                )}
+              </p>
+              <div className="premiere-actions">
+                <Link to="/buat" className="premiere-pill is-accent">
+                  {say('Buat undangan', 'Create an invitation')} <ArrowRight size={19} aria-hidden="true" />
+                </Link>
+                <a href="#undangan" className="premiere-pill is-outline">
+                  {say('Coba jadi tamu', 'Try it as a guest')} <ArrowDown size={17} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+            <div className="premiere-hero-art" aria-hidden="true">
+              <Sparkles className="premiere-sparkle is-top" strokeWidth={2.2} />
+              <img
+                className="premiere-sticker"
+                src="/wedding/wedding-scooter.webp"
+                alt=""
+                width="1120"
+                height="1021"
+                fetchPriority="high"
+              />
+              <Heart className="premiere-sparkle is-bottom" strokeWidth={2.2} />
             </div>
           </div>
-          <Link
-            className="album-cover"
-            to="/tema/$theme"
-            params={{ theme: 'sawah' }}
-            search={{ lang: language }}
-            aria-label={say('Buka contoh undangan Sekar dan Bima', 'Open Sekar and Bima’s sample invitation')}
-          >
-            <div className="album-photo">
-              <ThemeScene theme="sawah" thumbnail />
-            </div>
-            <div className="album-inscription">
-              <span>12.06.2027</span>
-              <strong>Sekar &amp; Bima</strong>
-              <span aria-hidden="true">↗</span>
-            </div>
-          </Link>
         </section>
-        <div className="site-wrap">
-          <nav className="album-index" aria-label={say('Perjalanan undangan', 'The wedding journey')}>
-            <a href="#undangan">
-              {say('Kirim undangan', 'Send the invitation')} <span aria-hidden="true">↓</span>
-            </a>
-            <a href="#check-in">
-              {say('Sambut tamu', 'Welcome your guests')} <span aria-hidden="true">↓</span>
-            </a>
-            <a href="#foto">
-              {say('Simpan kenangan', 'Keep the memories')} <span aria-hidden="true">↓</span>
-            </a>
-          </nav>
-          <section className="album-spread" id="undangan">
-            <div>
-              <p className="album-label">{say('Sebelum hari H', 'Before the wedding')}</p>
-              <h2>{say('Setiap tamu dapat undangannya sendiri.', 'An invitation with their name on it.')}</h2>
-              <p>
-                {say(
-                  'Pilih desain, isi cerita kalian, dan kirim link pribadi lewat WhatsApp. Atur siapa yang diundang ke akad, resepsi, atau keduanya.',
-                  'Pick a design, add your story, and send each guest their own link. Choose who sees the ceremony, the reception, or both.',
-                )}
-              </p>
-              <Link to="/tema" className="site-text-link">
-                {say('Jelajahi desain', 'Browse invitation designs')}
+        <GuestPreview />
+        <section className="premiere-designs" id="desain">
+          <div className="site-wrap premiere-designs-inner">
+            <div className="premiere-section-head">
+              <h2 className="premiere-title">{say('Pilih desain undangan.', 'Pick your invitation design.')}</h2>
+              <Link to="/tema" className="premiere-pill is-ink">
+                {say('Semua desain', 'All designs')} <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
-            <figure className="album-sample">
-              <ThemeScene theme="kartu-pos" thumbnail />
-              <figcaption>Kartu Pos</figcaption>
-            </figure>
-          </section>
-          <section className="album-spread is-flipped" id="check-in">
-            <div>
-              <p className="album-label">{say('Di hari H', 'On the day')}</p>
-              <h2>{say('Tahu siapa yang sudah tiba.', 'See who’s arrived.')}</h2>
-              <p>
-                {say(
-                  'Tamu bisa membalas dari undangan. Pindai QR mereka di pintu atau cari namanya di daftar tamu jika mereka lupa membawa kode.',
-                  'Guests reply from their invitation. Scan their QR code at the door, or look them up by name if they forget it.',
-                )}
-              </p>
-            </div>
-            <div className="album-guest-card">
-              <p className="album-label">{say('Contoh daftar tamu', 'Sample guest list')}</p>
-              <div>
-                <strong>Ayu Pramesti</strong>
-                <span>{say('Sudah tiba', 'Checked in')}</span>
-              </div>
-              <div>
-                <strong>Bagas Putra</strong>
-                <span>{say('Akan hadir', 'Attending')}</span>
-              </div>
-              <div>
-                <strong>Laras Dewi</strong>
-                <span>{say('Menunggu jawaban', 'Awaiting reply')}</span>
-              </div>
-            </div>
-          </section>
-          <section className="album-memories" id="foto">
-            <p className="album-label">{say('Sesudah pesta', 'After the celebration')}</p>
-            <h2>{say('Lihat pestanya dari sisi tamu.', 'See the day through their eyes.')}</h2>
-            <div className="album-memories-grid">
-              <article id="photobooth">
-                <h3>{say('Strip foto dari HP tamu', 'Photo strips on their phones')}</h3>
-                <p>
-                  {say(
-                    'Tamu pilih bingkai dan berpose tiga kali. Strip yang mereka simpan masuk ke album.',
-                    'Guests choose a frame and pose for three shots. The strips they save go straight into the album.',
-                  )}
-                </p>
-                <Link to="/coba/booth" className="site-text-link">
-                  {say('Coba photobooth', 'Try the photo booth')}
-                </Link>
-              </article>
-              <article id="kamera">
-                <h3>{say('Satu rol, 24 jepretan', 'One roll, 24 shots')}</h3>
-                <p>
-                  {say(
-                    'Bagikan kamera film digital ke tamu. Mereka memotret tanpa melihat hasilnya. Kamu yang menentukan kapan album dibuka.',
-                    'Give guests a digital film camera with no preview. You decide when to open the album and reveal the photos.',
-                  )}
-                </p>
-                <Link to="/coba/kamera" className="site-text-link">
-                  {say('Coba kameranya', 'Try the camera')}
-                </Link>
-              </article>
-            </div>
-          </section>
-          <section id="faq" className="album-faq">
-            <h2>{say('Sebelum mulai', 'Before you start')}</h2>
-            <div>
-              {questions.map(([question, answer]) => (
-                <details key={question}>
-                  <summary>{question}</summary>
-                  <p>{answer}</p>
-                </details>
+            <ul className="premiere-collection">
+              {featuredThemes.map(({ id, name }) => (
+                <li key={id}>
+                  <Link to="/tema/$theme" params={{ theme: id }} search={{ lang: language }}>
+                    <div className="premiere-collection-art">
+                      <ThemeScene theme={id} thumbnail />
+                    </div>
+                    <span className="premiere-collection-caption">
+                      {name} <ArrowUpRight size={19} aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
-          </section>
-          <section className="album-close">
-            <h2>{say('Mulai dari nama kalian.', 'Start with your names.')}</h2>
-            <Link to="/buat" className="site-button is-dark">
-              {say('Buat draf gratis', 'Start a free draft')}
+            </ul>
+          </div>
+        </section>
+        <section id="faq" className="premiere-faq site-wrap">
+          <h2 className="premiere-title">{say('Sebelum mulai.', 'Before you start.')}</h2>
+          <div>
+            {questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+        <section className="premiere-close">
+          <div className="site-wrap">
+            <h2 className="premiere-title">{say('Mulai dari nama kalian.', 'Start with your names.')}</h2>
+            <Link to="/buat" className="premiere-pill is-ink">
+              {say('Buat draf gratis', 'Start a free draft')} <ArrowRight size={18} aria-hidden="true" />
             </Link>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </div>

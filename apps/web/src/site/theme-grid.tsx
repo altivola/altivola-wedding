@@ -10,6 +10,7 @@ const collectionLabels = {
   klasik: ['Klasik', 'Classic'],
   ilustrasi: ['Ilustrasi', 'Illustrated'],
   ceria: ['Ceria', 'Playful'],
+  nusantara: ['Nusantara', 'Nusantara'],
 } as const
 type Sort = 'rekomendasi' | 'nama'
 
@@ -80,7 +81,7 @@ export function useThemeFilter() {
       (theme) =>
         (collection === 'all' || theme.collection === collection) &&
         (!needle ||
-          `${theme.name} ${theme.blurb[language]} ${collectionLabels[theme.collection].join(' ')}`
+          `${theme.name} ${theme.blurb[language]} ${collectionLabels[theme.collection].join(' ')} ${'origin' in theme ? theme.origin : ''}`
             .toLowerCase()
             .includes(needle)),
     )
@@ -108,6 +109,13 @@ export function ThemeCard({
       <div className="theme-card-body">
         <h3>{theme.name}</h3>
         <p>{theme.blurb[language]}</p>
+        {'source' in theme && (
+          <small>
+            <a className="site-muted" href={theme.source} target="_blank" rel="noreferrer">
+              {theme.origin}
+            </a>
+          </small>
+        )}
         <div className="theme-card-actions">
           <Link
             to="/tema/$theme"

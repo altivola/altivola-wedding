@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { weddingBrand } from '@/lib/brand'
 import { useLanguage } from '@/lib/language'
 import { SiteFooter, SiteNav } from './layout'
-import './album.css'
+import './premiere.css'
 import { ThemeCard, ThemeFilters, useThemeFilter } from './theme-grid'
 
 export function ThemesPage() {
@@ -12,7 +12,7 @@ export function ThemesPage() {
     document.title = `${language === 'en' ? 'Invitation designs' : 'Desain undangan'} · ${weddingBrand}`
   }, [language])
   return (
-    <div className="site album-site">
+    <div className="site premiere-site premiere-catalog">
       <SiteNav />
       <main className="site-section">
         <div className="site-wrap">

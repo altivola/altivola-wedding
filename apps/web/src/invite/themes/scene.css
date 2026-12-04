@@ -7,3 +7,7 @@
 .theme-painting[data-ready] {
   visibility: visible;
 }
+
+.collection-veil {
+  pointer-events: none;
+}

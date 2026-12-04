@@ -1,6 +1,6 @@
 // Photobooth layouts and frames. Frames are painted on a canvas at print size,
 // one per invitation theme plus a plain one, so no image files are needed.
-import { type InvitationDoc, type ThemeId, themes } from '@app/api/invitation-model'
+import { getCollectionTheme, type InvitationDoc, type ThemeId, themes } from '@app/api/invitation-model'
 import { palettes } from '@/invite/palette'
 import { drawCover, ensureFonts, loadPicture, makeCanvas, seeded } from './media'
 
@@ -875,7 +875,7 @@ const polos: Painter = {
   },
 }
 
-const painters: Record<FrameId, Painter> = {
+const painters: Partial<Record<FrameId, Painter>> = {
   kawung,
   sawah,
   'kartu-pos': kartuPos,
@@ -883,6 +883,37 @@ const painters: Record<FrameId, Painter> = {
   melati,
   kertas,
   polos,
+}
+
+function collectionFrame(frameId: FrameId): Painter {
+  const theme = getCollectionTheme(frameId)
+  if (!theme) return polos
+  const p = palettes[theme.id]
+  return {
+    base(ctx, g) {
+      ctx.fillStyle = p.paper
+      ctx.fillRect(0, 0, g.W, g.H)
+      ctx.fillStyle = p.second
+      ctx.fillRect(0, g.footer.y, g.W, g.footer.h)
+      ctx.fillStyle = p.deep
+      ctx.fillRect(g.m / 2, g.footer.y + 10 * g.s, g.W - g.m, g.footer.h - 20 * g.s)
+      ctx.strokeStyle = p.accent
+      ctx.lineWidth = 2 * g.s
+      ctx.strokeRect(g.m / 3, g.m / 3, g.W - (g.m * 2) / 3, g.H - (g.m * 2) / 3)
+      if (theme.art.opening === 'woven' || theme.art.opening === 'postcard') {
+        ctx.setLineDash([4 * g.s, 4 * g.s])
+        ctx.strokeRect(g.m / 4, g.m / 4, g.W - g.m / 2, g.H - g.m / 2)
+        ctx.setLineDash([])
+      }
+    },
+    over(ctx, g) {
+      const footer = g.footer
+      const size = fitFont(ctx, g.text.names, (n) => `600 ${n}px ${p.display}`, footer.h * 0.18, g.W - g.m * 3)
+      centerText(ctx, g.text.names, g.W / 2, footer.y + footer.h * 0.43 + size * 0.18, p.onDeep)
+      ctx.font = `600 ${18 * g.s}px "Figtree Variable", sans-serif`
+      centerText(ctx, g.text.dateLong, g.W / 2, footer.y + footer.h * 0.66, p.onDeep)
+    },
+  }
 }
 
 export type ShotSource = { source: CanvasImageSource; width: number; height: number }
@@ -910,7 +941,7 @@ export async function renderStrip(
     footer: { x: 0, y: layout.height - layout.footer, w: layout.width, h: layout.footer },
     text,
   }
-  const painter = painters[frameId] ?? polos
+  const painter = painters[frameId] ?? collectionFrame(frameId)
   painter.base(ctx, geo)
   geo.slots.forEach((slot, index) => {
     const shot = shots[index]

@@ -1,0 +1,119 @@
+@font-face {
+  font-family: "Titip DynaPuff";
+  src: url("./fonts/dynapuff-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Titip Nunito";
+  src: url("./fonts/nunito.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.premiere-site {
+  --hb-paper: #fff;
+  --hb-ink: #171717;
+  --hb-soft: #4d4d4d;
+  --hb-line: #e3e2df;
+  --hb-sand: #f4f3f0;
+  --hb-terra: var(--hb-ink);
+  --hb-body: "Titip Nunito", system-ui, sans-serif;
+  --premiere-display: "Titip DynaPuff", var(--hb-body);
+  --premiere-yellow: #ffe17a;
+  --premiere-shadow: 3px 4px 0 var(--hb-ink);
+}
+
+.premiere-site .wordmark {
+  font-family: var(--premiere-display);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+}
+
+.premiere-site .album-language {
+  border-radius: 999px;
+}
+
+.premiere-site .album-language button {
+  border-radius: 999px;
+  font: 700 0.75rem var(--hb-body);
+}
+
+.premiere-site .album-language button[aria-pressed="true"] {
+  background: var(--hb-ink);
+  color: var(--hb-paper);
+}
+
+.premiere-site .site-button.is-small {
+  border-radius: 999px;
+}
+
+.premiere-site .site-footer {
+  margin-top: 0;
+  padding-block: clamp(2.8rem, 6vw, 4rem) 1.6rem;
+  border-top: 1px solid var(--hb-line);
+  border-radius: 0;
+  color: var(--hb-soft);
+  background: var(--hb-paper);
+}
+
+.premiere-site .site-footer :is(.wordmark, h3) {
+  color: var(--hb-ink);
+}
+
+.premiere-site .site-footer :is(a:not(.wordmark), .site-footer-brand p) {
+  color: var(--hb-soft);
+}
+
+.premiere-site .site-footer a:not(.wordmark):hover {
+  color: var(--hb-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.premiere-site .site-footer-bottom {
+  border-color: var(--hb-line);
+}
+
+.premiere-site [id] {
+  scroll-margin-top: 5.25rem;
+}
+
+.premiere-site :is(button, a, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.premiere-catalog .section-head h1 {
+  font-family: var(--premiere-display);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.premiere-catalog :is(.theme-card, .theme-search input, .theme-search select) {
+  background: var(--hb-paper);
+}
+
+.premiere-catalog .theme-card {
+  border-color: var(--hb-line);
+  border-radius: 1rem;
+}
+
+.premiere-catalog .theme-card h3 {
+  font-family: var(--premiere-display);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.premiere-catalog .theme-card .site-button {
+  border-width: 2px;
+}
+
+.premiere-catalog .theme-card-actions .site-button.is-dark {
+  background: var(--premiere-yellow);
+  color: var(--hb-ink);
+  box-shadow: var(--premiere-shadow);
+}

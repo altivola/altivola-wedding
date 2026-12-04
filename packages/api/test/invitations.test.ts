@@ -2,7 +2,7 @@ import { createSql, type Sql } from '@app/db'
 import { applyMigrations } from '@app/db/testing'
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { newInvitation, sampleInvitation } from '../src/invitation-model.ts'
+import { collectionThemes, invitationDoc, newInvitation, sampleInvitation } from '../src/invitation-model.ts'
 import {
   addGuests,
   addMedia,
@@ -113,6 +113,17 @@ it('removes unclaimed drafts after three days with their media', async () => {
   expect(await removeExpiredDrafts(sql, media)).toBe(1)
   expect(files.has(`m/${mediaId}`)).toBe(false)
   expect(await readMedia(sql, mediaId)).toBeUndefined()
+})
+
+it('accepts the new collection themes and keeps the selected design when published', async () => {
+  for (const theme of collectionThemes) {
+    expect(invitationDoc.parse(sampleInvitation(theme.id)).theme).toBe(theme.id)
+  }
+
+  const owner = await user('collection-theme-owner')
+  const { id } = await createInvitation(sql, sampleInvitation('awan-cirebon'), owner)
+  await publishInvitation(sql, id, owner, 'awan-sekar-bima')
+  expect((await readPublic(sql, 'awan-sekar-bima'))?.doc.theme).toBe('awan-cirebon')
 })
 
 it('publishes under a unique address and refuses incomplete invitations', async () => {

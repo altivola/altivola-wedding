@@ -1,27 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Camera,
-  Check,
-  CircleCheck,
-  Heart,
-  ScanLine,
-  Sparkles,
-} from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, CircleCheck, Heart, ScanLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ThemeScene } from '@/invite/themes/scene'
 import { weddingBrand } from '@/lib/brand'
 import { useLanguage } from '@/lib/language'
+import { HomeThemeCarousel } from './home-themes'
 import { SiteFooter, SiteNav } from './layout'
+import './premiere.css'
 import './home.css'
 
-const featuredThemes = [
-  { id: 'pasar-malam', name: 'Pasar Malam' },
-  { id: 'melati', name: 'Untai Melati' },
-  { id: 'sawah', name: 'Sawah Pagi' },
-] as const
+const heroCharacters = ['friend', 'groom', 'bride', 'photographer'] as const
 
 function FilmStrip({ revealed }: { revealed: boolean }) {
   const { say } = useLanguage()
@@ -254,16 +242,16 @@ export function HomePage() {
               </div>
             </div>
             <div className="premiere-hero-art" aria-hidden="true">
-              <Sparkles className="premiere-sparkle is-top" strokeWidth={2.2} />
-              <img
-                className="premiere-sticker"
-                src="/wedding/wedding-scooter.webp"
-                alt=""
-                width="1120"
-                height="1021"
-                fetchPriority="high"
-              />
-              <Heart className="premiere-sparkle is-bottom" strokeWidth={2.2} />
+              {heroCharacters.map((character) => (
+                <img
+                  key={character}
+                  className="premiere-character"
+                  src={`/wedding/home-characters/${character}.webp`}
+                  alt=""
+                  width="500"
+                  height="520"
+                />
+              ))}
             </div>
           </div>
         </section>
@@ -276,20 +264,7 @@ export function HomePage() {
                 {say('Semua desain', 'All designs')} <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
-            <ul className="premiere-collection">
-              {featuredThemes.map(({ id, name }) => (
-                <li key={id}>
-                  <Link to="/tema/$theme" params={{ theme: id }} search={{ lang: language }}>
-                    <div className="premiere-collection-art">
-                      <ThemeScene theme={id} thumbnail />
-                    </div>
-                    <span className="premiere-collection-caption">
-                      {name} <ArrowUpRight size={19} aria-hidden="true" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <HomeThemeCarousel />
           </div>
         </section>
         <section id="faq" className="premiere-faq site-wrap">

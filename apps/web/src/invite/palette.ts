@@ -1,4 +1,4 @@
-import type { ThemeId } from '@app/api/invitation-model'
+import { type CollectionTheme, collectionThemes, type ThemeId } from '@app/api/invitation-model'
 import { weddingBrand } from '@/lib/brand'
 
 export type Palette = {
@@ -34,7 +34,53 @@ const hand = "'Caveat Variable', 'Caveat', cursive"
 const playful = "'Playpen Sans Variable', 'Playpen Sans', 'Figtree Variable', sans-serif"
 const grotesk = "'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Figtree Variable', sans-serif"
 
+function collectionPalette(theme: CollectionTheme): Palette {
+  const { paper, ink, accent, secondary, dark, type } = theme.art
+  const display = {
+    soft: playful,
+    ink: grotesk,
+    editorial: serif,
+    script,
+    poster: fraunces,
+  }[type]
+  const light = '#fff9ed'
+  const onAccent = (() => {
+    const [r, g, b] = [1, 3, 5].map((offset) => Number.parseInt(accent.slice(offset, offset + 2), 16) / 255)
+    const linear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+    const luminance = 0.2126 * linear(r ?? 0) + 0.7152 * linear(g ?? 0) + 0.0722 * linear(b ?? 0)
+    return luminance > 0.179 ? '#171717' : '#fff'
+  })()
+  return {
+    paper,
+    surface: dark ? paper : light,
+    ink,
+    muted: dark ? '#f0dbd1' : '#524740',
+    accent,
+    onAccent,
+    second: secondary,
+    deep: dark ? paper : ink,
+    onDeep: dark ? ink : light,
+    line: dark ? secondary : '#b8a58c',
+    display,
+    body,
+    script: type === 'ink' || type === 'soft' ? hand : script,
+    swatches: [
+      { hex: paper, name: 'Kertas' },
+      { hex: ink, name: 'Tinta' },
+      { hex: accent, name: 'Aksen' },
+      { hex: secondary, name: 'Motif' },
+    ],
+    song: type === 'soft' || type === 'ink' ? 'thinking-of-you' : 'gymnopedie',
+    dark,
+  }
+}
+
+const collectionPalettes = Object.fromEntries(
+  collectionThemes.map((theme) => [theme.id, collectionPalette(theme)]),
+) as Record<CollectionTheme['id'], Palette>
+
 export const palettes: Record<ThemeId, Palette> = {
+  ...collectionPalettes,
   kawung: {
     paper: '#f3ead8',
     surface: '#fbf6ec',

@@ -19,10 +19,12 @@ export function ThemeThumb({
   theme,
   names = ['Sekar', 'Bima'],
   language = 'id',
+  openingOnly = false,
 }: {
   theme: ThemeId
   names?: [string, string]
   language?: Lang
+  openingOnly?: boolean
 }) {
   const palette = palettes[theme]
   const art = themeArt[theme]
@@ -39,6 +41,24 @@ export function ThemeThumb({
     '--t-script': palette.script,
     '--t-pattern': art.pattern?.(palette) ?? 'none',
   } as CSSProperties
+  const opening = (
+    <div className="thumb-hero">
+      <ThemeScene theme={theme} thumbnail />
+      <div className="thumb-hero-text">
+        <span className="thumb-names is-big">{names[0]}</span>
+        <span className="thumb-amp">&amp;</span>
+        <span className="thumb-names is-big">{names[1]}</span>
+        <span className="thumb-date">{formatDate('2027-06-12', language, 'short')}</span>
+      </div>
+    </div>
+  )
+  if (openingOnly)
+    return (
+      <div className={`thumb thumb-${theme}`} style={vars}>
+        {opening}
+      </div>
+    )
+
   const coverDark = theme === 'kawung' || palette.dark
   return (
     <div className={`thumb thumb-${theme}`} style={vars}>
@@ -52,17 +72,7 @@ export function ThemeThumb({
           <span className="thumb-pill">{language === 'id' ? 'Buka' : 'Open'}</span>
         </div>
       </MiniPhone>
-      <MiniPhone className="is-center">
-        <div className="thumb-hero">
-          <ThemeScene theme={theme} thumbnail />
-          <div className="thumb-hero-text">
-            <span className="thumb-names is-big">{names[0]}</span>
-            <span className="thumb-amp">&amp;</span>
-            <span className="thumb-names is-big">{names[1]}</span>
-            <span className="thumb-date">{formatDate('2027-06-12', language, 'short')}</span>
-          </div>
-        </div>
-      </MiniPhone>
+      <MiniPhone className="is-center">{opening}</MiniPhone>
       <MiniPhone className="is-right">
         <div className="thumb-panel-page">
           <art.Ornament palette={palette} />

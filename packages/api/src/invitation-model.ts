@@ -1,12 +1,15 @@
 // The invitation document shared by the API and the web app.
 // Keep this file free of server-only imports: the web app imports it at runtime.
 import { z } from 'zod'
+import { collectionThemes } from './collection-themes'
+
+export { type CollectionTheme, collectionThemes, getCollectionTheme } from './collection-themes'
 
 export const langs = ['id', 'en'] as const
 export type Lang = (typeof langs)[number]
 type Copy = Record<Lang, string>
 
-export const collections = ['klasik', 'ilustrasi', 'ceria'] as const
+export const collections = ['klasik', 'ilustrasi', 'ceria', 'nusantara'] as const
 export type Collection = (typeof collections)[number]
 
 export const themes = [
@@ -64,6 +67,7 @@ export const themes = [
       en: 'Cut paper in bright colours, confetti and an origami envelope. Cheerful and colourful.',
     },
   },
+  ...collectionThemes,
 ] as const satisfies readonly { id: string; name: string; collection: Collection; blurb: Copy }[]
 
 export const themeIds = themes.map((theme) => theme.id) as unknown as readonly [ThemeId, ...ThemeId[]]

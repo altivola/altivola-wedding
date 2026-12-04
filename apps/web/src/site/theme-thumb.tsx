@@ -17,7 +17,7 @@ function MiniPhone({ children, className, style }: { children: ReactNode; classN
 /** Three small phones that show a theme's cover, opening and event card without rendering a whole invitation. */
 export function ThemeThumb({
   theme,
-  names = ['Sekar', 'Bima'],
+  names = ['Shaun', 'Chelsea'],
   language = 'id',
   openingOnly = false,
 }: {

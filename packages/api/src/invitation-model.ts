@@ -175,7 +175,7 @@ const storySamples: [Copy, Copy][] = [
 const qnaDefaults: [Copy, Copy][] = [
   [
     { id: 'Siapa yang bilang sayang duluan?', en: 'Who said "I love you" first?' },
-    { id: 'Bima, di parkiran pasar.', en: 'Bima, in a market parking lot.' },
+    { id: 'Shaun, di parkiran pasar.', en: 'Shaun, in a market parking lot.' },
   ],
   [
     { id: 'Liburan pertama berdua?', en: 'Our first trip together?' },
@@ -183,7 +183,7 @@ const qnaDefaults: [Copy, Copy][] = [
   ],
   [
     { id: 'Siapa yang masak di rumah?', en: 'Who does the cooking?' },
-    { id: 'Sekar masak, Bima cuci piring.', en: 'Sekar cooks, Bima washes up.' },
+    { id: 'Chelsea masak, Shaun cuci piring.', en: 'Chelsea cooks, Shaun washes up.' },
   ],
   [
     { id: 'Lagu kami?', en: 'Our song?' },
@@ -288,24 +288,24 @@ export const sections: SectionDef[] = [
       t('title', 'Judul', { id: 'Kami berdua', en: 'The two of us' }),
       photo('bride.photo', 'Foto mempelai wanita', 'sample:bride', 'bride'),
       t('bride.name', 'Nama panggilan', { id: '@wanita', en: '@bride' }, { group: 'bride' }),
-      s('bride.full', 'Nama lengkap', { id: 'Sekar Ayu Larasati', en: 'Sekar Ayu Larasati' }, { group: 'bride' }),
+      s('bride.full', 'Nama lengkap', { id: 'Chelsea Amanda', en: 'Chelsea Amanda' }, { group: 'bride' }),
       s(
         'bride.parents',
         'Orang tua',
         { id: 'Putri dari Bapak Sutrisno & Ibu Wahyuni', en: 'Daughter of Mr. Sutrisno & Mrs. Wahyuni' },
         { group: 'bride' },
       ),
-      s('bride.ig', 'Instagram', { id: '@sekar.ayu', en: '@sekar.ayu' }, { group: 'bride' }),
+      s('bride.ig', 'Instagram', { id: '@chelsea.amanda', en: '@chelsea.amanda' }, { group: 'bride' }),
       photo('groom.photo', 'Foto mempelai pria', 'sample:groom', 'groom'),
       t('groom.name', 'Nama panggilan', { id: '@pria', en: '@groom' }, { group: 'groom' }),
-      s('groom.full', 'Nama lengkap', { id: 'Bima Pratama', en: 'Bima Pratama' }, { group: 'groom' }),
+      s('groom.full', 'Nama lengkap', { id: 'Shaun Pratama', en: 'Shaun Pratama' }, { group: 'groom' }),
       s(
         'groom.parents',
         'Orang tua',
         { id: 'Putra dari Bapak Hartono & Ibu Ratna', en: 'Son of Mr. Hartono & Mrs. Ratna' },
         { group: 'groom' },
       ),
-      s('groom.ig', 'Instagram', { id: '@bima.pratama', en: '@bima.pratama' }, { group: 'groom' }),
+      s('groom.ig', 'Instagram', { id: '@shaun.pratama', en: '@shaun.pratama' }, { group: 'groom' }),
     ],
   },
   {
@@ -443,9 +443,7 @@ export const sections: SectionDef[] = [
         s(
           `a${index}.holder`,
           `Rekening ${index}: atas nama`,
-          index === 1
-            ? { id: 'Sekar Ayu Larasati', en: 'Sekar Ayu Larasati' }
-            : { id: 'Bima Pratama', en: 'Bima Pratama' },
+          index === 1 ? { id: 'Chelsea Amanda', en: 'Chelsea Amanda' } : { id: 'Shaun Pratama', en: 'Shaun Pratama' },
           { group: `a${index}` },
         ),
       ]),
@@ -669,7 +667,7 @@ export function newEvent(index: number): InvitationEvent {
 /** A full sample, used by the theme gallery and by the demo. */
 export function sampleInvitation(theme: ThemeId, lang: Lang = 'id'): InvitationDoc {
   return {
-    ...newInvitation({ theme, lang, bride: 'Sekar', groom: 'Bima' }),
+    ...newInvitation({ theme, lang, bride: 'Chelsea', groom: 'Shaun' }),
     events: [
       {
         id: 'akad',

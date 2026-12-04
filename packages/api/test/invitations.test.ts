@@ -81,13 +81,13 @@ afterAll(async () => {
 })
 
 it('lets an anonymous draft be edited with its token and kept after sign in', async () => {
-  const doc = newInvitation({ theme: 'sawah', lang: 'id', bride: 'Sekar', groom: 'Bima' })
+  const doc = newInvitation({ theme: 'sawah', lang: 'id', bride: 'Chelsea', groom: 'Shaun' })
   const { id, token } = await createInvitation(sql, doc, null)
   if (!token) throw new Error('Expected a draft token')
   const tokenHash = await sha(token)
   expect(await findEditable(sql, id, { userId: null, tokenHash: 'wrong' })).toBeUndefined()
   const row = await findEditable(sql, id, { userId: null, tokenHash })
-  expect(row?.draft.names).toEqual({ bride: 'Sekar', groom: 'Bima' })
+  expect(row?.draft.names).toEqual({ bride: 'Chelsea', groom: 'Shaun' })
   expect(row?.ownerId).toBeNull()
 
   const changed = { ...doc, values: { 'opening.place': 'Ubud, Bali' } }
@@ -101,7 +101,7 @@ it('lets an anonymous draft be edited with its token and kept after sign in', as
   expect(claimed?.draft.values['opening.place']).toBe('Ubud, Bali')
   expect(await findEditable(sql, id, { userId: await user('stranger'), tokenHash: null })).toBeUndefined()
   const [summary] = await listInvitations(sql, owner)
-  expect(summary).toMatchObject({ id, bride: 'Sekar', groom: 'Bima', theme: 'sawah', slug: null, guests: 0 })
+  expect(summary).toMatchObject({ id, bride: 'Chelsea', groom: 'Shaun', theme: 'sawah', slug: null, guests: 0 })
 })
 
 it('removes unclaimed drafts after three days with their media', async () => {
@@ -122,8 +122,8 @@ it('accepts the new collection themes and keeps the selected design when publish
 
   const owner = await user('collection-theme-owner')
   const { id } = await createInvitation(sql, sampleInvitation('awan-cirebon'), owner)
-  await publishInvitation(sql, id, owner, 'awan-sekar-bima')
-  expect((await readPublic(sql, 'awan-sekar-bima'))?.doc.theme).toBe('awan-cirebon')
+  await publishInvitation(sql, id, owner, 'awan-shaun-chelsea')
+  expect((await readPublic(sql, 'awan-shaun-chelsea'))?.doc.theme).toBe('awan-cirebon')
 })
 
 it('publishes under a unique address and refuses incomplete invitations', async () => {
@@ -135,14 +135,14 @@ it('publishes under a unique address and refuses incomplete invitations', async 
   )
   await expect(publishInvitation(sql, empty.id, owner, 'tanpa-acara')).rejects.toThrow(/acara/)
 
-  const id = await publishedSample(owner, 'sekar-bima')
-  expect(await slugAvailable(sql, 'sekar-bima')).toBe(false)
-  expect(await slugAvailable(sql, 'sekar-bima', id)).toBe(true)
+  const id = await publishedSample(owner, 'shaun-chelsea')
+  expect(await slugAvailable(sql, 'shaun-chelsea')).toBe(false)
+  expect(await slugAvailable(sql, 'shaun-chelsea', id)).toBe(true)
   expect(await slugAvailable(sql, 'studio')).toBe(false)
   const other = await createInvitation(sql, sampleInvitation('melati'), owner)
-  await expect(publishInvitation(sql, other.id, owner, 'sekar-bima')).rejects.toThrow(/sudah dipakai/)
+  await expect(publishInvitation(sql, other.id, owner, 'shaun-chelsea')).rejects.toThrow(/sudah dipakai/)
 
-  const live = await readPublic(sql, 'sekar-bima')
+  const live = await readPublic(sql, 'shaun-chelsea')
   expect(live?.doc.theme).toBe('kawung')
   expect(live?.guest).toBeNull()
   expect(live?.booth.open).toBe('now')

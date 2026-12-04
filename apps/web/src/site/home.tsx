@@ -120,7 +120,7 @@ function GuestPreview() {
               <div className="premiere-phone-copy">
                 <span>{say('12 Juni 2027 · Yogyakarta', 'June 12, 2027 · Yogyakarta')}</span>
                 <strong>
-                  Sekar <i>&amp;</i> Bima
+                  Shaun <i>&amp;</i> Chelsea
                 </strong>
                 <span>{say('Untuk Ayu Pramesti', 'For Ayu Pramesti')}</span>
               </div>
@@ -129,7 +129,7 @@ function GuestPreview() {
           {step === 'rsvp' && (
             <div className="premiere-ticket">
               <div>
-                <span>{say('Resepsi Sekar & Bima', 'Sekar & Bima’s reception')}</span>
+                <span>{say('Resepsi Shaun & Chelsea', 'Shaun & Chelsea’s reception')}</span>
                 <strong>Ayu Pramesti</strong>
               </div>
               <div className="premiere-ticket-status">

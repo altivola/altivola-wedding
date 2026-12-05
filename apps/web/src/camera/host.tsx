@@ -182,7 +182,7 @@ function CameraAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: 
         <Stat label="Rol diambil" value={albums.isPending ? '...' : (albums.data?.rolls ?? 0)} />
         <Stat label="Foto" value={albums.isPending ? '...' : shots.length} />
       </div>
-      {albums.data && <AlbumKeep doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
+      {albums.data && <AlbumKeep id={id} doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
       {albums.isError ? (
         <p className="text-[14px] text-soft">Album belum bisa dimuat. Muat ulang halaman ini.</p>
       ) : albums.isPending ? (

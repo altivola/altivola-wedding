@@ -1,3 +1,4 @@
+import { albumPlusPhotos, albumPlusPrice, freeAlbumPhotos, rupiah } from '@app/api/invitation-model'
 import { Link } from '@tanstack/react-router'
 import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, CircleCheck, Heart, ScanLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -210,8 +211,8 @@ export function HomePage() {
     [
       say('Berapa biaya undangannya?', 'How much does it cost?'),
       say(
-        'Saat ini membuat dan menerbitkan undangan gratis.',
-        'Creating and publishing an invitation is currently free.',
+        `Membuat dan menerbitkan undangan gratis. Akun gratis memuat ${freeAlbumPhotos} foto tamu (photobooth dan kamera) untuk semua undanganmu. Butuh lebih? Album Plus ${rupiah(albumPlusPrice)} sekali bayar per undangan, muat ${albumPlusPhotos} foto tamu.`,
+        `Creating and publishing an invitation is free. A free account holds ${freeAlbumPhotos} guest photos (photobooth and camera) across all your invitations. Need more? Album Plus is ${rupiah(albumPlusPrice)} once per invitation and holds ${albumPlusPhotos} guest photos.`,
       ),
     ],
   ]

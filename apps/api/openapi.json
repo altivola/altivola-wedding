@@ -4597,6 +4597,120 @@
           }
         }
       }
+    },
+    "/invitations/{id}/album-plan": {
+      "get": {
+        "operationId": "invitations.albumPlan",
+        "summary": "How full the guest album is",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "enum": [
+                        "free",
+                        "plus"
+                      ],
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "here": {
+                      "type": "number"
+                    },
+                    "requested": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "plan",
+                    "used",
+                    "limit",
+                    "here",
+                    "requested"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invitations/{id}/album-plus": {
+      "post": {
+        "operationId": "invitations.requestAlbumPlus",
+        "summary": "Ask for Album Plus on a wedding",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "enum": [
+                        "free",
+                        "plus"
+                      ],
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "here": {
+                      "type": "number"
+                    },
+                    "requested": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "plan",
+                    "used",
+                    "limit",
+                    "here",
+                    "requested"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

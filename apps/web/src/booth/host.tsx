@@ -173,7 +173,7 @@ function BoothAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: s
         <Stat label="Foto strip" value={albums.isPending ? '...' : strips.length} />
         <Stat label="Tamu" value={albums.isPending ? '...' : guests} />
       </div>
-      {albums.data && <AlbumKeep doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
+      {albums.data && <AlbumKeep id={id} doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
       {albums.isError ? (
         <p className="text-[14px] text-soft">Album belum bisa dimuat. Muat ulang halaman ini.</p>
       ) : albums.isPending ? (

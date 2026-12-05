@@ -4,6 +4,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import {
   albumExpiresOn,
+  albumPlusPhotos,
   collectionThemes,
   freeAlbumPhotos,
   invitationDoc,
@@ -19,6 +20,7 @@ import {
   addWalkIn,
   addWish,
   albumCount,
+  albumPlan,
   audioPartBytes,
   cameraStats,
   checkIn,
@@ -38,6 +40,7 @@ import {
   removeExpiredAlbums,
   removeExpiredDrafts,
   removeGuests,
+  requestAlbumPlus,
   saveInvitationDraft,
   saveRsvp,
   setGuestEvents,
@@ -296,6 +299,44 @@ it('stops taking guest photos once the free album is full', async () => {
     /penuh/,
   )
   await expect(startRoll(sql, 'full-album', 'Dina')).rejects.toThrow(/penuh/)
+})
+
+it('shares the free album across every wedding of one account', async () => {
+  const owner = await user('shared-pool')
+  const first = await publishedSample(owner, 'pool-one')
+  const second = await publishedSample(owner, 'pool-two')
+  await sql`
+    insert into invitation_media (id, invitation_id, kind, content_type, size)
+    select gen_random_uuid(), ${first}, 'shot', 'image/jpeg', 7 from generate_series(1, ${freeAlbumPhotos})
+  `
+  expect(await albumPlan(sql, second)).toEqual({
+    plan: 'free',
+    used: freeAlbumPhotos,
+    limit: freeAlbumPhotos,
+    here: 0,
+    requested: false,
+  })
+  await expect(addStrip(sql, media, 'pool-two', { name: 'X', layout: 'strip', frame: 'a', jpeg })).rejects.toThrow(
+    /penuh/,
+  )
+
+  // A request alone changes nothing until payment is confirmed.
+  expect((await requestAlbumPlus(sql, second, owner)).requested).toBe(true)
+  await expect(addStrip(sql, media, 'pool-two', { name: 'X', layout: 'strip', frame: 'a', jpeg })).rejects.toThrow(
+    /penuh/,
+  )
+
+  await sql`update album_upgrades set status = 'paid', paid_at = now() where invitation_id = ${second}`
+  await addStrip(sql, media, 'pool-two', { name: 'X', layout: 'strip', frame: 'a', jpeg })
+  expect(await albumPlan(sql, second)).toEqual({
+    plan: 'plus',
+    used: 1,
+    limit: albumPlusPhotos,
+    here: 1,
+    requested: false,
+  })
+  // The paid wedding's photos no longer count against the free pool.
+  expect((await albumPlan(sql, first)).used).toBe(freeAlbumPhotos)
 })
 
 it('prunes uploads that no version of the invitation uses', async () => {

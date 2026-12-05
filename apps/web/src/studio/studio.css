@@ -1717,6 +1717,27 @@ button.st-section {
   height: 100%;
   background: var(--st-yellow);
 }
+.st-plus {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 14px;
+  border: 2px dashed var(--hb-ink);
+  border-radius: 14px;
+  background: var(--hb-paper);
+}
+.st-plus.is-full {
+  border-style: solid;
+  box-shadow: 3px 3px 0 var(--hb-ink);
+}
+.st-plus .st-plus-sent {
+  max-width: 34ch;
+  color: var(--hb-ink);
+  font-weight: 700;
+}
 
 /* Account menu from the rail avatar */
 

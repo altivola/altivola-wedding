@@ -845,8 +845,17 @@ export function eventsFor(doc: InvitationDoc, only: string[] | null) {
   return visible.length ? visible : doc.events
 }
 
-/** How many guest photos (photobooth strips and camera shots together) one wedding can hold on the free plan. */
-export const freeAlbumPhotos = 100
+/** Guest photos (photobooth strips and camera shots together) one free account holds, shared by all its weddings. */
+export const freeAlbumPhotos = 50
+
+/** Album Plus: a one-time purchase per wedding that gives that wedding its own album of this many guest photos. */
+export const albumPlusPhotos = 500
+
+/** Album Plus price in rupiah. */
+export const albumPlusPrice = 49_000
+
+/** Formats rupiah the Indonesian way, for example Rp 49.000. */
+export const rupiah = (amount: number) => `Rp\u00a0${amount.toLocaleString('id-ID')}`
 
 /** Guest photos (photobooth strips and camera shots) are kept this many days after the wedding. */
 export const albumKeepDays = 90

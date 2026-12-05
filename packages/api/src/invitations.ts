@@ -5,6 +5,8 @@ import { z } from 'zod'
 import { authed, pub } from './context.ts'
 import {
   albumKeepDays,
+  albumPlusPhotos,
+  albumPlusPrice,
   freeAlbumPhotos,
   type InvitationDoc,
   invitationDoc,
@@ -623,10 +625,55 @@ export async function albumCount(sql: Sql, invitationId: string) {
   return row?.total ?? 0
 }
 
-/** The free plan holds `freeAlbumPhotos` guest photos per wedding; storage is shared by every wedding. */
+export type AlbumPlan = {
+  /** free: the account's shared pool. plus: this wedding's own album. */
+  plan: 'free' | 'plus'
+  used: number
+  limit: number
+  /** Guest photos in this wedding alone. */
+  here: number
+  /** An Album Plus request that is waiting for payment. */
+  requested: boolean
+}
+
+/**
+ * How full a wedding's album is. A free account has `freeAlbumPhotos` shared by every wedding it owns
+ * that has no paid Album Plus. A wedding with a paid Album Plus has `photos` of its own.
+ */
+export async function albumPlan(sql: Sql, invitationId: string): Promise<AlbumPlan> {
+  const [row] = await sql<{ status: string | null; photos: number | null; here: number; pool: number }[]>`
+    select u.status, u.photos,
+      (select count(*)::int from invitation_media m where m.invitation_id = i.id and m.kind in ('strip', 'shot')) as here,
+      (
+        select count(*)::int from invitation_media m
+        join invitations o on o.id = m.invitation_id
+        left join album_upgrades p on p.invitation_id = o.id and p.status = 'paid'
+        where m.kind in ('strip', 'shot') and p.invitation_id is null
+          and (o.id = i.id or (i.owner_id is not null and o.owner_id = i.owner_id))
+      ) as pool
+    from invitations i
+    left join album_upgrades u on u.invitation_id = i.id
+    where i.id = ${invitationId}
+  `
+  if (!row) throw new ORPCError('NOT_FOUND')
+  if (row.status === 'paid' && row.photos)
+    return { plan: 'plus', used: row.here, limit: row.photos, here: row.here, requested: false }
+  return { plan: 'free', used: row.pool, limit: freeAlbumPhotos, here: row.here, requested: row.status === 'requested' }
+}
+
 async function requireAlbumRoom(sql: Sql, invitationId: string) {
-  if ((await albumCount(sql, invitationId)) >= freeAlbumPhotos)
-    throw new ORPCError('FORBIDDEN', { message: 'Album foto tamu sudah penuh' })
+  const room = await albumPlan(sql, invitationId)
+  if (room.used >= room.limit) throw new ORPCError('FORBIDDEN', { message: 'Album foto tamu sudah penuh' })
+}
+
+/** Records that the couple wants Album Plus. Payment is confirmed by hand, which sets the status to paid. */
+export async function requestAlbumPlus(sql: Sql, invitationId: string, userId: string) {
+  await sql`
+    insert into album_upgrades (invitation_id, photos, price, requested_by)
+    values (${invitationId}, ${albumPlusPhotos}, ${albumPlusPrice}, ${userId})
+    on conflict (invitation_id) do nothing
+  `
+  return albumPlan(sql, invitationId)
 }
 
 export async function listStrips(sql: Sql, invitationId: string, limit = 300) {
@@ -774,6 +821,14 @@ const stripRow = z.object({ id: z.uuid(), mediaId: z.uuid(), guestName: z.string
 const shotRow = stripRow.extend({ film: z.string() })
 
 const owned = (id: string, userId: string, sql: Sql) => requireOwned(sql, id, userId)
+
+const albumPlanRow = z.object({
+  plan: z.enum(['free', 'plus']),
+  used: z.number(),
+  limit: z.number(),
+  here: z.number(),
+  requested: z.boolean(),
+})
 
 export const invitations = {
   create: editor
@@ -1173,5 +1228,23 @@ export const invitations = {
         cameraStats(context.sql, input.id),
       ])
       return { strips, shots, rolls: stats.rolls }
+    }),
+
+  albumPlan: authed
+    .route({ method: 'GET', path: '/invitations/{id}/album-plan', summary: 'How full the guest album is' })
+    .input(z.object({ id: z.uuid() }))
+    .output(albumPlanRow)
+    .handler(async ({ input, context }) => {
+      await owned(input.id, context.user.id, context.sql)
+      return albumPlan(context.sql, input.id)
+    }),
+
+  requestAlbumPlus: authed
+    .route({ method: 'POST', path: '/invitations/{id}/album-plus', summary: 'Ask for Album Plus on a wedding' })
+    .input(z.object({ id: z.uuid() }))
+    .output(albumPlanRow)
+    .handler(async ({ input, context }) => {
+      await owned(input.id, context.user.id, context.sql)
+      return requestAlbumPlus(context.sql, input.id, context.user.id)
     }),
 }

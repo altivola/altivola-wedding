@@ -1,9 +1,18 @@
-import { albumExpiresOn, albumKeepDays, freeAlbumPhotos, type InvitationDoc } from '@app/api/invitation-model'
+import {
+  albumExpiresOn,
+  albumKeepDays,
+  albumPlusPhotos,
+  albumPlusPrice,
+  type InvitationDoc,
+  rupiah,
+} from '@app/api/invitation-model'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { zipSync } from 'fflate'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { formatDate } from '@/invite/format'
 import { mediaUrl } from '@/lib/image'
+import { orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 
 type AlbumFile = { mediaId: string; name: string }
@@ -26,11 +35,13 @@ function today() {
 
 /** How long guest photos are kept, with a button that downloads the whole album as ZIP. */
 export function AlbumKeep({
+  id,
   doc,
   slug,
   strips,
   shots,
 }: {
+  id: string
   doc: Pick<InvitationDoc, 'events'>
   slug: string
   strips: { id: string; mediaId: string; guestName: string }[]
@@ -46,8 +57,22 @@ export function AlbumKeep({
     ...shots.map((shot) => ({ mediaId: shot.mediaId, name: `kamera/${shot.guestName}-${shot.id.slice(0, 6)}` })),
   ]
   const expired = expires !== null && expires <= today()
-  const used = strips.length + shots.length
-  const full = used >= freeAlbumPhotos
+  const queryClient = useQueryClient()
+  const planKey = orpc.invitations.albumPlan.queryOptions({ input: { id } })
+  const plan = useQuery(planKey)
+  const ask = useMutation(
+    orpc.invitations.requestAlbumPlus.mutationOptions({
+      onSuccess: (next) => {
+        queryClient.setQueryData(planKey.queryKey, next)
+        toast('Permintaan Album Plus terkirim')
+      },
+      onError: () => toast('Permintaan belum terkirim. Coba lagi.'),
+    }),
+  )
+  const used = plan.data?.used ?? strips.length + shots.length
+  const limit = plan.data?.limit ?? 0
+  const full = limit > 0 && used >= limit
+  const plus = plan.data?.plan === 'plus'
 
   async function download() {
     const base = `album-${slug || 'undangan'}`
@@ -99,15 +124,45 @@ export function AlbumKeep({
               : 'Isi tanggal acara supaya tanggal hapusnya jelas. Unduh semuanya sebelum masa simpan habis.'}
         </p>
       </div>
-      <div className="st-keep-count">
-        <span>
-          <b>{used}</b> / {freeAlbumPhotos} foto tamu
-        </span>
-        <span className="st-keep-bar" aria-hidden="true">
-          <span style={{ width: `${Math.min(100, (used / freeAlbumPhotos) * 100)}%` }} />
-        </span>
-        {full && <small>Album penuh. Tamu tidak bisa menambah foto lagi.</small>}
-      </div>
+      {plan.data && (
+        <div className="st-keep-count">
+          <span>
+            <b>{Math.min(used, limit)}</b> / {limit} foto tamu{plus ? ' · Album Plus' : ''}
+          </span>
+          <span className="st-keep-bar" aria-hidden="true">
+            <span style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} />
+          </span>
+          {full && <small>Album penuh. Tamu tidak bisa menambah foto lagi.</small>}
+        </div>
+      )}
+      {plan.data && !plus && (
+        <div className={full ? 'st-plus is-full' : 'st-plus'}>
+          <div>
+            <strong>Versi gratis memang sedikit</strong>
+            <p>
+              Akun gratis memuat {limit} foto tamu untuk semua undanganmu, photobooth dan kamera digabung. Undangan ini
+              sudah memakai {plan.data.here}. Mau lebih banyak? Album Plus {rupiah(albumPlusPrice)} sekali bayar per
+              undangan: album sendiri sampai {albumPlusPhotos} foto tamu, tetap disimpan {albumKeepDays} hari setelah
+              acara.
+            </p>
+          </div>
+          {plan.data.requested ? (
+            <p className="st-plus-sent">
+              Permintaan terkirim. Info pembayaran dikirim ke email akunmu dalam 1x24 jam, lalu Album Plus langsung
+              aktif.
+            </p>
+          ) : (
+            <button
+              type="button"
+              className={full ? 'st-button is-small is-dark' : 'st-button is-small'}
+              disabled={ask.isPending}
+              onClick={() => ask.mutate({ id })}
+            >
+              {ask.isPending ? 'Mengirim...' : `Minta Album Plus · ${rupiah(albumPlusPrice)}`}
+            </button>
+          )}
+        </div>
+      )}
       {files.length > 0 && (
         <button
           type="button"

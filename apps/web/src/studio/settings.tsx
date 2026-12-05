@@ -1,18 +1,21 @@
 import { themes } from '@app/api/invitation-model'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { authClient } from '@/lib/auth'
 import { forgetDraft } from '@/lib/drafts'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
 import { liveUrl, useStudio } from './context'
 import { Icon } from './icons'
+import { SignOutButton } from './sign-out'
 
 function when(value: string | null) {
   return value ? new Date(value).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) : 'Belum'
 }
 
 export function SettingsPage() {
-  const { invitation, doc, owned, requireAccount } = useStudio()
+  const { invitation, doc, owned, requireAccount, saveNow } = useStudio()
+  const { data: session } = authClient.useSession()
   const navigate = useNavigate()
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
@@ -31,6 +34,20 @@ export function SettingsPage() {
   }
   return (
     <div className="st-page">
+      {session && (
+        <div className="st-card">
+          <h2>Akun</h2>
+          <div className="st-list" style={{ marginTop: 8 }}>
+            <div className="st-list-row">
+              <div className="st-list-main">
+                <strong>Masuk sebagai</strong>
+                <span>{session.user.email}</span>
+              </div>
+              <SignOutButton before={saveNow} />
+            </div>
+          </div>
+        </div>
+      )}
       <div className="st-card">
         <h2>Tentang undangan ini</h2>
         <div className="st-list" style={{ marginTop: 8 }}>

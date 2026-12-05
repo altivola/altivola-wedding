@@ -12,6 +12,7 @@ import { ThemeThumb } from '@/site/theme-thumb'
 import '@/site/premiere.css'
 import './studio.css'
 import { EmptyState } from './empty-state'
+import { SignOutButton } from './sign-out'
 
 function when(value: string, language: 'id' | 'en') {
   return new Date(value).toLocaleDateString(language === 'id' ? 'id-ID' : 'en-GB', {
@@ -41,6 +42,11 @@ export function DashboardPage() {
                 ? `${say('Masuk sebagai', 'Signed in as')} ${session.user.email}`
                 : say('Masuk untuk melihat undangan yang tersimpan.', 'Sign in to see your saved invitations.')}
             </p>
+            {session && (
+              <div className="dash-account">
+                <SignOutButton />
+              </div>
+            )}
           </div>
           <Link to="/buat" className="st-button is-dark is-large">
             {say('Buat undangan baru', 'New invitation')}

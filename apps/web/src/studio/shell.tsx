@@ -13,6 +13,7 @@ import { type Editable, liveUrl, type SaveState, StudioContext, type StudioValue
 import { Icon, type IconName } from './icons'
 import { Modal } from './modal'
 import './studio.css'
+import { SignOutButton } from './sign-out'
 
 type TabRoute =
   | '/studio/$id'
@@ -326,18 +327,22 @@ export function StudioShell() {
           </nav>
           <div className="st-rail-bottom">
             {session ? (
-              <button
-                type="button"
-                className="st-avatar"
-                title={`${session.user.email} · Keluar`}
-                onClick={async () => {
-                  await flush()
-                  await authClient.signOut()
-                  await navigate({ to: '/' })
-                }}
-              >
-                {(session.user.name || session.user.email).slice(0, 1).toUpperCase()}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="st-avatar"
+                  popoverTarget="st-account-menu"
+                  aria-label={say('Akun', 'Account')}
+                  title={session.user.email}
+                >
+                  {(session.user.name || session.user.email).slice(0, 1).toUpperCase()}
+                </button>
+                <div id="st-account-menu" className="st-account-menu" popover="auto">
+                  <span>{say('Masuk sebagai', 'Signed in as')}</span>
+                  <strong>{session.user.email}</strong>
+                  <SignOutButton before={flush} />
+                </div>
+              </>
             ) : (
               <Link to="/login" search={{ next: `/studio/${id}` }} className="st-avatar is-guest" title="Masuk">
                 ?

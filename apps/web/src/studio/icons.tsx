@@ -14,6 +14,7 @@ import {
   Heart,
   House,
   ImagePlus,
+  LogOut,
   Monitor,
   Music,
   Paintbrush,
@@ -66,6 +67,7 @@ const icons = {
   back: ChevronLeft,
   up: ArrowUp,
   down: ArrowDown,
+  logout: LogOut,
 } as const
 
 export type IconName = keyof typeof icons

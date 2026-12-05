@@ -1696,3 +1696,39 @@ button.st-section {
   height: 100%;
   background: var(--st-yellow);
 }
+
+/* Account menu from the rail avatar */
+
+.st-avatar {
+  cursor: pointer;
+}
+.st-account-menu {
+  position: fixed;
+  inset: auto auto 20px 96px;
+  margin: 0;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+  padding: 14px;
+  border: 2px solid var(--hb-ink);
+  border-radius: 16px;
+  background: var(--hb-paper);
+  color: var(--hb-ink);
+  box-shadow: var(--st-shadow);
+}
+.st-account-menu:popover-open {
+  display: flex;
+}
+.st-account-menu span {
+  color: var(--hb-soft);
+  font-size: 12px;
+}
+.st-account-menu strong {
+  margin-bottom: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.dash-account {
+  margin-top: 10px;
+}

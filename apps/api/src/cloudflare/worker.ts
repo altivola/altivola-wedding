@@ -1,6 +1,7 @@
 // Cloudflare Workers entry. Everything Cloudflare specific stays in this folder.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { Buffer } from 'node:buffer'
+import { removeExpiredAlbums, removeExpiredDrafts, type WeddingMedia } from '@app/api'
 import { createAuth } from '@app/auth'
 import { createSql, type Sql } from '@app/db'
 import { createApp } from '../app.ts'
@@ -39,6 +40,38 @@ const sql = new Proxy((() => {}) as unknown as Sql, {
 
 let app: ReturnType<typeof createApp> | undefined
 
+// D1 takes at most 100 bound values per statement; stay a little under it.
+const removeChunk = 90
+
+function d1Media(db: D1Database): WeddingMedia {
+  return {
+    async put(key, bytes) {
+      await db
+        .prepare(
+          'INSERT INTO wedding_media (key, jpeg) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET jpeg = excluded.jpeg',
+        )
+        .bind(key, Buffer.from(bytes).toString('base64'))
+        .run()
+    },
+    async get(key) {
+      const jpeg = await db.prepare('SELECT jpeg FROM wedding_media WHERE key = ?').bind(key).first<string>('jpeg')
+      return jpeg === null ? null : Buffer.from(jpeg, 'base64')
+    },
+    async remove(key) {
+      await db.prepare('DELETE FROM wedding_media WHERE key = ?').bind(key).run()
+    },
+    async removeMany(keys) {
+      for (let start = 0; start < keys.length; start += removeChunk) {
+        const chunk = keys.slice(start, start + removeChunk)
+        await db
+          .prepare(`DELETE FROM wedding_media WHERE key IN (${chunk.map(() => '?').join(', ')})`)
+          .bind(...chunk)
+          .run()
+      }
+    },
+  }
+}
+
 async function getApp(bindings: Bindings) {
   if (app) return app
   const vars = Object.fromEntries(Object.entries(bindings).filter(([, v]) => typeof v === 'string')) as Record<
@@ -58,24 +91,7 @@ async function getApp(bindings: Bindings) {
   // so a concurrent Worker request never waits on another request's I/O.
   await auth.$context
   app ??= createApp({
-    media: {
-      async put(key, bytes) {
-        await bindings.WEDDING_MEDIA.prepare(
-          'INSERT INTO wedding_media (key, jpeg) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET jpeg = excluded.jpeg',
-        )
-          .bind(key, Buffer.from(bytes).toString('base64'))
-          .run()
-      },
-      async get(key) {
-        const jpeg = await bindings.WEDDING_MEDIA.prepare('SELECT jpeg FROM wedding_media WHERE key = ?')
-          .bind(key)
-          .first<string>('jpeg')
-        return jpeg === null ? null : Buffer.from(jpeg, 'base64')
-      },
-      async remove(key) {
-        await bindings.WEDDING_MEDIA.prepare('DELETE FROM wedding_media WHERE key = ?').bind(key).run()
-      },
-    },
+    media: d1Media(bindings.WEDDING_MEDIA),
     origin: env.BETTER_AUTH_URL,
     authProviders: enabledProviders(env),
     sql,
@@ -103,5 +119,17 @@ export default {
 
   queue(batch, bindings, ctx) {
     return withRequestSql(bindings, ctx, () => runQueueBatch(batch, { sql }))
+  },
+
+  // Daily cleanup (see triggers in wrangler.jsonc). 5 rounds of 400 files is about 25 D1 queries,
+  // inside the free plan's 50 per invocation.
+  scheduled(_event, bindings, ctx) {
+    return withRequestSql(bindings, ctx, async () => {
+      const media = d1Media(bindings.WEDDING_MEDIA)
+      for (let round = 0; round < 5; round++) {
+        if ((await removeExpiredAlbums(sql, media)) < 400) break
+      }
+      await removeExpiredDrafts(sql, media)
+    })
   },
 } satisfies ExportedHandler<Bindings, JobMessage>

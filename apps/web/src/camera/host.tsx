@@ -1,7 +1,9 @@
+import type { InvitationDoc } from '@app/api/invitation-model'
 // Studio tab for the disposable camera: film, roll size, schedule, album reveal, QR and every shot.
 import { useQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { type ReactElement, useCallback, useEffect, useState } from 'react'
+import { AlbumKeep } from '@/booth/album-keep'
 import {
   eventDate,
   HostPage,
@@ -123,7 +125,7 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
         <QrPanel url={url} title="Kamera" names={coupleNames(doc)} fileName={`qr-kamera-${slug}.png`} />
       </Section>
 
-      <CameraAlbum id={invitation.id} />
+      <CameraAlbum id={invitation.id} doc={invitation.published ?? invitation.draft} slug={slug} />
     </HostPage>
   )
 }
@@ -169,7 +171,7 @@ function FilmOption({ id, checked, onPick }: { id: FilmId; checked: boolean; onP
   )
 }
 
-function CameraAlbum({ id }: { id: string }) {
+function CameraAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: string }) {
   const albums = useQuery(orpc.invitations.hostAlbums.queryOptions({ input: { id } }))
   const [item, setItem] = useState<LightboxItem | null>(null)
   const close = useCallback(() => setItem(null), [])
@@ -180,6 +182,7 @@ function CameraAlbum({ id }: { id: string }) {
         <Stat label="Rol diambil" value={albums.isPending ? '...' : (albums.data?.rolls ?? 0)} />
         <Stat label="Foto" value={albums.isPending ? '...' : shots.length} />
       </div>
+      {albums.data && <AlbumKeep doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
       {albums.isError ? (
         <p className="text-[14px] text-soft">Album belum bisa dimuat. Muat ulang halaman ini.</p>
       ) : albums.isPending ? (

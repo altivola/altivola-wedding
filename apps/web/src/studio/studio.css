@@ -1642,3 +1642,27 @@ button.st-section {
   background: var(--hb-ink);
   color: var(--hb-paper);
 }
+
+/* Guest album keep notice */
+
+.st-keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--hb-sand);
+}
+.st-keep strong {
+  font-size: 14px;
+}
+.st-keep p {
+  margin: 2px 0 0;
+  max-width: 62ch;
+  color: var(--hb-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}

@@ -2,7 +2,13 @@ import { createSql, type Sql } from '@app/db'
 import { applyMigrations } from '@app/db/testing'
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { collectionThemes, invitationDoc, newInvitation, sampleInvitation } from '../src/invitation-model.ts'
+import {
+  albumExpiresOn,
+  collectionThemes,
+  invitationDoc,
+  newInvitation,
+  sampleInvitation,
+} from '../src/invitation-model.ts'
 import {
   addGuests,
   addMedia,
@@ -24,6 +30,7 @@ import {
   publishInvitation,
   readMedia,
   readPublic,
+  removeExpiredAlbums,
   removeExpiredDrafts,
   removeGuests,
   saveInvitationDraft,
@@ -48,6 +55,9 @@ const media: WeddingMedia = {
   },
   async remove(key) {
     files.delete(key)
+  },
+  async removeMany(keys) {
+    for (const key of keys) files.delete(key)
   },
 }
 const jpeg = Buffer.from([255, 216, 1, 2, 3, 255, 217]).toString('base64')
@@ -234,6 +244,36 @@ it('fills the booth album and keeps camera rolls to their shot count', async () 
   await expect(addStrip(sql, media, 'booth-test', { name: 'X', layout: 'strip', frame: 'a', jpeg })).rejects.toThrow(
     /belum buka/,
   )
+})
+
+it('keeps the guest album for 90 days after the last event', async () => {
+  expect(albumExpiresOn(sampleInvitation('kawung'))).toBe('2027-09-10')
+  expect(
+    albumExpiresOn({ events: sampleInvitation('kawung').events.map((event) => ({ ...event, date: '' })) }),
+  ).toBeNull()
+
+  const owner = await user('album-host')
+  const id = await publishedSample(owner, 'album-test')
+  const photo = await addMedia(sql, media, id, 'photo', jpeg)
+  const strip = await addStrip(sql, media, 'album-test', { name: 'Nadia', layout: 'strip', frame: 'kawung', jpeg })
+  const roll = await startRoll(sql, 'album-test', 'Rizky')
+  await addShot(sql, media, 'album-test', roll.rollId, jpeg)
+  expect(await removeExpiredAlbums(sql, media)).toBe(0)
+
+  // The wedding was 91 days ago: strips and shots go, the couple's own photo stays.
+  const past = new Date(Date.now() - 91 * 86_400_000).toISOString().slice(0, 10)
+  await sql`
+    update invitations
+    set published = jsonb_set(published, '{events}', (
+      select jsonb_agg(jsonb_set(e, '{date}', to_jsonb(${past}::text))) from jsonb_array_elements(published -> 'events') e
+    ))
+    where id = ${id}
+  `
+  expect(await removeExpiredAlbums(sql, media)).toBe(2)
+  expect(await listStrips(sql, id)).toEqual([])
+  expect(await listShots(sql, id)).toEqual([])
+  expect(files.has(`m/${photo}`)).toBe(true)
+  expect(files.has(`m/${strip?.mediaId}`)).toBe(false)
 })
 
 it('prunes uploads that no version of the invitation uses', async () => {

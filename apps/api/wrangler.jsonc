@@ -36,6 +36,9 @@
     }
   ],
 
+  // Daily at 02:00 WIB: removes guest albums past their keep date and unclaimed drafts.
+  "triggers": { "crons": ["0 19 * * *"] },
+
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "altivola-wedding-jobs" }],
     "consumers": [{ "queue": "altivola-wedding-jobs", "max_retries": 3 }]

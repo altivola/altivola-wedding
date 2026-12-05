@@ -1,9 +1,12 @@
 // The guest album: photobooth strips, and disposable camera shots once the couple opens them.
+
+import { albumExpiresOn } from '@app/api/invitation-model'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Camera, Images, Lock } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useState } from 'react'
 import { filmOf } from '@/camera/films'
+import { formatDate } from '@/invite/format'
 import { mediaUrl } from '@/lib/image'
 import { orpc } from '@/lib/orpc'
 import { coupleNames, focusRing, type GuestData, GuestPage, Lightbox, type LightboxItem, timeLabel } from './shared'
@@ -13,6 +16,7 @@ type Tab = 'booth' | 'camera'
 export function AlbumPage({ data }: { data: GuestData }) {
   const slug = data.slug as string
   const names = coupleNames(data.doc)
+  const keepUntil = albumExpiresOn(data.doc)
   const [tab, setTab] = useState<Tab>('booth')
   const [item, setItem] = useState<LightboxItem | null>(null)
   const close = useCallback(() => setItem(null), [])
@@ -36,6 +40,11 @@ export function AlbumPage({ data }: { data: GuestData }) {
           <p className="font-mono text-[12px] text-terra uppercase tracking-[0.22em]">Album tamu</p>
           <h1 className="mt-2 font-bold font-display text-[34px] text-ink leading-[1.05]">{names}</h1>
           <p className="mt-2 text-[15px] text-soft">Momen dari kamera para tamu.</p>
+          {keepUntil && (
+            <p className="mt-1 text-[13px] text-soft">
+              Album ini tersedia sampai {formatDate(keepUntil, 'id')}. Simpan foto favoritmu sebelum itu.
+            </p>
+          )}
         </div>
 
         <div

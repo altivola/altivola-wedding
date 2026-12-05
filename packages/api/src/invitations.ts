@@ -4,6 +4,7 @@ import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
 import { authed, pub } from './context.ts'
 import {
+  albumKeepDays,
   type InvitationDoc,
   invitationDoc,
   isThemeId,
@@ -124,7 +125,40 @@ export async function removeExpiredDrafts(sql: Sql, media?: WeddingMedia, limit 
     )
     select "mediaId" from files
   `
-  await Promise.allSettled(removed.flatMap(({ mediaId }) => (mediaId ? [media?.remove(`m/${mediaId}`)] : [])))
+  await media?.removeMany(removed.flatMap(({ mediaId }) => (mediaId ? [`m/${mediaId}`] : [])))
+  return removed.length
+}
+
+/**
+ * Removes guest photos (photobooth strips and camera shots) `albumKeepDays` after the last event.
+ * Without an event date it counts from the newest guest photo. Invitation photos and songs stay.
+ */
+export async function removeExpiredAlbums(sql: Sql, media?: WeddingMedia, limit = 400) {
+  const removed = await sql<{ id: string }[]>`
+    with albums as (
+      select i.id, coalesce(
+        (
+          select max((e ->> 'date')::date)
+          from jsonb_array_elements(coalesce(i.published, i.draft) -> 'events') e
+          where e ->> 'date' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        ),
+        (
+          select max(m.created_at)::date from invitation_media m
+          where m.invitation_id = i.id and m.kind in ('strip', 'shot')
+        )
+      ) as last_day
+      from invitations i
+      where exists (select 1 from invitation_media m where m.invitation_id = i.id and m.kind in ('strip', 'shot'))
+    ), files as (
+      select m.id from invitation_media m
+      join albums a on a.id = m.invitation_id
+      where m.kind in ('strip', 'shot') and a.last_day + ${albumKeepDays}::int <= current_date
+      order by m.created_at
+      limit ${limit}
+    )
+    delete from invitation_media where id in (select id from files) returning id
+  `
+  await media?.removeMany(removed.map(({ id }) => `m/${id}`))
   return removed.length
 }
 
@@ -248,7 +282,7 @@ export async function pruneMedia(sql: Sql, media: WeddingMedia | undefined, invi
       and created_at < now() - interval '1 hour'
     returning id
   `
-  await Promise.allSettled(removed.map(({ id }) => media?.remove(`m/${id}`)))
+  await media?.removeMany(removed.map(({ id }) => `m/${id}`))
   return removed.length
 }
 
@@ -749,7 +783,7 @@ export const invitations = {
         { id: string }[]
       >`select id from invitation_media where invitation_id = ${input.id}`
       await context.sql`delete from invitations where id = ${input.id} and owner_id = ${context.user.id}`
-      await Promise.allSettled(files.map(({ id }) => context.media?.remove(`m/${id}`)))
+      await context.media?.removeMany(files.map(({ id }) => `m/${id}`))
       return { ok: true }
     }),
 

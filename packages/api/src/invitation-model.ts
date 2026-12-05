@@ -765,3 +765,19 @@ export function eventsFor(doc: InvitationDoc, only: string[] | null) {
   const visible = doc.events.filter((event) => only.includes(event.id))
   return visible.length ? visible : doc.events
 }
+
+/** Guest photos (photobooth strips and camera shots) are kept this many days after the wedding. */
+export const albumKeepDays = 90
+
+/** The day the guest album is removed: `albumKeepDays` after the last event date, or null when no event has a date yet. */
+export function albumExpiresOn(doc: Pick<InvitationDoc, 'events'>): string | null {
+  const last = doc.events
+    .map((event) => event.date)
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+  if (!last) return null
+  const day = new Date(`${last}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + albumKeepDays)
+  return day.toISOString().slice(0, 10)
+}

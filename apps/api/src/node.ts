@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
+import { removeExpiredAlbums, type WeddingMedia } from '@app/api'
 import { createAuth } from '@app/auth'
 import { createSql } from '@app/db'
 import { serve } from '@hono/node-server'
@@ -24,25 +25,39 @@ const auth = createAuth({
 const { jobs, stop: stopJobs } = await createPgBossJobs(env.DATABASE_URL, { sql })
 
 const mediaDirectory = resolve(process.env.WEDDING_MEDIA_DIR ?? '.wedding-media')
-const app = createApp({
-  media: {
-    async put(key, bytes) {
-      const path = resolve(mediaDirectory, key)
-      await mkdir(dirname(path), { recursive: true })
-      await writeFile(path, bytes)
-    },
-    async get(key) {
-      try {
-        return new Uint8Array(await readFile(resolve(mediaDirectory, key)))
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
-        throw error
-      }
-    },
-    async remove(key) {
-      await rm(resolve(mediaDirectory, key), { force: true })
-    },
+const media: WeddingMedia = {
+  async put(key, bytes) {
+    const path = resolve(mediaDirectory, key)
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, bytes)
   },
+  async get(key) {
+    try {
+      return new Uint8Array(await readFile(resolve(mediaDirectory, key)))
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+      throw error
+    }
+  },
+  async remove(key) {
+    await rm(resolve(mediaDirectory, key), { force: true })
+  },
+  async removeMany(keys) {
+    await Promise.all(keys.map((key) => rm(resolve(mediaDirectory, key), { force: true })))
+  },
+}
+
+// The Workers build runs this from a cron trigger; here a timer does it.
+const cleanup = setInterval(
+  () => {
+    void removeExpiredAlbums(sql, media).catch((error) => console.error(error))
+  },
+  6 * 60 * 60 * 1000,
+)
+cleanup.unref()
+
+const app = createApp({
+  media,
   origin: env.BETTER_AUTH_URL,
   authProviders: enabledProviders(env),
   sql,

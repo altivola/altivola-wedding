@@ -1,7 +1,9 @@
+import type { InvitationDoc } from '@app/api/invitation-model'
 // Studio tab for the photobooth: open schedule, venue QR, allowed frames and the strip album.
 import { useQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { type ReactElement, useCallback, useMemo, useState } from 'react'
+import { AlbumKeep } from '@/booth/album-keep'
 import { mediaUrl } from '@/lib/image'
 import { orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
@@ -112,7 +114,7 @@ function BoothSettings({ invitation, slug }: { invitation: Editable; slug: strin
         </fieldset>
       </Section>
 
-      <BoothAlbum id={invitation.id} />
+      <BoothAlbum id={invitation.id} doc={invitation.published ?? invitation.draft} slug={slug} />
     </HostPage>
   )
 }
@@ -159,7 +161,7 @@ function FrameCheck({
   )
 }
 
-function BoothAlbum({ id }: { id: string }) {
+function BoothAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: string }) {
   const albums = useQuery(orpc.invitations.hostAlbums.queryOptions({ input: { id } }))
   const [item, setItem] = useState<LightboxItem | null>(null)
   const close = useCallback(() => setItem(null), [])
@@ -171,6 +173,7 @@ function BoothAlbum({ id }: { id: string }) {
         <Stat label="Foto strip" value={albums.isPending ? '...' : strips.length} />
         <Stat label="Tamu" value={albums.isPending ? '...' : guests} />
       </div>
+      {albums.data && <AlbumKeep doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
       {albums.isError ? (
         <p className="text-[14px] text-soft">Album belum bisa dimuat. Muat ulang halaman ini.</p>
       ) : albums.isPending ? (

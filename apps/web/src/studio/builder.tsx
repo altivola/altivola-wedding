@@ -788,8 +788,8 @@ function MusicPicker() {
             <strong>{music.mode === 'youtube' ? music.title : 'Dari YouTube'}</strong>
             <small>
               {music.mode === 'youtube'
-                ? 'Tamu melihat pemutar kecil YouTube saat lagu berputar'
-                : 'Tempel link video. Pemutarnya tampil kecil di undangan.'}
+                ? 'Diputar di latar tanpa pemutar. Di iPhone kadang tidak bisa otomatis; unggah MP3 lebih pasti.'
+                : 'Tempel link video. Lagunya diputar di latar.'}
             </small>
           </span>
         </div>

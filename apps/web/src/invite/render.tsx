@@ -1168,22 +1168,11 @@ function useMusic(doc: InvitationDoc, palette: Palette) {
 }
 
 /**
- * A YouTube song plays in a small visible player, as YouTube requires for embeds
- * (at least 200 by 200 pixels, never hidden). Closing the card stops the song.
+ * A YouTube song plays in a player kept invisible behind the content (the couple chose this over a
+ * visible card). It is controlled with the embed postMessage commands, so no API script is loaded.
  */
-function YoutubeCard({
-  videoId,
-  title,
-  start,
-  closeLabel,
-  onClose,
-}: {
-  videoId: string
-  title: string
-  start: number
-  closeLabel: string
-  onClose: () => void
-}) {
+function YoutubeAudio({ videoId, start, playing }: { videoId: string; start: number; playing: boolean }) {
+  const frame = useRef<HTMLIFrameElement>(null)
   const params = new URLSearchParams({
     autoplay: '1',
     playsinline: '1',
@@ -1191,22 +1180,24 @@ function YoutubeCard({
     loop: '1',
     playlist: videoId,
     rel: '0',
+    enablejsapi: '1',
   })
+  useEffect(() => {
+    frame.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func: playing ? 'playVideo' : 'pauseVideo', args: [] }),
+      'https://www.youtube-nocookie.com',
+    )
+  }, [playing])
   return (
-    <div className="inv-yt">
-      <div className="inv-yt-head">
-        <span>{title}</span>
-        <button type="button" onClick={onClose} aria-label={closeLabel}>
-          ×
-        </button>
-      </div>
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${videoId}?${params}`}
-        title={title}
-        allow="autoplay; encrypted-media; picture-in-picture"
-        allowFullScreen
-      />
-    </div>
+    <iframe
+      ref={frame}
+      className="inv-yt-audio"
+      src={`https://www.youtube-nocookie.com/embed/${videoId}?${params}`}
+      title="Musik latar"
+      allow="autoplay; encrypted-media"
+      tabIndex={-1}
+      aria-hidden="true"
+    />
   )
 }
 
@@ -1267,7 +1258,9 @@ export function Invitation({
   const opened = controlled ?? localOpen
   const music = useMusic(doc, palette)
   const youtube = doc.music.mode === 'youtube' ? doc.music : null
-  const [youtubeOpen, setYoutubeOpen] = useState(false)
+  // Mounted once the guest opens the invitation (or presses the music button in the studio preview).
+  const [youtubeOn, setYoutubeOn] = useState(false)
+  const [youtubePlaying, setYoutubePlaying] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const t = copy[doc.lang]
 
@@ -1299,7 +1292,10 @@ export function Invitation({
     setOpening(true)
     if (autoplay) {
       void music.play()
-      if (youtube) setYoutubeOpen(true)
+      if (youtube) {
+        setYoutubeOn(true)
+        setYoutubePlaying(true)
+      }
     }
     window.setTimeout(() => {
       setLocalOpen(true)
@@ -1355,22 +1351,23 @@ export function Invitation({
             opening={opening}
           />
         )}
-        {youtube && youtubeOpen && (
-          <YoutubeCard
-            videoId={youtube.videoId}
-            title={youtube.title}
-            start={youtube.start}
-            closeLabel={t.closed}
-            onClose={() => setYoutubeOpen(false)}
-          />
+        {youtube && youtubeOn && (
+          <YoutubeAudio videoId={youtube.videoId} start={youtube.start} playing={youtubePlaying} />
         )}
         {opened && (music.available || youtube) && (
           <button
             type="button"
-            className={cn('inv-music', (youtube ? youtubeOpen : music.playing) && 'is-playing')}
-            onClick={youtube ? () => setYoutubeOpen((value) => !value) : music.toggle}
+            className={cn('inv-music', (youtube ? youtubePlaying : music.playing) && 'is-playing')}
+            onClick={
+              youtube
+                ? () => {
+                    setYoutubeOn(true)
+                    setYoutubePlaying((value) => !value)
+                  }
+                : music.toggle
+            }
             aria-label={t.music}
-            aria-pressed={youtube ? youtubeOpen : music.playing}
+            aria-pressed={youtube ? youtubePlaying : music.playing}
           >
             <span />
             <span />

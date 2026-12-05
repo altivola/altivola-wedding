@@ -68,12 +68,23 @@ function randomCode() {
 // The web app compresses to fit these; they only stop an old or modified client.
 const maxImageBytes = { photo: 560_000, strip: 560_000, shot: 340_000 } as const
 
+/** A song longer than one request is uploaded in parts of this size (D1 keeps a value under 2 MB). */
+export const audioPartBytes = 1_400_000
+export const maxAudioParts = 6
+
+/** Storage keys of a file: part 0 keeps the old key, later parts get a suffix. */
+export const mediaKeys = (id: string, parts = 1) => [
+  `m/${id}`,
+  ...Array.from({ length: Math.max(0, parts - 1) }, (_, index) => `m/${id}.p${index + 1}`),
+]
+
 function decodeMedia(kind: 'photo' | 'audio' | 'strip' | 'shot', data: string) {
   const bytes = Buffer.from(data, 'base64')
   if (kind === 'audio') {
     const mp3 = bytes.subarray(0, 3).toString() === 'ID3' || (bytes[0] === 255 && ((bytes[1] ?? 0) & 0xe0) === 0xe0)
-    if (!mp3) throw new ORPCError('BAD_REQUEST', { message: 'Unggah file MP3' })
-    return { bytes, contentType: 'audio/mpeg' }
+    const m4a = bytes.subarray(4, 8).toString() === 'ftyp'
+    if (!mp3 && !m4a) throw new ORPCError('BAD_REQUEST', { message: 'Unggah file MP3 atau M4A' })
+    return { bytes, contentType: m4a ? 'audio/mp4' : 'audio/mpeg' }
   }
   const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes.at(-2) === 255 && bytes.at(-1) === 217
   if (!jpeg) throw new ORPCError('BAD_REQUEST', { message: 'Unggah foto JPEG' })
@@ -114,19 +125,19 @@ export async function createInvitation(sql: Sql, doc: InvitationDoc, ownerId: st
 
 /** Drafts that nobody signed up for are removed after three days, with their media. */
 export async function removeExpiredDrafts(sql: Sql, media?: WeddingMedia, limit = 20) {
-  const removed = await sql<{ mediaId: string | null }[]>`
+  const removed = await sql<{ mediaId: string | null; parts: number | null }[]>`
     with expired as (
       select id from invitations
       where owner_id is null and created_at < now() - make_interval(days => ${draftLifetimeDays})
       order by created_at limit ${limit}
     ), files as (
-      select m.id as "mediaId" from invitation_media m join expired e on e.id = m.invitation_id
+      select m.id as "mediaId", m.parts from invitation_media m join expired e on e.id = m.invitation_id
     ), gone as (
       delete from invitations where id in (select id from expired) returning id
     )
-    select "mediaId" from files
+    select "mediaId", parts from files
   `
-  await media?.removeMany(removed.flatMap(({ mediaId }) => (mediaId ? [`m/${mediaId}`] : [])))
+  await media?.removeMany(removed.flatMap(({ mediaId, parts }) => (mediaId ? mediaKeys(mediaId, parts ?? 1) : [])))
   return removed.length
 }
 
@@ -237,14 +248,26 @@ export async function addMedia(
   invitationId: string,
   kind: 'photo' | 'audio' | 'strip' | 'shot',
   data: string,
+  /** A long song: this is part 0 of `parts`, and the whole file is `size` bytes. */
+  split?: { parts: number; size: number },
 ) {
   const { bytes, contentType } = decodeMedia(kind, data)
+  if (split) {
+    const { parts, size } = split
+    const fits = size > (parts - 1) * audioPartBytes && size <= parts * audioPartBytes
+    if (kind !== 'audio' || parts < 2 || parts > maxAudioParts || bytes.length !== audioPartBytes || !fits) {
+      throw new ORPCError('BAD_REQUEST', { message: 'Lagu terlalu besar' })
+    }
+  }
   const id = crypto.randomUUID()
   await media.put(`m/${id}`, bytes)
   try {
     await sql`
-      insert into invitation_media (id, invitation_id, kind, content_type, size)
-      values (${id}, ${invitationId}, ${kind}, ${contentType}, ${bytes.length})
+      insert into invitation_media (id, invitation_id, kind, content_type, size, parts, part_size, ready)
+      values (
+        ${id}, ${invitationId}, ${kind}, ${contentType}, ${split?.size ?? bytes.length},
+        ${split?.parts ?? 1}, ${split ? audioPartBytes : null}, ${!split}
+      )
     `
   } catch (error) {
     await media.remove(`m/${id}`)
@@ -253,9 +276,35 @@ export async function addMedia(
   return id
 }
 
+/** Stores one more part of a long song. The song becomes playable when its last part arrives. */
+export async function addMediaPart(
+  sql: Sql,
+  media: WeddingMedia,
+  invitationId: string,
+  mediaId: string,
+  part: number,
+  data: string,
+) {
+  const [row] = await sql<{ parts: number; partSize: number | null; size: number }[]>`
+    select parts, part_size as "partSize", size from invitation_media
+    where id = ${mediaId} and invitation_id = ${invitationId} and kind = 'audio' and not ready
+  `
+  if (!row?.partSize || part < 1 || part >= row.parts) throw new ORPCError('NOT_FOUND')
+  const bytes = Buffer.from(data, 'base64')
+  const last = part === row.parts - 1
+  const expected = last ? row.size - (row.parts - 1) * row.partSize : row.partSize
+  if (bytes.length !== expected) throw new ORPCError('BAD_REQUEST', { message: 'Bagian lagu tidak lengkap' })
+  await media.put(mediaKeys(mediaId, part + 1).at(-1) as string, bytes)
+  if (last) await sql`update invitation_media set ready = true where id = ${mediaId}`
+  return { ready: last }
+}
+
 export async function readMedia(sql: Sql, id: string) {
-  const [row] = await sql<{ contentType: string }[]>`
-    select content_type as "contentType" from invitation_media where id = ${id}
+  const [row] = await sql<
+    { contentType: string; size: number; parts: number; partSize: number | null; ready: boolean }[]
+  >`
+    select content_type as "contentType", size, parts, part_size as "partSize", ready
+    from invitation_media where id = ${id}
   `
   return row
 }
@@ -277,13 +326,13 @@ export async function pruneMedia(sql: Sql, media: WeddingMedia | undefined, invi
   `
   if (!row) return 0
   const keep = [...new Set([...referencedMedia(row.draft), ...referencedMedia(row.published)])]
-  const removed = await sql<{ id: string }[]>`
+  const removed = await sql<{ id: string; parts: number }[]>`
     delete from invitation_media
     where invitation_id = ${invitationId} and kind in ('photo', 'audio') and not (id = any(${keep}::uuid[]))
       and created_at < now() - interval '1 hour'
-    returning id
+    returning id, parts
   `
-  await media?.removeMany(removed.map(({ id }) => `m/${id}`))
+  await media?.removeMany(removed.flatMap(({ id, parts }) => mediaKeys(id, parts)))
   return removed.length
 }
 
@@ -795,16 +844,25 @@ export const invitations = {
     .handler(async ({ input, context }) => {
       await owned(input.id, context.user.id, context.sql)
       const files = await context.sql<
-        { id: string }[]
-      >`select id from invitation_media where invitation_id = ${input.id}`
+        { id: string; parts: number }[]
+      >`select id, parts from invitation_media where invitation_id = ${input.id}`
       await context.sql`delete from invitations where id = ${input.id} and owner_id = ${context.user.id}`
-      await context.media?.removeMany(files.map(({ id }) => `m/${id}`))
+      await context.media?.removeMany(files.flatMap(({ id, parts }) => mediaKeys(id, parts)))
       return { ok: true }
     }),
 
   upload: editor
     .route({ method: 'POST', path: '/invitations/{id}/media', summary: 'Upload a photo or song for an invitation' })
-    .input(z.object({ id: z.uuid(), kind: z.enum(['photo', 'audio']), data: base64(1_900_000) }))
+    .input(
+      z.object({
+        id: z.uuid(),
+        kind: z.enum(['photo', 'audio']),
+        data: base64(1_900_000),
+        /** A song longer than one part: how many parts follow through uploadPart, and the full size. */
+        parts: z.number().int().min(2).max(maxAudioParts).optional(),
+        size: z.number().int().positive().optional(),
+      }),
+    )
     .output(z.object({ mediaId: z.uuid() }))
     .handler(async ({ input, context }) => {
       const row = await requireEditable(context.sql, input.id, context.access)
@@ -815,8 +873,33 @@ export const invitations = {
         await pruneMedia(context.sql, context.media, row.id)
         throw new ORPCError('FORBIDDEN', { message: 'Batas unggahan tercapai. Hapus foto yang tidak dipakai.' })
       }
-      const mediaId = await addMedia(context.sql, requireMedia(context.media), row.id, input.kind, input.data)
+      const split = input.parts && input.size ? { parts: input.parts, size: input.size } : undefined
+      const mediaId = await addMedia(context.sql, requireMedia(context.media), row.id, input.kind, input.data, split)
       return { mediaId }
+    }),
+
+  uploadPart: editor
+    .route({
+      method: 'POST',
+      path: '/invitations/{id}/media/{mediaId}/parts/{part}',
+      summary: 'Upload the next part of a long song',
+    })
+    .input(
+      z.object({
+        id: z.uuid(),
+        mediaId: z.uuid(),
+        part: z.coerce
+          .number()
+          .int()
+          .min(1)
+          .max(maxAudioParts - 1),
+        data: base64(1_900_000),
+      }),
+    )
+    .output(z.object({ ready: z.boolean() }))
+    .handler(async ({ input, context }) => {
+      const row = await requireEditable(context.sql, input.id, context.access)
+      return addMediaPart(context.sql, requireMedia(context.media), row.id, input.mediaId, input.part, input.data)
     }),
 
   slugAvailable: pub

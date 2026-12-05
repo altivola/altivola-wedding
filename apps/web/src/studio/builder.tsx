@@ -2,6 +2,7 @@ import {
   type FieldDef,
   type InvitationDoc,
   type InvitationEvent,
+  type InvitationMusicChoice,
   isSectionOn,
   maxEvents,
   maxGallery,
@@ -573,10 +574,71 @@ function GalleryEditor() {
 
 let previewAudio: HTMLAudioElement | null = null
 
+// Songs go up in parts of this size so each request stays small (matches audioPartBytes on the server).
+const songPart = 1_400_000
+const maxSongParts = 6
+
+/** Uploads a song, in parts when it is longer than one request. */
+async function uploadSong(id: string, file: File, onProgress: (done: number, total: number) => void) {
+  const parts = Math.ceil(file.size / songPart)
+  const first = await fileToBase64(file.slice(0, songPart))
+  onProgress(0, parts)
+  const { mediaId } = await client.invitations.upload(
+    parts > 1 ? { id, kind: 'audio', data: first, parts, size: file.size } : { id, kind: 'audio', data: first },
+  )
+  onProgress(1, parts)
+  for (let part = 1; part < parts; part += 1) {
+    const data = await fileToBase64(file.slice(part * songPart, (part + 1) * songPart))
+    await client.invitations.uploadPart({ id, mediaId, part, data })
+    onProgress(part + 1, parts)
+  }
+  return mediaId
+}
+
+function YoutubePick({ selected, onPick }: { selected: boolean; onPick: (music: InvitationMusicChoice) => void }) {
+  const [link, setLink] = useState('')
+  const [busy, setBusy] = useState(false)
+  const check = async () => {
+    if (!link.trim()) return
+    setBusy(true)
+    try {
+      const video = await client.music.youtube({ link })
+      onPick({ mode: 'youtube', videoId: video.videoId, title: video.title, start: 0 })
+      setLink('')
+    } catch (error) {
+      toast(errorMessage(error, 'Link YouTube tidak bisa dipakai'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form
+      className="st-youtube-form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void check()
+      }}
+    >
+      <input
+        className="st-input"
+        type="url"
+        inputMode="url"
+        placeholder={selected ? 'Ganti dengan link lain' : 'Tempel link YouTube'}
+        value={link}
+        onChange={(event) => setLink(event.target.value)}
+        aria-label="Link YouTube"
+      />
+      <button type="submit" className="st-button is-small" disabled={busy || !link.trim()}>
+        {busy ? 'Memeriksa...' : 'Pakai'}
+      </button>
+    </form>
+  )
+}
+
 function MusicPicker() {
   const { doc, update, invitation } = useStudio()
   const [playing, setPlaying] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
   const palette = palettes[doc.theme]
   useEffect(() => () => previewAudio?.pause(), [])
   const play = (key: string, src: string) => {
@@ -638,31 +700,30 @@ function MusicPicker() {
         <label className="st-music-pick">
           <span className="st-radio" />
           <span>
-            <strong>{music.mode === 'upload' ? music.title : busy ? 'Mengunggah...' : 'Unggah lagu sendiri'}</strong>
-            <small>MP3 sampai 1,4 MB</small>
+            <strong>{busy ?? (music.mode === 'upload' ? music.title : 'Unggah lagu sendiri')}</strong>
+            <small>MP3 atau M4A sampai 8 MB</small>
           </span>
           <input
             type="file"
-            accept="audio/mpeg,.mp3"
+            accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
             hidden
+            disabled={busy !== null}
             onChange={async (event) => {
               const file = event.target.files?.[0]
               event.target.value = ''
               if (!file) return
-              if (file.size > 1_400_000) return toast('Lagu terlalu besar. Maksimal 1,4 MB.')
-              setBusy(true)
+              if (file.size > songPart * maxSongParts) return toast('Lagu terlalu besar. Maksimal 8 MB.')
+              setBusy('Mengunggah...')
               try {
-                const { mediaId } = await client.invitations.upload({
-                  id: invitation.id,
-                  kind: 'audio',
-                  data: await fileToBase64(file),
-                })
-                const title = file.name.replace(/\.mp3$/i, '').slice(0, 120)
+                const mediaId = await uploadSong(invitation.id, file, (done, total) =>
+                  setBusy(total > 1 ? `Mengunggah ${Math.round((done / total) * 100)}%` : 'Mengunggah...'),
+                )
+                const title = file.name.replace(/\.(mp3|m4a)$/i, '').slice(0, 120)
                 update((current) => ({ ...current, music: { mode: 'upload', mediaId, title, start: 0 } }))
               } catch (error) {
                 toast(errorMessage(error, 'Lagu gagal diunggah'))
               } finally {
-                setBusy(false)
+                setBusy(null)
               }
             }}
           />
@@ -720,6 +781,42 @@ function MusicPicker() {
           </label>
         </div>
       )}
+      <div className={cn('st-music is-stacked', music.mode === 'youtube' && 'is-on')}>
+        <div className="st-music-pick">
+          <span className="st-radio" />
+          <span>
+            <strong>{music.mode === 'youtube' ? music.title : 'Dari YouTube'}</strong>
+            <small>
+              {music.mode === 'youtube'
+                ? 'Tamu melihat pemutar kecil YouTube saat lagu berputar'
+                : 'Tempel link video. Pemutarnya tampil kecil di undangan.'}
+            </small>
+          </span>
+        </div>
+        <YoutubePick
+          selected={music.mode === 'youtube'}
+          onPick={(next) => update((current) => ({ ...current, music: next }))}
+        />
+        {music.mode === 'youtube' && (
+          <label className="st-label">
+            Mulai dari detik
+            <input
+              className="st-input"
+              type="number"
+              min={0}
+              max={36000}
+              value={music.start}
+              onChange={(event) =>
+                update((current) =>
+                  current.music.mode === 'youtube'
+                    ? { ...current, music: { ...current.music, start: Number(event.target.value) || 0 } }
+                    : current,
+                )
+              }
+            />
+          </label>
+        )}
+      </div>
       {option('off', 'Tanpa musik', 'Undangan tanpa lagu latar', music.mode === 'off', () =>
         update((current) => ({ ...current, music: { mode: 'off' } })),
       )}

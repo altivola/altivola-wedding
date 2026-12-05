@@ -1,6 +1,6 @@
 import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
-import { authed } from './context.ts'
+import { authed, pub } from './context.ts'
 
 export const catalogTrack = z.object({
   kind: z.literal('openverse'),
@@ -90,7 +90,7 @@ function toCatalogTrack(input: unknown): CatalogTrack | null {
 
 async function fetchCatalog(url: URL) {
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(6500), redirect: 'error' })
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'error' })
     if (!response.ok) return null
     return (await response.json()) as unknown
   } catch {
@@ -110,6 +110,29 @@ export async function resolveMusic(choice: z.infer<typeof musicSelection> | unde
   return track
 }
 
+/** Reads the 11 character video id out of the usual YouTube link shapes. */
+export function youtubeId(link: string) {
+  const text = link.trim()
+  if (/^[\w-]{11}$/.test(text)) return text
+  let url: URL
+  try {
+    url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`)
+  } catch {
+    return null
+  }
+  const host = url.hostname.replace(/^(www|m|music)\./, '')
+  let id: string | null = null
+  if (host === 'youtu.be') id = url.pathname.slice(1).split('/')[0] ?? null
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    id = url.searchParams.get('v')
+    const path = /^\/(shorts|embed|live|v)\/([\w-]{11})/.exec(url.pathname)
+    if (!id && path) id = path[2] ?? null
+  }
+  return id && /^[\w-]{11}$/.test(id) ? id : null
+}
+
+const oembed = z.object({ title: z.string(), author_name: z.string().optional() })
+
 export const music = {
   search: authed
     .route({ method: 'GET', path: '/music', summary: 'Search for CC0 background music' })
@@ -124,5 +147,30 @@ export const music = {
         .map(toCatalogTrack)
         .filter((track) => track !== null)
         .slice(0, 12)
+    }),
+
+  youtube: pub
+    .route({ method: 'GET', path: '/music/youtube', summary: 'Check a YouTube link that may play in an invitation' })
+    .input(z.object({ link: z.string().trim().min(5).max(300) }))
+    .output(z.object({ videoId: z.string(), title: z.string(), author: z.string() }))
+    .handler(async ({ input }) => {
+      const videoId = youtubeId(input.link)
+      if (!videoId) throw new ORPCError('BAD_REQUEST', { message: 'Link YouTube tidak dikenali' })
+      const url = new URL('https://www.youtube.com/oembed')
+      url.search = new URLSearchParams({ url: `https://www.youtube.com/watch?v=${videoId}`, format: 'json' }).toString()
+      let response: Response
+      try {
+        response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'error' })
+      } catch {
+        throw new ORPCError('SERVICE_UNAVAILABLE', { message: 'YouTube tidak bisa dihubungi. Coba lagi.' })
+      }
+      // YouTube answers 401 or 403 when the owner does not allow the video on other sites.
+      if (response.status === 401 || response.status === 403) {
+        throw new ORPCError('BAD_REQUEST', { message: 'Pemilik video ini tidak mengizinkan diputar di situs lain.' })
+      }
+      if (!response.ok) throw new ORPCError('BAD_REQUEST', { message: 'Video tidak ditemukan' })
+      const data = oembed.safeParse(await response.json())
+      if (!data.success) throw new ORPCError('SERVICE_UNAVAILABLE')
+      return { videoId, title: data.data.title.slice(0, 200), author: (data.data.author_name ?? '').slice(0, 140) }
     }),
 }

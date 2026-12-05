@@ -300,6 +300,54 @@
         }
       }
     },
+    "/music/youtube": {
+      "get": {
+        "operationId": "music.youtube",
+        "summary": "Check a YouTube link that may play in an invitation",
+        "parameters": [
+          {
+            "name": "link",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 300
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "videoId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "videoId",
+                    "title",
+                    "author"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/invitations": {
       "post": {
         "operationId": "invitations.create",
@@ -853,6 +901,33 @@
                                 "title",
                                 "start"
                               ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "mode": {
+                                  "const": "youtube"
+                                },
+                                "videoId": {
+                                  "type": "string",
+                                  "pattern": "^[\\w-]{11}$"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "start": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 36000
+                                }
+                              },
+                              "required": [
+                                "mode",
+                                "videoId",
+                                "title",
+                                "start"
+                              ]
                             }
                           ]
                         }
@@ -1194,6 +1269,33 @@
                                   "required": [
                                     "mode",
                                     "mediaId",
+                                    "title",
+                                    "start"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "const": "youtube"
+                                    },
+                                    "videoId": {
+                                      "type": "string",
+                                      "pattern": "^[\\w-]{11}$"
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "start": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 36000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode",
+                                    "videoId",
                                     "title",
                                     "start"
                                   ]
@@ -1668,6 +1770,33 @@
                               "title",
                               "start"
                             ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "mode": {
+                                "const": "youtube"
+                              },
+                              "videoId": {
+                                "type": "string",
+                                "pattern": "^[\\w-]{11}$"
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "start": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 36000
+                              }
+                            },
+                            "required": [
+                              "mode",
+                              "videoId",
+                              "title",
+                              "start"
+                            ]
                           }
                         ]
                       }
@@ -1841,6 +1970,17 @@
                     "type": "string",
                     "maxLength": 1900000,
                     "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+                  },
+                  "parts": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 6
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "exclusiveMinimum": 0
                   }
                 },
                 "required": [
@@ -1866,6 +2006,82 @@
                   },
                   "required": [
                     "mediaId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invitations/{id}/media/{mediaId}/parts/{part}": {
+      "post": {
+        "operationId": "invitations.uploadPart",
+        "summary": "Upload the next part of a long song",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "maxLength": 1900000,
+                    "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ready"
                   ]
                 }
               }
@@ -2509,6 +2725,33 @@
                               "required": [
                                 "mode",
                                 "mediaId",
+                                "title",
+                                "start"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "mode": {
+                                  "const": "youtube"
+                                },
+                                "videoId": {
+                                  "type": "string",
+                                  "pattern": "^[\\w-]{11}$"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "start": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 36000
+                                }
+                              },
+                              "required": [
+                                "mode",
+                                "videoId",
                                 "title",
                                 "start"
                               ]

@@ -13,11 +13,13 @@ import {
 import {
   addGuests,
   addMedia,
+  addMediaPart,
   addShot,
   addStrip,
   addWalkIn,
   addWish,
   albumCount,
+  audioPartBytes,
   cameraStats,
   checkIn,
   claimInvitation,
@@ -28,6 +30,7 @@ import {
   listShots,
   listStrips,
   listWishes,
+  mediaKeys,
   pruneMedia,
   publishInvitation,
   readMedia,
@@ -305,7 +308,47 @@ it('prunes uploads that no version of the invitation uses', async () => {
   await saveInvitationDraft(sql, id, { userId: owner, tokenHash: null }, { ...row.draft, gallery: [used] })
   await sql`update invitation_media set created_at = now() - interval '2 hours' where invitation_id = ${id}`
   expect(await pruneMedia(sql, media, id)).toBe(1)
-  expect(await readMedia(sql, used)).toEqual({ contentType: 'image/jpeg' })
+  expect(await readMedia(sql, used)).toMatchObject({ contentType: 'image/jpeg', parts: 1, ready: true })
   expect(await readMedia(sql, unused)).toBeUndefined()
   expect(files.has(`m/${unused}`)).toBe(false)
+})
+
+it('stores a long song in parts and serves it only once every part arrived', async () => {
+  const owner = await user('songwriter')
+  const { id } = await createInvitation(sql, sampleInvitation('telaga-malam'), owner)
+  const size = audioPartBytes * 2 + 1000
+  const song = new Uint8Array(size).fill(7)
+  song.set([0x49, 0x44, 0x33])
+  const part = (index: number) =>
+    Buffer.from(song.subarray(index * audioPartBytes, (index + 1) * audioPartBytes)).toString('base64')
+
+  await expect(addMedia(sql, media, id, 'audio', part(0), { parts: 2, size })).rejects.toThrow(/terlalu besar/)
+  const mediaId = await addMedia(sql, media, id, 'audio', part(0), { parts: 3, size })
+  expect(await readMedia(sql, mediaId)).toMatchObject({ contentType: 'audio/mpeg', parts: 3, size, ready: false })
+
+  await expect(addMediaPart(sql, media, id, mediaId, 2, part(1))).rejects.toThrow(/tidak lengkap/)
+  await expect(addMediaPart(sql, media, id, mediaId, 3, part(2))).rejects.toThrow()
+  expect(await addMediaPart(sql, media, id, mediaId, 1, part(1))).toEqual({ ready: false })
+  expect(await addMediaPart(sql, media, id, mediaId, 2, part(2))).toEqual({ ready: true })
+  expect(await readMedia(sql, mediaId)).toMatchObject({ partSize: audioPartBytes, ready: true })
+  await expect(addMediaPart(sql, media, id, mediaId, 2, part(2))).rejects.toThrow()
+
+  const keys = mediaKeys(mediaId, 3)
+  expect(keys.map((key) => files.get(key)?.length)).toEqual([audioPartBytes, audioPartBytes, 1000])
+
+  await sql`update invitation_media set created_at = now() - interval '2 hours' where id = ${mediaId}`
+  expect(await pruneMedia(sql, media, id)).toBe(1)
+  expect(keys.some((key) => files.has(key))).toBe(false)
+})
+
+it('accepts an M4A song', async () => {
+  const owner = await user('m4a')
+  const { id } = await createInvitation(sql, sampleInvitation('telaga-malam'), owner)
+  const m4a = new Uint8Array(64)
+  m4a.set([0, 0, 0, 32, 0x66, 0x74, 0x79, 0x70])
+  const mediaId = await addMedia(sql, media, id, 'audio', Buffer.from(m4a).toString('base64'))
+  expect(await readMedia(sql, mediaId)).toMatchObject({ contentType: 'audio/mp4', parts: 1, ready: true })
+  await expect(addMedia(sql, media, id, 'audio', Buffer.from(new Uint8Array(64)).toString('base64'))).rejects.toThrow(
+    /MP3 atau M4A/,
+  )
 })

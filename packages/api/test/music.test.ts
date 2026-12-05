@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { resolveMusic } from '../src/music.ts'
+import { resolveMusic, youtubeId } from '../src/music.ts'
 
 const id = '125441e3-78ab-4c5a-8d20-486039ec0769'
 const track = {
@@ -50,4 +50,28 @@ test('stores catalog metadata resolved by the server and allows muted and legacy
     source: track.foreign_landing_url,
   })
   expect(fetchCatalog).toHaveBeenCalledWith(new URL(`https://api.openverse.org/v1/audio/${id}/`), expect.any(Object))
+})
+
+test('reads the video id from the usual YouTube links', () => {
+  const id = 'dQw4w9WgXcQ'
+  for (const link of [
+    id,
+    `https://www.youtube.com/watch?v=${id}&t=42s`,
+    `youtube.com/watch?v=${id}`,
+    `https://youtu.be/${id}?si=abc`,
+    `https://m.youtube.com/watch?v=${id}`,
+    `https://music.youtube.com/watch?v=${id}&list=RD`,
+    `https://www.youtube.com/shorts/${id}`,
+    `https://www.youtube.com/embed/${id}`,
+  ]) {
+    expect(youtubeId(link)).toBe(id)
+  }
+  for (const link of [
+    'https://vimeo.com/123',
+    'https://youtube.com/watch?v=short',
+    'not a link',
+    `https://evil.com/watch?v=${id}`,
+  ]) {
+    expect(youtubeId(link)).toBeNull()
+  }
 })

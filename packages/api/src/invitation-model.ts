@@ -678,6 +678,12 @@ export const invitationMusicChoice = z.discriminatedUnion('mode', [
     start: z.number().min(0).max(3600),
     end: z.number().min(0).max(3600).optional(),
   }),
+  z.object({
+    mode: z.literal('youtube'),
+    videoId: z.string().regex(/^[\w-]{11}$/),
+    title: z.string().max(200),
+    start: z.number().min(0).max(36000),
+  }),
 ])
 export type InvitationMusicChoice = z.infer<typeof invitationMusicChoice>
 

@@ -23,7 +23,7 @@ export const router = {
 
 export type Router = typeof router
 export type { AuthProvider, Context } from './context.ts'
-export { removeExpiredAlbums, removeExpiredDrafts } from './invitations.ts'
+export { mediaKeys, readMedia, removeExpiredAlbums, removeExpiredDrafts } from './invitations.ts'
 export * from './jobs.ts'
 export type { Note } from './notes.ts'
 export type { WeddingMedia } from './wedding-media.ts'

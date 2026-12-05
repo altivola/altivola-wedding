@@ -1119,7 +1119,7 @@ function useMusic(doc: InvitationDoc, palette: Palette) {
   const [playing, setPlaying] = useState(false)
   const source = useMemo(() => {
     const music = doc.music
-    if (music.mode === 'off') return null
+    if (music.mode === 'off' || music.mode === 'youtube') return null
     if (music.mode === 'upload') return { src: mediaUrl(music.mediaId), start: music.start, end: music.end }
     const song = songs[music.mode === 'recording' ? music.id : palette.song]
     return { src: song.src, start: 0, end: undefined }
@@ -1165,6 +1165,49 @@ function useMusic(doc: InvitationDoc, palette: Palette) {
     }
   }, [play])
   return { available: Boolean(source), playing, play, toggle }
+}
+
+/**
+ * A YouTube song plays in a small visible player, as YouTube requires for embeds
+ * (at least 200 by 200 pixels, never hidden). Closing the card stops the song.
+ */
+function YoutubeCard({
+  videoId,
+  title,
+  start,
+  closeLabel,
+  onClose,
+}: {
+  videoId: string
+  title: string
+  start: number
+  closeLabel: string
+  onClose: () => void
+}) {
+  const params = new URLSearchParams({
+    autoplay: '1',
+    playsinline: '1',
+    start: String(Math.floor(start)),
+    loop: '1',
+    playlist: videoId,
+    rel: '0',
+  })
+  return (
+    <div className="inv-yt">
+      <div className="inv-yt-head">
+        <span>{title}</span>
+        <button type="button" onClick={onClose} aria-label={closeLabel}>
+          ×
+        </button>
+      </div>
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${videoId}?${params}`}
+        title={title}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+      />
+    </div>
+  )
 }
 
 const views: Partial<Record<SectionId, () => JSX.Element | null>> = {
@@ -1223,6 +1266,8 @@ export function Invitation({
   const [opening, setOpening] = useState(false)
   const opened = controlled ?? localOpen
   const music = useMusic(doc, palette)
+  const youtube = doc.music.mode === 'youtube' ? doc.music : null
+  const [youtubeOpen, setYoutubeOpen] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const t = copy[doc.lang]
 
@@ -1252,7 +1297,10 @@ export function Invitation({
 
   const open = () => {
     setOpening(true)
-    if (autoplay) void music.play()
+    if (autoplay) {
+      void music.play()
+      if (youtube) setYoutubeOpen(true)
+    }
     window.setTimeout(() => {
       setLocalOpen(true)
       onOpened?.(true)
@@ -1307,13 +1355,22 @@ export function Invitation({
             opening={opening}
           />
         )}
-        {opened && music.available && (
+        {youtube && youtubeOpen && (
+          <YoutubeCard
+            videoId={youtube.videoId}
+            title={youtube.title}
+            start={youtube.start}
+            closeLabel={t.closed}
+            onClose={() => setYoutubeOpen(false)}
+          />
+        )}
+        {opened && (music.available || youtube) && (
           <button
             type="button"
-            className={cn('inv-music', music.playing && 'is-playing')}
-            onClick={music.toggle}
+            className={cn('inv-music', (youtube ? youtubeOpen : music.playing) && 'is-playing')}
+            onClick={youtube ? () => setYoutubeOpen((value) => !value) : music.toggle}
             aria-label={t.music}
-            aria-pressed={music.playing}
+            aria-pressed={youtube ? youtubeOpen : music.playing}
           >
             <span />
             <span />

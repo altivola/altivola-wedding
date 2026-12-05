@@ -254,7 +254,7 @@ export function cropFrame(
 ) {
   const aspect = width >= height ? 3 / 2 : 2 / 3
   const crop = coverCrop(width, height, aspect)
-  const max = options.max ?? 1600
+  const max = options.max ?? 1280
   const scale = Math.min(1, max / Math.max(crop.sw, crop.sh))
   const canvas = makeCanvas(crop.sw * scale, crop.sh * scale)
   const ctx = context2d(canvas)

@@ -743,7 +743,7 @@ function ResultStep({
   const upload = useMutation({
     mutationFn: async () => {
       if (!result || !data.slug) throw new Error('Foto belum siap')
-      const jpeg = jpegUnder(result.canvas, 1_850_000, 0.92)
+      const jpeg = jpegUnder(result.canvas, 700_000, 0.82)
       return client.invitations.boothUpload({
         slug: data.slug,
         name: name.trim() || 'Tamu',

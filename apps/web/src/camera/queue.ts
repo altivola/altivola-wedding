@@ -20,7 +20,8 @@ export type QueueOptions = {
 }
 
 // The API accepts up to 1.2 million base64 characters per shot.
-const maxChars = 1_150_000
+// About 300 KB per shot; a full roll per guest adds up fast in D1.
+const maxChars = 420_000
 
 export function useShotQueue(options: QueueOptions) {
   const jobs = useRef<Job[]>([])
@@ -48,7 +49,7 @@ export function useShotQueue(options: QueueOptions) {
           await wait(60)
           try {
             const canvas = await develop(job.raw, current.film, { at: job.at, flash: job.flash })
-            job.jpeg = jpegUnder(canvas, maxChars, 0.86)
+            job.jpeg = jpegUnder(canvas, maxChars, 0.8)
           } catch {
             jobs.current.shift()
             sync()

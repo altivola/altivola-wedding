@@ -18,7 +18,7 @@ export function canvasToBase64(canvas: HTMLCanvasElement, quality = 0.84) {
 }
 
 /** Fits the image inside `max` pixels on its long side and returns base64 JPEG, without the data: prefix. */
-export async function compressPhoto(file: Blob, max = 1600, quality = 0.84) {
+export async function compressPhoto(file: Blob, max = 1600, quality = 0.8) {
   const image = await loadImage(file)
   const scale = Math.min(1, max / Math.max(image.naturalWidth, image.naturalHeight))
   const canvas = document.createElement('canvas')
@@ -28,8 +28,8 @@ export async function compressPhoto(file: Blob, max = 1600, quality = 0.84) {
   if (!context) throw new Error('Canvas tidak tersedia')
   context.drawImage(image, 0, 0, canvas.width, canvas.height)
   let result = canvasToBase64(canvas, quality)
-  // Keep uploads under the server limit, which is about 1.4 MB of JPEG.
-  for (let q = quality - 0.1; result.length > 1_800_000 && q > 0.4; q -= 0.1) result = canvasToBase64(canvas, q)
+  // Aim for about 500 KB: media lives in D1, where the whole database has 500 MB on the free plan.
+  for (let q = quality - 0.1; result.length > 700_000 && q > 0.4; q -= 0.1) result = canvasToBase64(canvas, q)
   return result
 }
 

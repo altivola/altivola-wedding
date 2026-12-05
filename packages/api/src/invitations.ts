@@ -62,6 +62,10 @@ function randomCode() {
   return Array.from(bytes, (byte) => codeAlphabet[byte % codeAlphabet.length]).join('')
 }
 
+// Media is stored in D1 (500 MB per database on the free plan), so images stay small.
+// The web app compresses to fit these; they only stop an old or modified client.
+const maxImageBytes = { photo: 560_000, strip: 560_000, shot: 340_000 } as const
+
 function decodeMedia(kind: 'photo' | 'audio' | 'strip' | 'shot', data: string) {
   const bytes = Buffer.from(data, 'base64')
   if (kind === 'audio') {
@@ -71,6 +75,7 @@ function decodeMedia(kind: 'photo' | 'audio' | 'strip' | 'shot', data: string) {
   }
   const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes.at(-2) === 255 && bytes.at(-1) === 217
   if (!jpeg) throw new ORPCError('BAD_REQUEST', { message: 'Unggah foto JPEG' })
+  if (bytes.length > maxImageBytes[kind]) throw new ORPCError('BAD_REQUEST', { message: 'Foto terlalu besar' })
   return { bytes, contentType: 'image/jpeg' }
 }
 
@@ -978,7 +983,7 @@ export const invitations = {
         name: z.string().trim().min(1).max(80),
         layout: z.enum(boothLayouts),
         frame: z.string().max(40),
-        jpeg: base64(1_900_000),
+        jpeg: base64(760_000),
       }),
     )
     .output(stripRow)
@@ -1002,7 +1007,7 @@ export const invitations = {
 
   cameraShot: pub
     .route({ method: 'POST', path: '/u/{slug}/camera/{rollId}', summary: 'Add a shot to a roll' })
-    .input(z.object({ slug: slugSchema, rollId: z.uuid(), jpeg: base64(1_200_000) }))
+    .input(z.object({ slug: slugSchema, rollId: z.uuid(), jpeg: base64(460_000) }))
     .output(z.object({ left: z.number() }))
     .handler(({ input, context }) =>
       addShot(context.sql, requireMedia(context.media), input.slug, input.rollId, input.jpeg),

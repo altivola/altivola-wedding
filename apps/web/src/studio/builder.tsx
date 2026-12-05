@@ -793,10 +793,7 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
               onClick={() => update((current) => ({ ...current, theme: theme.id }))}
             >
               <span className="st-theme-art">
-                <ThemeThumb
-                  theme={theme.id}
-                  names={[doc.names.bride || 'Chelsea', doc.names.groom || 'Shaun']}
-                />
+                <ThemeThumb theme={theme.id} names={[doc.names.bride || 'Chelsea', doc.names.groom || 'Shaun']} />
               </span>
               <span>{theme.name}</span>
             </button>

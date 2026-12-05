@@ -9,6 +9,7 @@ import { pasarMalam } from './pasar-malam'
 import { baseSamples, batikMalam, sampul, telagaMalam } from './premium'
 import { sawah } from './sawah'
 import type { ThemeArt } from './types'
+import { bungaMalam, eukaliptus, monogram, pampas, tamanPeony, zamrud } from './wedding'
 
 const collectionArt = Object.fromEntries(
   collectionThemes.map((theme) => [theme.id, makeCollectionArt(theme)]),
@@ -25,6 +26,12 @@ const baseArt: Record<ThemeId, ThemeArt> = {
   'pasar-malam': pasarMalam,
   melati,
   kertas,
+  monogram,
+  'taman-peony': tamanPeony,
+  'bunga-malam': bungaMalam,
+  zamrud,
+  eukaliptus,
+  pampas,
 }
 
 /** Each theme's art, with the concept covers and cinematic covers laid over the base art. */

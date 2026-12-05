@@ -16,7 +16,7 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 
 ## First release
 
-1. **Subscription packages.** Decide what each plan includes (how long an invitation stays online, photo count, guest count, frames, album strips, camera rolls, help). Publishing is free until then, and the FAQ says plans are being prepared. [Reference](https://temuya.com/en/pricing)
+1. **Online payment for Album Plus.** A free account holds 50 guest photos across all its weddings. Album Plus (Rp 49.000 once per wedding, 500 guest photos) can be requested in the Studio, and payment is confirmed by hand for now (`album_upgrades.status = 'paid'`). Add a payment gateway so it turns on by itself, and move guest photos to R2 once sales pay for it. [Reference](https://temuya.com/en/pricing)
 2. **Draft cleanup on a schedule.** Unclaimed drafts are removed when a new draft is created. Add a daily cron in the Worker so storage is freed even when no one starts a draft.
 
 ## Follow-up releases

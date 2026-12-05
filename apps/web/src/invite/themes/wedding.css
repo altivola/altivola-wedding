@@ -1,0 +1,1063 @@
+/* Classic wedding themes (wedding.tsx): covers, then the section look of each theme. */
+
+/* Shared */
+
+.wd .pc-guest-label {
+  letter-spacing: 0.08em;
+}
+.wd-caps {
+  margin: 0;
+  font: 600 11px / 1.4 var(--p-body);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+.wd-fill {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(26px) brightness(0.92);
+  pointer-events: none;
+}
+/* The art at its own shape: full height, centred, cropped at the sides on narrow phones */
+.wd-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 941 / 1672;
+  transform: translateX(-50%);
+  container-type: inline-size;
+}
+.wd-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wd-mote {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--mote);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--mote) 60%, transparent);
+  opacity: 0;
+  animation: wd-mote 10s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes wd-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -90px);
+  }
+}
+.wd-petal {
+  position: absolute;
+  top: -20px;
+  width: 11px;
+  height: 14px;
+  border-radius: 11px 1px 11px 1px;
+  opacity: 0.85;
+  animation: wd-petal 15s linear infinite;
+  pointer-events: none;
+}
+@keyframes wd-petal {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  50% {
+    transform: translate(-26px, 55cqh) rotate(200deg);
+  }
+  100% {
+    transform: translate(18px, 115cqh) rotate(400deg);
+  }
+}
+.wd-breathe {
+  animation: wd-breathe 14s ease-in-out infinite alternate;
+}
+@keyframes wd-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes wd-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes wd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wd h1,
+.wd .wd-caps,
+.wd .pc-guest,
+.wd .pc-button {
+  animation: wd-rise 1.4s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.wd .wd-caps {
+  animation-delay: 0.05s;
+}
+.wd .pc-guest {
+  animation-delay: 0.5s;
+}
+.wd .pc-button {
+  animation-delay: 0.7s;
+}
+.wd.is-open {
+  animation: wd-out 0.5s 0.65s ease-in forwards;
+}
+
+/* Monogram */
+
+.wd-monogram {
+  background: #e9e0d0;
+  color: #2b2620;
+}
+.wd-mono-card {
+  transform-origin: 50% 50%;
+}
+.wd-mono-crest {
+  position: absolute;
+  left: 50%;
+  top: 22.4%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6cqw;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-size: 9.6cqw;
+  font-weight: 600;
+  line-height: 1;
+  background: linear-gradient(110deg, #8a6a2c 20%, #f1dda0 45%, #a8853d 58%, #d9bd78 80%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wd-foil 5s ease-in-out infinite;
+}
+.wd-mono-crest i {
+  padding: 0 0.1em;
+  font-family: "Pinyon Script", cursive;
+  font-size: 0.95em;
+  font-style: normal;
+  font-weight: 400;
+}
+@keyframes wd-foil {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+.wd-mono-text {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 34.5%;
+  bottom: 31%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+}
+.wd-mono-text .wd-caps {
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-size: 2.5cqw;
+  color: #6b5a44;
+}
+.wd-mono-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.8cqw 0 0;
+  font-family: "Pinyon Script", cursive;
+  font-size: 11.5cqw;
+  font-weight: 400;
+  line-height: 1.02;
+  color: #2b2620;
+}
+.wd-mono-names em {
+  margin: 1.4cqw 0 0.4cqw;
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-size: 2.6cqw;
+  font-style: normal;
+  letter-spacing: 0.34em;
+  color: #9c7a35;
+}
+.wd-mono-text .wd-mono-date {
+  margin-top: 1.4cqw;
+  font-size: 3cqw;
+  color: #5e1a24;
+}
+.wd-mono-place {
+  margin: 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 3.6cqw;
+  font-style: italic;
+  color: #6b5a44;
+}
+.wd-mono-rule {
+  width: 16cqw;
+  height: 1px;
+  margin: 1.4cqw 0;
+  background: #c4a660;
+}
+.wd-monogram .pc-guest-label {
+  font-size: 2.6cqw;
+}
+.wd-monogram .pc-guest-name {
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 5cqw;
+  font-weight: 600;
+}
+/* The wax seal is the button */
+.wd-seal {
+  position: absolute;
+  left: 49.4%;
+  top: 82%;
+  width: 22cqw;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.wd-seal-ring {
+  position: absolute;
+  inset: -8%;
+  border: 1.5px solid rgb(201 160 82 / 0.95);
+  border-radius: 50%;
+  animation: wd-ring 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes wd-ring {
+  from {
+    opacity: 0.95;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.wd-seal-label {
+  position: absolute;
+  bottom: calc(100% + 2.6cqw);
+  left: 50%;
+  padding: 1cqw 3cqw;
+  border-radius: 999px;
+  background: rgb(251 247 238 / 0.85);
+  transform: translateX(-50%);
+  font:
+    600 max(10px, 2.5cqw) / 1.2 "Cinzel Variable",
+    Cinzel,
+    serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #5e1a24;
+}
+.wd-seal:focus-visible {
+  outline: 2px solid #5e1a24;
+  outline-offset: 6px;
+}
+.wd-monogram.is-open .wd-seal {
+  animation: wd-crack 0.5s ease-out forwards;
+}
+@keyframes wd-crack {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.4) rotate(12deg);
+  }
+}
+.wd-monogram.is-open .wd-mono-card {
+  animation: wd-lift 1s 0.2s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+@keyframes wd-lift {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -6%) scale(1.12);
+  }
+}
+
+/* Taman Peony */
+
+.wd-peony {
+  background: #fbf4ee;
+  color: #4a2f33;
+}
+.wd-peony-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto;
+  padding: 0 16%;
+}
+.wd-peony-text::before {
+  content: "";
+  position: absolute;
+  inset: -12% 6%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(251 244 238 / 0.9), rgb(251 244 238 / 0));
+}
+.wd-script-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0;
+  font-family: "Pinyon Script", cursive;
+  font-size: min(14.5cqw, 8.2cqh);
+  font-weight: 400;
+  line-height: 1;
+}
+.wd-script-names i {
+  margin: 0.06em 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 0.5em;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--p-accent);
+}
+.wd-peony .wd-caps {
+  color: #8c6b6e;
+}
+.wd-peony-date {
+  margin-top: 2px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+.wd-peony .pc-guest-name {
+  font-size: 22px;
+}
+.wd-peony .pc-button {
+  background: #b4596b;
+  color: #fff;
+}
+.wd-peony.is-open .pc-bg {
+  animation: wd-part 1.1s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.wd-peony.is-open .wd-peony-text {
+  animation: wd-out 0.4s ease-in forwards;
+}
+@keyframes wd-part {
+  to {
+    opacity: 0.2;
+    transform: scale(1.5);
+  }
+}
+
+/* Bunga Malam */
+
+.wd-malam {
+  background: #0c0809;
+  color: #f3e6e3;
+}
+.wd-malam-bg {
+  object-position: 50% 100%;
+}
+.wd-malam-top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 13cqh 10% 0;
+}
+.wd-malam .wd-caps {
+  color: #c9a7ab;
+}
+.wd-malam-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 6px 0 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: min(18cqw, 10cqh);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 0.92;
+}
+.wd-malam-names i {
+  margin: 4px 0;
+  font-family: "Pinyon Script", cursive;
+  font-size: 0.72em;
+  font-style: normal;
+  color: #d7a9b0;
+}
+.wd-malam-line {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(#d7a9b0, transparent);
+}
+.wd-malam-date {
+  margin: 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 21px;
+  font-style: italic;
+}
+.wd-malam-bottom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding: 40px 24px 7cqh;
+  background: radial-gradient(ellipse 70% 60% at 50% 70%, rgb(12 8 9 / 0.72), rgb(12 8 9 / 0));
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.7);
+}
+.wd-malam .pc-button {
+  border: 1px solid rgb(243 230 227 / 0.65);
+  background: rgb(12 8 9 / 0.4);
+  color: #f3e6e3;
+  backdrop-filter: blur(6px);
+}
+.wd-malam.is-open .pc-bg {
+  animation: wd-dusk 1.1s ease-in forwards;
+}
+@keyframes wd-dusk {
+  to {
+    filter: brightness(0.2);
+    transform: scale(1.2);
+  }
+}
+
+/* Zamrud */
+
+.wd-zamrud {
+  background: #0e2a22;
+  color: #f4ead2;
+}
+.wd-door {
+  pointer-events: none;
+}
+.wd-door.is-left {
+  clip-path: inset(0 50% 0 0);
+}
+.wd-door.is-right {
+  clip-path: inset(0 0 0 50%);
+}
+.wd-zamrud-text {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 19%;
+  bottom: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.6cqw;
+}
+.wd-zamrud .wd-caps {
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-size: 2.6cqw;
+  color: #e3cf98;
+}
+.wd-zamrud-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1cqw 0;
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-size: 9cqw;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  background: linear-gradient(110deg, #b48a3c 20%, #fbe7ae 45%, #c89f4e 60%, #ecd08a 80%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    wd-rise 1.4s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    wd-foil 6s ease-in-out infinite;
+}
+.wd-zamrud-names i {
+  font-family: "Pinyon Script", cursive;
+  font-size: 1.15em;
+  line-height: 0.9;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.wd-zamrud .wd-zamrud-date {
+  font-size: 3cqw;
+  color: #f4ead2;
+}
+.wd-zamrud .pc-guest-label {
+  font-size: 2.8cqw;
+}
+.wd-zamrud .pc-guest-name {
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 5.2cqw;
+  font-weight: 600;
+}
+.wd-zamrud-open {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 72%;
+  display: flex;
+  justify-content: center;
+}
+.wd-zamrud .pc-button {
+  background: linear-gradient(110deg, #b48a3c, #f1d58e 50%, #c89f4e);
+  color: #0e2a22;
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-weight: 700;
+}
+.wd-zamrud.is-open .wd-zamrud-stage {
+  animation: wd-out 0.3s ease-in forwards;
+}
+.wd-zamrud.is-open .wd-door.is-left {
+  animation: wd-door-left 1s 0.15s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.wd-zamrud.is-open .wd-door.is-right {
+  animation: wd-door-right 1s 0.15s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+@keyframes wd-door-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes wd-door-right {
+  to {
+    transform: translateX(0%);
+  }
+}
+.wd-zamrud.is-open {
+  animation: wd-out 0.4s 0.9s ease-in forwards;
+}
+
+/* Eukaliptus */
+
+.wd-euka {
+  background: #fbfbf8;
+  color: #2f3b36;
+}
+.wd-bloom {
+  animation:
+    wd-bloom 2.2s ease-out both,
+    wd-breathe 14s 2.2s ease-in-out infinite alternate;
+}
+@keyframes wd-bloom {
+  from {
+    opacity: 0;
+    filter: blur(8px) saturate(0.4);
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.wd-euka-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto;
+  padding: 0 14%;
+}
+.wd-euka .wd-caps {
+  color: #6f7d76;
+}
+.wd-euka .wd-script-names {
+  color: #2f3b36;
+}
+.wd-euka-date {
+  margin: 2px 0 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+.wd-euka .wd-euka-place {
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+.wd-euka .pc-guest-name {
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+.wd-euka .pc-button {
+  background: #5f7f73;
+  color: #fff;
+}
+.wd-euka.is-open .wd-euka-text {
+  animation: wd-up 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.wd-euka.is-open .pc-bg {
+  animation: wd-blur 0.9s ease-in forwards;
+}
+@keyframes wd-up {
+  to {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+@keyframes wd-blur {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+/* Pampas */
+
+.wd-pampas {
+  background: #efe2d0;
+  color: #4a3326;
+}
+.wd-shadow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 35% at 72% 18%, rgb(255 226 178 / 0.55), rgb(255 226 178 / 0) 70%);
+  mix-blend-mode: soft-light;
+  animation: wd-sun 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes wd-sun {
+  to {
+    transform: translate(-8%, 4%);
+    opacity: 0.6;
+  }
+}
+.wd-pampas-kicker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16%;
+  font-family: "Cinzel Variable", Cinzel, serif;
+  font-size: max(10px, 2.6cqw);
+  font-weight: 700;
+  color: #5e4234;
+  text-shadow: 0 0 12px rgb(255 240 220 / 0.9);
+}
+.wd-pampas-date {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 21%;
+  margin: 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 5.4cqw;
+  font-style: italic;
+  color: #4a3326;
+}
+.wd-pampas-arch {
+  position: absolute;
+  left: 24%;
+  right: 18%;
+  top: 41%;
+  bottom: 23%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6cqw;
+  color: #fff3e6;
+  text-shadow: 0 1px 8px rgb(110 50 25 / 0.35);
+}
+.wd-pampas-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-family: "Cormorant Variable", Cormorant, serif;
+  font-size: 11cqw;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.95;
+}
+.wd-pampas-names i {
+  margin: 0.6cqw 0;
+  font-family: "Pinyon Script", cursive;
+  font-size: 0.8em;
+  font-style: normal;
+  color: #ffe2c4;
+}
+.wd-pampas .pc-guest-label {
+  font-size: 2.7cqw;
+}
+.wd-pampas .pc-guest-name {
+  font-size: 5cqw;
+}
+.wd-pampas .pc-button {
+  margin-top: auto;
+  padding: 0 20px;
+  white-space: nowrap;
+  background: #fff3e6;
+  color: #8a4a2c;
+  text-shadow: none;
+}
+.wd-pampas.is-open .wd-pampas-stage {
+  animation: wd-drift 1s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+@keyframes wd-drift {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -8%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-mote,
+  .wd-petal,
+  .wd-breathe,
+  .wd-bloom,
+  .wd-shadow,
+  .wd-seal-ring,
+  .wd-mono-crest,
+  .wd-zamrud-names {
+    animation: none;
+  }
+}
+
+/* Sections */
+
+.inv:is(
+    [data-look="monogram"],
+    [data-look="peony"],
+    [data-look="malam"],
+    [data-look="zamrud"],
+    [data-look="euka"],
+    [data-look="pampas"]
+  )
+  .inv-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 34% at 50% 48%, color-mix(in srgb, var(--p-paper) 80%, transparent), transparent 80%),
+    linear-gradient(transparent 72%, var(--p-paper));
+}
+.inv:is(
+    [data-look="monogram"],
+    [data-look="peony"],
+    [data-look="malam"],
+    [data-look="zamrud"],
+    [data-look="euka"],
+    [data-look="pampas"]
+  )
+  .inv-hero-text {
+  transform: none;
+}
+.inv[data-look="monogram"] .inv-hero-text {
+  padding-top: 16cqh;
+}
+.inv:is([data-look="peony"], [data-look="euka"], [data-look="monogram"]) .inv-hero-names {
+  font-family: var(--p-script);
+  font-style: normal;
+  font-weight: 400;
+}
+.inv:is([data-look="malam"], [data-look="pampas"]) .inv-hero-names {
+  font-family: var(--p-display);
+  font-style: italic;
+  font-weight: 300;
+}
+.inv[data-look="zamrud"] .inv-hero-names {
+  font-family: var(--p-display);
+  font-size: 44px;
+  font-weight: 500;
+  color: #ecd08a;
+}
+.inv:is([data-look="peony"], [data-look="euka"], [data-look="monogram"])::after {
+  opacity: 0.07;
+}
+.inv:is(
+    [data-look="monogram"],
+    [data-look="peony"],
+    [data-look="malam"],
+    [data-look="zamrud"],
+    [data-look="euka"],
+    [data-look="pampas"]
+  )
+  .inv-kicker {
+  letter-spacing: 0.34em;
+}
+.inv:is(
+    [data-look="monogram"],
+    [data-look="peony"],
+    [data-look="malam"],
+    [data-look="zamrud"],
+    [data-look="euka"],
+    [data-look="pampas"]
+  )
+  .inv-title {
+  font-weight: 400;
+}
+
+/* Ornaments and footers come from the art; blend modes drop their paper into the page */
+.inv .wd-orn {
+  width: 250px;
+  max-width: 70%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.inv .wd-orn-monogram {
+  width: 92px;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.inv .wd-orn-zamrud {
+  width: 130px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent);
+}
+.inv :is(.wd-orn-peony, .wd-orn-euka, .wd-orn-pampas) {
+  mix-blend-mode: multiply;
+}
+.inv .wd-orn-malam {
+  mix-blend-mode: lighten;
+}
+.inv-thanks .wd-foot {
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.inv-thanks .wd-foot-monogram {
+  width: 100%;
+  margin: 20px 0 0;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+}
+.inv-thanks :is(.wd-foot-peony, .wd-foot-euka) {
+  mix-blend-mode: multiply;
+}
+.inv-thanks .wd-foot-malam {
+  mix-blend-mode: lighten;
+}
+
+/* Monogram: letterpress cards with a double border, burgundy and gold */
+.inv[data-look="monogram"] {
+  background:
+    radial-gradient(ellipse 140% 60% at 50% 0%, #fbf7ee, #f1e9da 70%) fixed,
+    var(--p-paper);
+}
+.inv[data-look="monogram"] .inv-title {
+  font-size: 28px;
+  letter-spacing: 0.08em;
+}
+.inv[data-look="monogram"] .inv-panel {
+  border: 1px solid #dccdb0;
+  border-radius: 3px;
+  background: #fbf7ee;
+  box-shadow:
+    inset 0 0 0 6px #fbf7ee,
+    inset 0 0 0 7px #e3d3b0,
+    0 14px 34px rgb(80 60 30 / 0.08);
+}
+.inv[data-look="monogram"] .inv-photo {
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 8px #fbf7ee,
+    0 0 0 9px #d9c9a8,
+    0 16px 30px rgb(60 40 20 / 0.16);
+}
+.inv[data-look="monogram"] .inv-button {
+  border-color: #5e1a24;
+  border-radius: 2px;
+  background: #5e1a24;
+  color: #fbf7ee;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.inv[data-look="monogram"] .inv-button.is-ghost {
+  background: transparent;
+  color: #5e1a24;
+}
+
+/* Taman Peony: soft cream, rounded blush cards */
+.inv[data-look="peony"] .inv-title {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 300;
+}
+.inv[data-look="peony"] .inv-panel {
+  border: 1px solid #efd9d6;
+  border-radius: 26px;
+  background: #fffaf6;
+  box-shadow: 0 18px 40px rgb(180 89 107 / 0.08);
+}
+.inv[data-look="peony"] .inv-photo {
+  box-shadow:
+    0 0 0 6px #fffaf6,
+    0 0 0 7px #e8c7c9;
+}
+.inv[data-look="peony"] .inv-button {
+  border-color: #b4596b;
+  border-radius: 999px;
+  background: #b4596b;
+  color: #fff;
+}
+.inv[data-look="peony"] .inv-button.is-ghost {
+  background: transparent;
+  color: #b4596b;
+}
+
+/* Bunga Malam: near black, flowers under the chapters, thin rose lines */
+.inv[data-look="malam"] {
+  background:
+    linear-gradient(rgb(12 8 9 / 0.9), rgb(12 8 9 / 0.96)),
+    url("/wedding/themes/bunga-malam-full.webp") center bottom / cover fixed,
+    var(--p-paper);
+}
+.inv[data-look="malam"] .inv-title {
+  font-size: 42px;
+  font-style: italic;
+  font-weight: 300;
+}
+.inv[data-look="malam"] .inv-panel {
+  border: 1px solid rgb(215 169 176 / 0.25);
+  border-radius: 4px;
+  background: rgb(23 16 18 / 0.78);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(8px);
+}
+.inv[data-look="malam"] .inv-photo {
+  border-radius: 2px;
+  filter: saturate(0.85) contrast(1.05);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.55);
+}
+.inv[data-look="malam"] .inv-button {
+  border-color: rgb(243 230 227 / 0.7);
+  border-radius: 0;
+  background: transparent;
+  color: var(--p-ink);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.inv[data-look="malam"] .inv-sec-events::before {
+  background-image:
+    linear-gradient(var(--p-paper), rgb(12 8 9 / 0.6) 30%, rgb(12 8 9 / 0.85)), url("/wedding/wedding/malam-foot.webp");
+}
+
+/* Zamrud: emerald, gold arch cards */
+.inv[data-look="zamrud"] {
+  background: radial-gradient(ellipse 120% 50% at 50% 0%, rgb(212 175 97 / 0.12), transparent 70%), var(--p-paper);
+}
+.inv[data-look="zamrud"] .inv-title {
+  font-size: 30px;
+  letter-spacing: 0.06em;
+  color: #ecd08a;
+}
+.inv[data-look="zamrud"] .inv-kicker {
+  color: #c9b98d;
+}
+.inv[data-look="zamrud"] .inv-panel {
+  border: 1px solid rgb(212 175 97 / 0.55);
+  border-radius: 160px 160px 6px 6px;
+  padding-top: 46px;
+  background: #123329;
+  box-shadow:
+    inset 0 0 0 5px #123329,
+    inset 0 0 0 6px rgb(212 175 97 / 0.35);
+}
+.inv[data-look="zamrud"] .inv-photo {
+  border-radius: 999px 999px 6px 6px;
+  box-shadow:
+    0 0 0 5px var(--p-paper),
+    0 0 0 6px #d4af61;
+}
+.inv[data-look="zamrud"] .inv-button {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #b48a3c, #f1d58e 50%, #c89f4e);
+  color: #0e2a22;
+}
+.inv[data-look="zamrud"] .inv-button.is-ghost {
+  border: 1px solid #d4af61;
+  background: transparent;
+  color: #ecd08a;
+}
+
+/* Eukaliptus: white paper, sage, airy */
+.inv[data-look="euka"] .inv-title {
+  font-family: var(--p-script);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.inv[data-look="euka"] .inv-panel {
+  border: 1px solid #dfe6e1;
+  border-radius: 14px;
+  background: #fff;
+}
+.inv[data-look="euka"] .inv-photo {
+  border-radius: 12px;
+}
+.inv[data-look="euka"] .inv-button {
+  border-color: #5f7f73;
+  border-radius: 999px;
+  background: #5f7f73;
+  color: #fff;
+}
+.inv[data-look="euka"] .inv-button.is-ghost {
+  background: transparent;
+  color: #3e5a50;
+}
+
+/* Pampas: sand, terracotta arches */
+.inv[data-look="pampas"] .inv-title {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 400;
+}
+.inv[data-look="pampas"] .inv-panel {
+  border: 0;
+  border-radius: 140px 140px 16px 16px;
+  padding-top: 44px;
+  background: #f7ede0;
+  box-shadow: 0 16px 36px rgb(138 74 44 / 0.1);
+}
+.inv[data-look="pampas"] .inv-panel:nth-child(even) {
+  background: #ead2bc;
+}
+.inv[data-look="pampas"] .inv-photo {
+  border-radius: 999px 999px 14px 14px;
+}
+.inv[data-look="pampas"] .inv-button {
+  border-color: #b5683f;
+  border-radius: 999px;
+  background: #b5683f;
+  color: #fff8ef;
+}
+.inv[data-look="pampas"] .inv-button.is-ghost {
+  background: transparent;
+  color: #8a4a2c;
+}

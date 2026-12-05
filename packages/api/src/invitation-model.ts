@@ -94,6 +94,60 @@ export const themes = [
       en: 'A little paper island guests can step into, with clouds, lanterns and fireflies. Like opening a game.',
     },
   },
+  {
+    id: 'monogram',
+    name: 'Monogram',
+    collection: 'klasik',
+    blurb: {
+      id: 'Kartu letterpress berpinggir sobek, inisial kalian di dalam daun salam emas, dan segel lilin merah marun yang diketuk untuk membuka. Klasik seperti undangan cetak.',
+      en: 'A deckle-edged letterpress card, your initials inside a gold laurel and a burgundy wax seal guests tap to open. Classic, like printed stationery.',
+    },
+  },
+  {
+    id: 'taman-peony',
+    name: 'Taman Peony',
+    collection: 'klasik',
+    blurb: {
+      id: 'Bingkai peony, mawar taman, dan ranunculus merah muda, nama dengan huruf kaligrafi, dan kelopak yang jatuh pelan. Bingkainya membuka saat undangan dibuka.',
+      en: 'A frame of blush peonies, garden roses and ranunculus, calligraphy names and slowly falling petals. The frame parts as the invitation opens.',
+    },
+  },
+  {
+    id: 'bunga-malam',
+    name: 'Bunga Malam',
+    collection: 'sinematik',
+    blurb: {
+      id: 'Lukisan bunga ala Belanda: krisan dan dahlia marun muncul dari gelap, nama besar dengan huruf miring yang tipis. Gelap, mewah, dan dramatis.',
+      en: 'A Dutch-style still life: burgundy chrysanthemums and dahlias rising from the dark, with large, thin italic names. Dark, rich and dramatic.',
+    },
+  },
+  {
+    id: 'zamrud',
+    name: 'Zamrud',
+    collection: 'klasik',
+    blurb: {
+      id: 'Beludru hijau zamrud dengan lengkung art deco emas, melati dan sedap malam di kakinya. Lengkungnya terbuka seperti dua pintu.',
+      en: 'Emerald velvet with a gold art deco arch and jasmine and tuberose at its foot. The arch opens like two doors.',
+    },
+  },
+  {
+    id: 'eukaliptus',
+    name: 'Eukaliptus',
+    collection: 'klasik',
+    blurb: {
+      id: 'Cat air eukaliptus dan mawar putih di kertas tekstur, nama dengan kaligrafi, banyak ruang putih. Minimalis, bersih, dan lembut.',
+      en: 'Watercolor eucalyptus and white roses on textured paper, calligraphy names and plenty of white space. Minimal, clean and soft.',
+    },
+  },
+  {
+    id: 'pampas',
+    name: 'Pampas',
+    collection: 'klasik',
+    blurb: {
+      id: 'Dinding plester hangat, lengkung terakota, rumput pampas dan mawar kering, dengan bayangan daun palem di sore hari. Boho dan hangat.',
+      en: 'A warm plaster wall, a terracotta arch, pampas grass and dried roses, with palm shadows in late afternoon light. Boho and warm.',
+    },
+  },
   ...collectionThemes,
 ] as const satisfies readonly { id: string; name: string; collection: Collection; blurb: Copy }[]
 
@@ -118,11 +172,17 @@ export const retiredThemeIds: ReadonlySet<string> = new Set([
   'atap-toraja',
 ])
 
-/** Concepts first, each one different, then the painted themes. */
+/** Concepts first (the three the owner asked for, then the classic wedding themes), then the painted themes. */
 const themeOrder = [
   'telaga-malam',
   'cotton-press',
   'kartu-pos',
+  'monogram',
+  'taman-peony',
+  'zamrud',
+  'bunga-malam',
+  'eukaliptus',
+  'pampas',
   'sampul',
   'kawung',
   'pasar-malam',

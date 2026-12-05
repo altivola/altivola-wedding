@@ -61,6 +61,12 @@ export type ThemeArt = {
     | 'kebun'
     | 'novel'
     | 'cine'
+    | 'monogram'
+    | 'peony'
+    | 'malam'
+    | 'zamrud'
+    | 'euka'
+    | 'pampas'
   /** Replaces the envelope cover. */
   Cover?: (props: CoverProps) => JSX.Element
   /** Moving layer drawn over the opening painting. */

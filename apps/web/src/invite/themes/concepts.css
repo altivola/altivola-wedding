@@ -95,15 +95,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 64px 24px 0;
+  padding: min(64px, 7.5cqh) 24px 0;
   font-family: "DM Mono", monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
 }
 .cc-boarding-title {
   position: relative;
-  margin: 20px 24px 0;
-  font-size: 40px;
+  flex: none;
+  margin: min(20px, 2cqh) 24px 0;
+  font-size: min(40px, 5.4cqh);
   font-weight: 700;
   line-height: 1.02;
   text-shadow: 0 2px 18px rgb(19 41 75 / 0.6);
@@ -111,7 +112,8 @@
 }
 .cc-ticket {
   position: relative;
-  margin: auto 16px 26px;
+  flex: none;
+  margin: auto 16px min(26px, 2.5cqh);
   border-radius: 18px;
   background: #f6efe2;
   color: #13294b;
@@ -131,7 +133,7 @@
   color: #5a6578;
 }
 .cc-ticket-body {
-  padding: 20px 20px 14px;
+  padding: min(20px, 2.4cqh) 20px min(14px, 1.6cqh);
 }
 .cc-route {
   display: flex;
@@ -248,19 +250,21 @@
 }
 .cc-album-kicker {
   position: relative;
+  z-index: 2;
   margin: 0;
-  padding: 58px 0 0;
+  padding: min(58px, 7cqh) 0 0;
   font-family: "Caveat Variable", Caveat, cursive;
   font-size: 26px;
   color: #7a3e2c;
 }
 .cc-album-photos {
   position: relative;
-  height: 340px;
+  height: min(373px, 43cqh);
+  margin-top: min(18px, 2cqh);
 }
 .cc-polaroid {
   position: absolute;
-  width: 54%;
+  width: min(54%, 24.5cqh);
   margin: 0;
   padding: 9px 9px 38px;
   background: #fffdf8;
@@ -286,7 +290,7 @@
 }
 .cc-polaroid.is-b {
   right: 6%;
-  top: 134px;
+  top: min(134px, 14cqh);
   transform: rotate(5deg);
   animation: cc-drop-b 1s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
 }
@@ -321,7 +325,7 @@
 .cc-album-names h1 {
   margin: 0;
   font-family: "Caveat Variable", Caveat, cursive;
-  font-size: 70px;
+  font-size: min(70px, 9cqh);
   font-weight: 700;
   line-height: 0.9;
   animation: pm-rise 1.6s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -336,7 +340,7 @@
 }
 .cc-album-note {
   position: relative;
-  margin: 22px 30px 0;
+  margin: min(22px, 2.4cqh) 30px 0;
   padding: 14px 18px;
   background: #fffdf8 repeating-linear-gradient(#fffdf8 0 29px, #cfe0ea 29px 30px);
   box-shadow: 0 5px 12px rgb(43 33 24 / 0.2);
@@ -358,7 +362,7 @@
 .pc-album .cc-album-button {
   position: relative;
   align-self: center;
-  margin: 22px 0 0;
+  margin: min(22px, 2.4cqh) 0 0;
   border-radius: 14px;
   background: #2b2118;
   color: #fffdf8;
@@ -1579,6 +1583,13 @@
 .inv[data-look="boarding"] .inv-hero-names {
   font-size: 52px;
   color: var(--p-ink);
+}
+.inv[data-look="boarding"] .inv-hero-place {
+  color: var(--p-ink);
+  opacity: 0.9;
+}
+.inv[data-look="boarding"] .inv-hero-text {
+  text-shadow: 0 1px 12px rgb(19 41 75 / 0.55);
 }
 .inv[data-look="poster"] .inv-hero-names {
   text-shadow: none;

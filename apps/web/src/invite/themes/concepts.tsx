@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from 'react'
-import { CoverGuest, Fireflies, Grain, SplitNames, still as stillPhoto, Tap } from './premium'
+import { baseSamples, CoverGuest, Fireflies, Grain, SplitNames, still as stillPhoto, Tap } from './premium'
 import type { CoverProps, ThemeArt } from './types'
 import './concepts.css'
 
@@ -631,19 +631,26 @@ const two = [stillPhoto('couple'), stillPhoto('warung')]
 
 /** Concept art laid over a theme's own art. Keys are theme ids. */
 export const concepts: Record<string, Partial<ThemeArt>> = {
-  'kartu-pos': { heroImage: cover('tiket'), look: 'boarding', Cover: BoardingCover },
+  'kartu-pos': { heroImage: cover('tiket'), look: 'boarding', Cover: BoardingCover, samples: baseSamples },
   'cotton-press': {
     heroImage: cover('album-paper'),
     look: 'album',
     Cover: AlbumCover,
     coverSamples: [stillPhoto('warung'), stillPhoto('couple')],
+    samples: baseSamples,
   },
-  'lili-malam': { look: 'hitam', Cover: HitamCover, coverSamples: [stillPhoto('veil')] },
+  'lili-malam': { look: 'hitam', Cover: HitamCover, coverSamples: [stillPhoto('veil')], samples: baseSamples },
   kawung: { heroImage: cover('gunungan'), look: 'gunungan', Cover: GununganCover },
-  'pasar-malam': { heroImage: '', look: 'poster', Cover: PosterCover, coverSamples: [stillPhoto('dansa')] },
+  'pasar-malam': {
+    heroImage: '',
+    look: 'poster',
+    Cover: PosterCover,
+    coverSamples: [stillPhoto('dansa')],
+    samples: baseSamples,
+  },
   kertas: { heroImage: cover('diorama'), look: 'diorama', Cover: DioramaCover },
   sawah: { heroImage: cover('desa'), look: 'desa', Cover: DesaCover },
-  melati: { heroImage: cover('kebun'), look: 'kebun', Cover: KebunCover, coverSamples: two },
+  melati: { heroImage: cover('kebun'), look: 'kebun', Cover: KebunCover, coverSamples: two, samples: baseSamples },
   'kucing-sore': { heroImage: cover('novel-bg'), look: 'novel', Cover: NovelCover },
 }
 

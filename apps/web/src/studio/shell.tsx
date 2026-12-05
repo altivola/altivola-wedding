@@ -309,7 +309,12 @@ export function StudioShell() {
             <span>Dashboard</span>
           </Link>
           <div className="st-rail-thumb" title={theme?.name}>
-            <ThemeThumb theme={value.doc.theme} language={language} openingOnly />
+            <ThemeThumb
+              theme={value.doc.theme}
+              language={language}
+              names={[value.doc.names.bride || 'Chelsea', value.doc.names.groom || 'Shaun']}
+              openingOnly
+            />
           </div>
           <nav className="st-rail-tabs">
             {tabs.map((item) => (

@@ -6,7 +6,7 @@ import { kawung } from './kawung'
 import { kertas } from './kertas'
 import { melati } from './melati'
 import { pasarMalam } from './pasar-malam'
-import { batikMalam, sampul, telagaMalam } from './premium'
+import { baseSamples, batikMalam, sampul, telagaMalam } from './premium'
 import { sawah } from './sawah'
 import type { ThemeArt } from './types'
 
@@ -32,7 +32,7 @@ export const themeArt = Object.fromEntries(
   Object.entries(baseArt).map(([id, art]) => {
     const concept = concepts[id]
     if (concept) return [id, { ...art, ...concept }]
-    if (cinematicThemes.includes(id)) return [id, { ...art, look: 'cine', Cover: CinematicCover }]
+    if (cinematicThemes.includes(id)) return [id, { ...art, look: 'cine', Cover: CinematicCover, samples: baseSamples }]
     return [id, art]
   }),
 ) as Record<ThemeId, ThemeArt>

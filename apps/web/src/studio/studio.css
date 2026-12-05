@@ -9,11 +9,12 @@
   --hb-soft: #4d4d4d;
   --hb-faint: #7a7874;
   --hb-line: #e3e2df;
-  --hb-sand: #f4f3f0;
+  --hb-sand: #efebfa;
   --border: var(--hb-line);
   --hb-body: "Titip Nunito", system-ui, sans-serif;
   --hb-display: "Titip DynaPuff", "Titip Nunito", system-ui, sans-serif;
   --st-line-strong: #cfcdc8;
+  --st-sand-deep: #e0d9f5;
   --st-yellow: #ffe17a;
   --st-shadow: 3px 4px 0 var(--hb-ink);
 }
@@ -346,7 +347,7 @@ textarea.st-input {
   text-decoration: none;
 }
 .st-rail-item:hover {
-  background: var(--hb-line);
+  background: var(--st-sand-deep);
   color: var(--hb-ink);
 }
 .st-rail-item.is-active {
@@ -375,7 +376,7 @@ textarea.st-input {
   gap: 2px;
   padding: 6px 0;
   border-radius: 22px;
-  background: var(--hb-line);
+  background: var(--st-sand-deep);
 }
 .st-rail-bottom {
   margin-top: auto;

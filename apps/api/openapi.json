@@ -3916,7 +3916,7 @@
                   },
                   "jpeg": {
                     "type": "string",
-                    "maxLength": 1900000,
+                    "maxLength": 760000,
                     "pattern": "^[A-Za-z0-9+/]+={0,2}$"
                   }
                 },
@@ -4208,7 +4208,7 @@
                 "properties": {
                   "jpeg": {
                     "type": "string",
-                    "maxLength": 1200000,
+                    "maxLength": 460000,
                     "pattern": "^[A-Za-z0-9+/]+={0,2}$"
                   }
                 },

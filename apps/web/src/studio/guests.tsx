@@ -4,6 +4,7 @@ import { cn } from 'cn'
 import { useMemo, useState } from 'react'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
+import { EmptyState } from '@/studio/empty-state'
 import { liveUrl, useStudio } from './context'
 import { Gate } from './gate'
 import { Icon } from './icons'
@@ -495,11 +496,7 @@ function GuestList() {
         )}
         <div className="st-list" style={{ marginTop: 8 }}>
           {guests.isPending && <p className="st-muted">Memuat tamu...</p>}
-          {guests.isSuccess && shown.length === 0 && (
-            <p className="st-muted" style={{ padding: 12 }}>
-              Belum ada tamu di sini.
-            </p>
-          )}
+          {guests.isSuccess && shown.length === 0 && <EmptyState art="friend">Belum ada tamu di sini.</EmptyState>}
           {shown.map((guest) => (
             <div key={guest.id} className="st-list-row">
               <input

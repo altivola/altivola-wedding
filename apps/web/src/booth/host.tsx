@@ -6,6 +6,7 @@ import { mediaUrl } from '@/lib/image'
 import { orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 import { type Editable, useStudio } from '@/studio/context'
+import { EmptyState } from '@/studio/empty-state'
 import { type FrameDef, type FrameText, frames, frameText } from './frames'
 import {
   eventDate,
@@ -209,9 +210,9 @@ function BoothAlbum({ id }: { id: string }) {
           ))}
         </div>
       ) : (
-        <p className="rounded-[16px] bg-sand/50 px-4 py-6 text-center text-[14px] text-soft">
+        <EmptyState art="photographer">
           Belum ada foto. Bagikan QR atau link photobooth ke tamu di hari acara.
-        </p>
+        </EmptyState>
       )}
       <Lightbox item={item} onClose={close} />
     </Section>

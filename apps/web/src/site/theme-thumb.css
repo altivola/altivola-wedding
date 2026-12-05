@@ -8,6 +8,7 @@
   overflow: hidden;
   background-color: var(--t-paper);
   background-image: var(--t-pattern);
+  color: var(--t-ink);
 }
 .thumb-pasar-malam {
   background-color: #0f1231;

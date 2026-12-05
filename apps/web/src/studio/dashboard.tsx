@@ -9,7 +9,9 @@ import { useLanguage } from '@/lib/language'
 import { orpc } from '@/lib/orpc'
 import { SiteNav } from '@/site/layout'
 import { ThemeThumb } from '@/site/theme-thumb'
+import '@/site/premiere.css'
 import './studio.css'
+import { EmptyState } from './empty-state'
 
 function when(value: string, language: 'id' | 'en') {
   return new Date(value).toLocaleDateString(language === 'id' ? 'id-ID' : 'en-GB', {
@@ -28,7 +30,7 @@ export function DashboardPage() {
     document.title = `Studio · ${weddingBrand}`
   }, [])
   return (
-    <div className="site">
+    <div className="site premiere-site">
       <SiteNav />
       <main className="dash">
         <div className="dash-head">
@@ -55,7 +57,7 @@ export function DashboardPage() {
                 )}
               </p>
             </div>
-            <Link to="/login" search={{ next: '/studio' }} className="st-button is-dark is-small">
+            <Link to="/login" search={{ next: '/studio' }} className="st-button is-small">
               {say('Masuk', 'Sign in')}
             </Link>
           </div>
@@ -115,15 +117,17 @@ export function DashboardPage() {
           ))}
           {session && mine.isSuccess && mine.data.length === 0 && drafts.length === 0 && (
             <div className="dash-empty">
-              <p>
-                {say(
-                  'Belum ada undangan. Mulai dengan memilih desain.',
-                  'No invitations yet. Start by choosing a design.',
-                )}
-              </p>
-              <Link to="/tema" className="st-button">
-                {say('Lihat desain', 'Browse designs')}
-              </Link>
+              <EmptyState art="bride">
+                <p>
+                  {say(
+                    'Belum ada undangan. Mulai dengan memilih desain.',
+                    'No invitations yet. Start by choosing a design.',
+                  )}
+                </p>
+                <Link to="/tema" className="st-button">
+                  {say('Lihat desain', 'Browse designs')}
+                </Link>
+              </EmptyState>
             </div>
           )}
         </div>

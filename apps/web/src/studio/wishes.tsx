@@ -3,6 +3,7 @@ import { cn } from 'cn'
 import { useState } from 'react'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
+import { EmptyState } from '@/studio/empty-state'
 import { useStudio } from './context'
 import { Gate } from './gate'
 import { Icon } from './icons'
@@ -48,7 +49,7 @@ function WishList() {
           Sembunyikan ucapan yang tidak ingin tampil di undangan. Kamu tetap bisa membacanya di sini.
         </p>
         <div className="st-list" style={{ marginTop: 10 }}>
-          {wishes.isSuccess && list.length === 0 && <p className="st-muted">Belum ada ucapan.</p>}
+          {wishes.isSuccess && list.length === 0 && <EmptyState art="bride">Belum ada ucapan.</EmptyState>}
           {list.map((wish) => (
             <div
               key={wish.id}

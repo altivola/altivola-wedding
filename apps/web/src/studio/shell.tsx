@@ -308,7 +308,7 @@ export function StudioShell() {
             <span>Dashboard</span>
           </Link>
           <div className="st-rail-thumb" title={theme?.name}>
-            <ThemeThumb theme={value.doc.theme} language={language} />
+            <ThemeThumb theme={value.doc.theme} language={language} openingOnly />
           </div>
           <nav className="st-rail-tabs">
             {tabs.map((item) => (
@@ -401,7 +401,7 @@ export function StudioShell() {
               </div>
               <button
                 type="button"
-                className="st-button is-dark is-small"
+                className="st-button is-small"
                 onClick={() => requireAccount('Daftar untuk menyimpan undangan ini.')}
               >
                 {say('Daftar / Masuk', 'Sign in or create an account')}

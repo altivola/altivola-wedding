@@ -1,0 +1,15 @@
+/* Homepage fonts, shared with the studio. */
+
+@font-face {
+  font-family: "Titip DynaPuff";
+  src: url("./fonts/dynapuff-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Titip Nunito";
+  src: url("./fonts/nunito.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}

@@ -18,6 +18,7 @@ import { coupleNames, focusRing, Lightbox, type LightboxItem, timeLabel } from '
 import { mediaUrl } from '@/lib/image'
 import { orpc } from '@/lib/orpc'
 import { type Editable, useStudio } from '@/studio/context'
+import { EmptyState } from '@/studio/empty-state'
 import { type FilmId, filmIds, filmOf, filmSamples } from './films'
 
 const intro = 'Setiap tamu dapat satu rol film. Tanpa preview, semua jepretan masuk album yang kamu buka setelah acara.'
@@ -219,9 +220,9 @@ function CameraAlbum({ id }: { id: string }) {
           })}
         </div>
       ) : (
-        <p className="rounded-[16px] bg-sand/50 px-4 py-6 text-center text-[14px] text-soft">
+        <EmptyState art="photographer">
           Belum ada jepretan. Bagikan QR atau link kamera ke tamu di hari acara.
-        </p>
+        </EmptyState>
       )}
       <Lightbox item={item} onClose={close} />
     </Section>

@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
+import { EmptyState } from '@/studio/empty-state'
 import { useStudio } from './context'
 import { Gate } from './gate'
 import { Icon } from './icons'
@@ -339,7 +340,7 @@ function CheckInBoard() {
       <div className="st-card">
         <h2>Baru datang</h2>
         <div className="st-list" style={{ marginTop: 6 }}>
-          {arrived.length === 0 && <p className="st-muted">Belum ada yang check-in.</p>}
+          {arrived.length === 0 && <EmptyState art="groom">Belum ada yang check-in.</EmptyState>}
           {[...arrived]
             .sort((a, b) => (b.checkedInAt ?? '').localeCompare(a.checkedInAt ?? ''))
             .slice(0, 30)

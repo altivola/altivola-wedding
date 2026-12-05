@@ -57,8 +57,9 @@ export function Section({
   )
 }
 
-export const inkButton = `inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 font-semibold text-[14px] text-white transition active:scale-[0.98] disabled:opacity-50 ${focusRing}`
-export const lineButton = `inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-white px-4 font-semibold text-[14px] text-ink transition hover:bg-sand active:scale-[0.98] disabled:opacity-50 ${focusRing}`
+/** Hosts live inside the studio, so they use its buttons: yellow for the main action, outlined for the rest. */
+export const inkButton = 'st-button is-dark'
+export const lineButton = 'st-button'
 
 /** Settings change, then the studio reloads the invitation. */
 export function useSaveSettings() {
@@ -111,7 +112,7 @@ export function OpenSchedule({
         <label
           key={option.id}
           className={`flex cursor-pointer items-start gap-3 rounded-[18px] border-2 p-4 transition focus-within:ring-[3px] focus-within:ring-ink/30 ${
-            value === option.id ? 'border-ink bg-sand/50' : 'border-border hover:border-[#cfc6b4]'
+            value === option.id ? 'border-ink bg-sand/50' : 'border-border hover:border-ink'
           }`}
         >
           <input
@@ -158,7 +159,7 @@ export function Switch({
         aria-label={label}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${checked ? 'bg-ink' : 'bg-[#d6cebd]'} ${focusRing}`}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${checked ? 'bg-ink' : 'bg-[var(--st-line-strong)]'} ${focusRing}`}
       >
         <span
           className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`}

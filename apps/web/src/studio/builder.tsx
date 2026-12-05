@@ -796,7 +796,6 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
                 <ThemeThumb
                   theme={theme.id}
                   names={[doc.names.bride || 'Chelsea', doc.names.groom || 'Shaun']}
-                  openingOnly
                 />
               </span>
               <span>{theme.name}</span>

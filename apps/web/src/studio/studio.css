@@ -875,7 +875,7 @@ button.st-section {
 }
 .st-theme-pick {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 10px;
 }
 .st-theme {
@@ -904,7 +904,7 @@ button.st-section {
   box-shadow: var(--st-shadow);
 }
 .st-theme-art {
-  aspect-ratio: 9 / 14;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 11px;
 }

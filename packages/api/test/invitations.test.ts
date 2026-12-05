@@ -5,6 +5,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import {
   albumExpiresOn,
   collectionThemes,
+  freeAlbumPhotos,
   invitationDoc,
   newInvitation,
   sampleInvitation,
@@ -16,6 +17,7 @@ import {
   addStrip,
   addWalkIn,
   addWish,
+  albumCount,
   cameraStats,
   checkIn,
   claimInvitation,
@@ -274,6 +276,23 @@ it('keeps the guest album for 90 days after the last event', async () => {
   expect(await listShots(sql, id)).toEqual([])
   expect(files.has(`m/${photo}`)).toBe(true)
   expect(files.has(`m/${strip?.mediaId}`)).toBe(false)
+})
+
+it('stops taking guest photos once the free album is full', async () => {
+  const owner = await user('full-album')
+  const id = await publishedSample(owner, 'full-album')
+  await sql`
+    insert into invitation_media (id, invitation_id, kind, content_type, size)
+    select gen_random_uuid(), ${id}, 'strip', 'image/jpeg', 7 from generate_series(1, ${freeAlbumPhotos - 1})
+  `
+  expect(await albumCount(sql, id)).toBe(freeAlbumPhotos - 1)
+  const roll = await startRoll(sql, 'full-album', 'Rizky')
+  await addShot(sql, media, 'full-album', roll.rollId, jpeg)
+  await expect(addShot(sql, media, 'full-album', roll.rollId, jpeg)).rejects.toThrow(/penuh/)
+  await expect(addStrip(sql, media, 'full-album', { name: 'X', layout: 'strip', frame: 'a', jpeg })).rejects.toThrow(
+    /penuh/,
+  )
+  await expect(startRoll(sql, 'full-album', 'Dina')).rejects.toThrow(/penuh/)
 })
 
 it('prunes uploads that no version of the invitation uses', async () => {

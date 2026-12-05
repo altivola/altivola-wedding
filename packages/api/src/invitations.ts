@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { authed, pub } from './context.ts'
 import {
   albumKeepDays,
+  freeAlbumPhotos,
   type InvitationDoc,
   invitationDoc,
   isThemeId,
@@ -554,10 +555,7 @@ export async function addStrip(
   if (!invitation) throw new ORPCError('NOT_FOUND')
   if (!isOpen(invitation.booth.open, invitation.doc))
     throw new ORPCError('FORBIDDEN', { message: 'Photobooth belum buka' })
-  const [count] = await sql<{ total: number }[]>`
-    select count(*)::int as total from booth_strips where invitation_id = ${invitation.id}
-  `
-  if ((count?.total ?? 0) >= 2000) throw new ORPCError('FORBIDDEN', { message: 'Album photobooth sudah penuh' })
+  await requireAlbumRoom(sql, invitation.id)
   const mediaId = await addMedia(sql, media, invitation.id, 'strip', input.jpeg)
   const [strip] = await sql<BoothStrip[]>`
     insert into booth_strips (id, invitation_id, media_id, guest_name, layout, frame)
@@ -565,6 +563,21 @@ export async function addStrip(
     returning id, media_id as "mediaId", guest_name as "guestName", created_at::text as "createdAt"
   `
   return strip
+}
+
+/** Guest photos in a wedding's album: photobooth strips and camera shots together. */
+export async function albumCount(sql: Sql, invitationId: string) {
+  const [row] = await sql<{ total: number }[]>`
+    select count(*)::int as total from invitation_media
+    where invitation_id = ${invitationId} and kind in ('strip', 'shot')
+  `
+  return row?.total ?? 0
+}
+
+/** The free plan holds `freeAlbumPhotos` guest photos per wedding; storage is shared by every wedding. */
+async function requireAlbumRoom(sql: Sql, invitationId: string) {
+  if ((await albumCount(sql, invitationId)) >= freeAlbumPhotos)
+    throw new ORPCError('FORBIDDEN', { message: 'Album foto tamu sudah penuh' })
 }
 
 export async function listStrips(sql: Sql, invitationId: string, limit = 300) {
@@ -584,6 +597,7 @@ export async function startRoll(sql: Sql, slug: string, name: string) {
     select count(*)::int as total from camera_rolls where invitation_id = ${invitation.id}
   `
   if ((count?.total ?? 0) >= 500) throw new ORPCError('FORBIDDEN', { message: 'Rol film sudah habis' })
+  await requireAlbumRoom(sql, invitation.id)
   const id = crypto.randomUUID()
   await sql`
     insert into camera_rolls (id, invitation_id, guest_name, film)
@@ -602,6 +616,7 @@ export async function addShot(sql: Sql, media: WeddingMedia, slug: string, rollI
     `
     if (!roll) throw new ORPCError('NOT_FOUND')
     if (roll.taken >= invitation.camera.shots) throw new ORPCError('FORBIDDEN', { message: 'Rol ini sudah habis' })
+    await requireAlbumRoom(tx as unknown as Sql, invitation.id)
     const mediaId = await addMedia(tx as unknown as Sql, media, invitation.id, 'shot', jpeg)
     await tx`insert into camera_shots (id, roll_id, media_id) values (${crypto.randomUUID()}, ${rollId}, ${mediaId})`
     return { left: invitation.camera.shots - roll.taken - 1 }

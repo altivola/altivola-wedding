@@ -1666,3 +1666,33 @@ button.st-section {
   font-size: 13px;
   line-height: 1.45;
 }
+.st-keep-count {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  font-size: 13px;
+  color: var(--hb-soft);
+}
+.st-keep-count b {
+  color: var(--hb-ink);
+  font-size: 15px;
+}
+.st-keep-count small {
+  color: var(--hb-terra);
+  font-size: 12px;
+  font-weight: 700;
+}
+.st-keep-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--hb-ink);
+  border-radius: 999px;
+  background: var(--hb-paper);
+}
+.st-keep-bar span {
+  display: block;
+  height: 100%;
+  background: var(--st-yellow);
+}

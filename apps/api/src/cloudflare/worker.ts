@@ -44,29 +44,47 @@ let app: ReturnType<typeof createApp> | undefined
 const removeChunk = 90
 
 function d1Media(db: D1Database): WeddingMedia {
+  // Files are raw BLOBs in media_files. D1 returns a BLOB as an array of numbers, which is slow
+  // to turn back into bytes within the free plan's 10 ms CPU budget, so reads ask for hex() and
+  // decode that string natively. wedding_media holds older base64 rows until they are read once.
   return {
     async put(key, bytes) {
       await db
         .prepare(
-          'INSERT INTO wedding_media (key, jpeg) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET jpeg = excluded.jpeg',
+          'INSERT INTO media_files (key, bytes) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET bytes = excluded.bytes',
         )
-        .bind(key, Buffer.from(bytes).toString('base64'))
+        .bind(key, bytes)
         .run()
     },
     async get(key) {
+      const hex = await db
+        .prepare('SELECT hex(bytes) AS hex FROM media_files WHERE key = ?')
+        .bind(key)
+        .first<string>('hex')
+      if (hex !== null) return Buffer.from(hex, 'hex')
       const jpeg = await db.prepare('SELECT jpeg FROM wedding_media WHERE key = ?').bind(key).first<string>('jpeg')
-      return jpeg === null ? null : Buffer.from(jpeg, 'base64')
+      if (jpeg === null) return null
+      const bytes = Buffer.from(jpeg, 'base64')
+      await db.batch([
+        db.prepare('INSERT INTO media_files (key, bytes) VALUES (?, ?) ON CONFLICT (key) DO NOTHING').bind(key, bytes),
+        db.prepare('DELETE FROM wedding_media WHERE key = ?').bind(key),
+      ])
+      return bytes
     },
     async remove(key) {
-      await db.prepare('DELETE FROM wedding_media WHERE key = ?').bind(key).run()
+      await db.batch([
+        db.prepare('DELETE FROM media_files WHERE key = ?').bind(key),
+        db.prepare('DELETE FROM wedding_media WHERE key = ?').bind(key),
+      ])
     },
     async removeMany(keys) {
       for (let start = 0; start < keys.length; start += removeChunk) {
         const chunk = keys.slice(start, start + removeChunk)
-        await db
-          .prepare(`DELETE FROM wedding_media WHERE key IN (${chunk.map(() => '?').join(', ')})`)
-          .bind(...chunk)
-          .run()
+        const marks = chunk.map(() => '?').join(', ')
+        await db.batch([
+          db.prepare(`DELETE FROM media_files WHERE key IN (${marks})`).bind(...chunk),
+          db.prepare(`DELETE FROM wedding_media WHERE key IN (${marks})`).bind(...chunk),
+        ])
       }
     },
   }

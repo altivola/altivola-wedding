@@ -766,6 +766,9 @@ export function eventsFor(doc: InvitationDoc, only: string[] | null) {
   return visible.length ? visible : doc.events
 }
 
+/** How many guest photos (photobooth strips and camera shots together) one wedding can hold on the free plan. */
+export const freeAlbumPhotos = 100
+
 /** Guest photos (photobooth strips and camera shots) are kept this many days after the wedding. */
 export const albumKeepDays = 90
 

@@ -1,4 +1,4 @@
-import { albumExpiresOn, albumKeepDays, type InvitationDoc } from '@app/api/invitation-model'
+import { albumExpiresOn, albumKeepDays, freeAlbumPhotos, type InvitationDoc } from '@app/api/invitation-model'
 import { zipSync } from 'fflate'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
@@ -46,6 +46,8 @@ export function AlbumKeep({
     ...shots.map((shot) => ({ mediaId: shot.mediaId, name: `kamera/${shot.guestName}-${shot.id.slice(0, 6)}` })),
   ]
   const expired = expires !== null && expires <= today()
+  const used = strips.length + shots.length
+  const full = used >= freeAlbumPhotos
 
   async function download() {
     const base = `album-${slug || 'undangan'}`
@@ -96,6 +98,15 @@ export function AlbumKeep({
               ? `Itu ${albumKeepDays} hari setelah acara terakhir. Unduh semuanya sebelum tanggal itu, setelahnya foto tamu dihapus otomatis.`
               : 'Isi tanggal acara supaya tanggal hapusnya jelas. Unduh semuanya sebelum masa simpan habis.'}
         </p>
+      </div>
+      <div className="st-keep-count">
+        <span>
+          <b>{used}</b> / {freeAlbumPhotos} foto tamu
+        </span>
+        <span className="st-keep-bar" aria-hidden="true">
+          <span style={{ width: `${Math.min(100, (used / freeAlbumPhotos) * 100)}%` }} />
+        </span>
+        {full && <small>Album penuh. Tamu tidak bisa menambah foto lagi.</small>}
       </div>
       {files.length > 0 && (
         <button

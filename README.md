@@ -41,7 +41,7 @@ If port 5432 is already taken, set `DB_PORT` in `.env` and use the same port in 
 
 ## Invitation music
 
-Each theme has a default song. The Studio also offers the other recordings, an MP3 upload of up to 1.4 MB with a loop start and end, or no music. Guests start the music by opening the envelope and can pause it.
+New invitations play Akad by Payung Teduh. The Studio offers ten wedding songs (Indonesian and English, played from their official YouTube uploads in a hidden player), any other YouTube link, an MP3 or M4A upload of up to 8 MB with a loop start and end, or no music. Older invitations that used the built-in recordings now play the first wedding song. Guests start the music by opening the envelope and can pause it.
 
 - _Gymnopédie No. 1_ by Erik Satie, [recording by Teknopazzo](https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1..ogg), CC0.
 - _Can't Take Our Love Away_ by [Josh Woodward](https://freemusicarchive.org/music/Josh_Woodward/Crawford_Street/JoshWoodward-CrawfordStreet-03-CantTakeOurLoveAway/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -1,5 +1,4 @@
 import { type CollectionTheme, collectionThemes, type ThemeId } from '@app/api/invitation-model'
-import { weddingBrand } from '@/lib/brand'
 
 export type Palette = {
   /** Page background. */
@@ -22,7 +21,6 @@ export type Palette = {
   script: string
   /** Dress code colours used until the creator picks their own. */
   swatches: { hex: string; name: string }[]
-  song: 'gymnopedie' | 'thinking-of-you' | 'love-away' | 'selepas-senja'
   dark?: boolean
 }
 
@@ -79,7 +77,6 @@ function collectionPalette(theme: CollectionTheme): Palette {
       { hex: accent, name: 'Aksen' },
       { hex: secondary, name: 'Motif' },
     ],
-    song: type === 'soft' || type === 'ink' ? 'thinking-of-you' : 'gymnopedie',
     dark,
   }
 }
@@ -110,7 +107,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       ['#b8955a', 'Emas'],
       ['#2b2620', 'Arang'],
     ]),
-    song: 'gymnopedie',
   },
   'taman-peony': {
     paper: '#fbf4ee',
@@ -132,7 +128,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       ['#a8495c', 'Mawar tua'],
       ['#9bb08f', 'Sage'],
     ]),
-    song: 'thinking-of-you',
   },
   'bunga-malam': {
     paper: '#0c0809',
@@ -154,7 +149,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       ['#c9a0a6', 'Mauve'],
       ['#0c0809', 'Hitam'],
     ]),
-    song: 'gymnopedie',
     dark: true,
   },
   zamrud: {
@@ -177,7 +171,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       ['#f7f1e3', 'Putih gading'],
       ['#0a1f19', 'Hijau tua'],
     ]),
-    song: 'selepas-senja',
     dark: true,
   },
   eukaliptus: {
@@ -200,7 +193,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       ['#ffffff', 'Putih'],
       ['#3e5a50', 'Hijau tua'],
     ]),
-    song: 'thinking-of-you',
   },
   pampas: {
     paper: '#efe2d0',
@@ -222,7 +214,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       ['#f4e9dc', 'Krem'],
       ['#8a4a2c', 'Cokelat bata'],
     ]),
-    song: 'love-away',
   },
   'telaga-malam': {
     paper: '#04100f',
@@ -244,7 +235,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#ffd99a', name: 'Lentera' },
       { hex: '#fff3dc', name: 'Kamboja' },
     ],
-    song: 'gymnopedie',
     dark: true,
   },
   sampul: {
@@ -267,7 +257,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#b08d5b', name: 'Teh' },
       { hex: '#7d8b6a', name: 'Daun' },
     ],
-    song: 'gymnopedie',
   },
   'batik-malam': {
     paper: '#0e1322',
@@ -289,7 +278,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#f3e9d2', name: 'Gading' },
       { hex: '#5a2e2a', name: 'Sogan' },
     ],
-    song: 'gymnopedie',
     dark: true,
   },
   kawung: {
@@ -312,7 +300,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#c49a45', name: 'Emas' },
       { hex: '#8a5a3b', name: 'Sogan' },
     ],
-    song: 'gymnopedie',
   },
   sawah: {
     paper: '#eef4e1',
@@ -334,7 +321,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#9cc6e4', name: 'Langit' },
       { hex: '#f0a35e', name: 'Fajar' },
     ],
-    song: 'thinking-of-you',
   },
   'kartu-pos': {
     paper: '#f5eee0',
@@ -356,7 +342,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#efe3cb', name: 'Kertas' },
       { hex: '#22303f', name: 'Tinta' },
     ],
-    song: 'love-away',
   },
   'pasar-malam': {
     paper: '#171b3d',
@@ -378,7 +363,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#ff8fb1', name: 'Gulali' },
       { hex: '#ff6f61', name: 'Kembang api' },
     ],
-    song: 'love-away',
     dark: true,
   },
   melati: {
@@ -401,7 +385,6 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#4a6146', name: 'Daun' },
       { hex: '#c9b37e', name: 'Kunyit' },
     ],
-    song: 'selepas-senja',
   },
   kertas: {
     paper: '#fff7e9',
@@ -423,17 +406,15 @@ const basePalettes: Record<ThemeId, Palette> = {
       { hex: '#ffc83d', name: 'Pisang' },
       { hex: '#1fae8b', name: 'Pandan' },
     ],
-    song: 'thinking-of-you',
   },
 }
 
-type Colors = Omit<Palette, 'body' | 'script' | 'swatches' | 'song' | 'display'> & Partial<Pick<Palette, 'display'>>
+type Colors = Omit<Palette, 'body' | 'script' | 'swatches' | 'display'> & Partial<Pick<Palette, 'display'>>
 
 const concept = (
   colors: Colors,
   display: string,
   swatches: [string, string][],
-  song: Palette['song'],
   scriptFont: string = hand,
 ): Palette => ({
   ...colors,
@@ -441,7 +422,6 @@ const concept = (
   body,
   script: scriptFont,
   swatches: swatches.map(([hex, name]) => ({ hex, name })),
-  song,
 })
 
 /** Colours and fonts of the concept covers (themes/concepts.tsx), replacing the base ones. */
@@ -467,7 +447,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#f6efe2', 'Krem'],
       ['#9fc3e0', 'Langit'],
     ],
-    'love-away',
   ),
   'cotton-press': concept(
     {
@@ -489,7 +468,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#f2c94c', 'Kuning'],
       ['#fffdf8', 'Putih'],
     ],
-    'thinking-of-you',
   ),
   'lili-malam': concept(
     {
@@ -512,7 +490,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#8a8a86', 'Abu'],
       ['#c9c9c4', 'Perak'],
     ],
-    'gymnopedie',
   ),
   kawung: concept(
     {
@@ -535,7 +512,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#f3e6c9', 'Gading'],
       ['#2f3b2a', 'Hijau tua'],
     ],
-    'selepas-senja',
   ),
   'pasar-malam': concept(
     {
@@ -557,7 +533,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#1d1a16', 'Hitam'],
       ['#f3e6cc', 'Krem'],
     ],
-    'love-away',
   ),
   kertas: concept(
     {
@@ -579,7 +554,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#ff9db0', 'Pink'],
       ['#a8cf8a', 'Hijau'],
     ],
-    'thinking-of-you',
   ),
   sawah: concept(
     {
@@ -601,7 +575,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#e2553a', 'Bata'],
       ['#fffaf0', 'Krem'],
     ],
-    'thinking-of-you',
   ),
   melati: concept(
     {
@@ -623,7 +596,6 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#f4ead6', 'Gading'],
       ['#2f4a36', 'Hijau hutan'],
     ],
-    'gymnopedie',
   ),
   'kucing-sore': concept(
     {
@@ -646,15 +618,7 @@ const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
       ['#ffe17a', 'Kuning'],
       ['#fff8ec', 'Krem'],
     ],
-    'thinking-of-you',
   ),
 }
 
 export const palettes: Record<ThemeId, Palette> = { ...basePalettes, ...conceptPalettes }
-
-export const songs = {
-  gymnopedie: { src: '/wedding/gymnopedie.mp3', title: 'Gymnopédie No. 1', artist: 'Erik Satie' },
-  'thinking-of-you': { src: '/wedding/thinking-of-you.mp3', title: 'Thinking of You', artist: 'Kevin MacLeod' },
-  'love-away': { src: '/wedding/love-away.mp3', title: "Can't Take Our Love Away", artist: 'Josh Woodward' },
-  'selepas-senja': { src: '/wedding/selepas-senja.wav', title: 'Selepas Senja', artist: weddingBrand },
-} as const

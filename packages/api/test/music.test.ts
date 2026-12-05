@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import { newInvitation, playableMusic, weddingSongs } from '../src/invitation-model.ts'
 import { resolveMusic, youtubeId } from '../src/music.ts'
 
 const id = '125441e3-78ab-4c5a-8d20-486039ec0769'
@@ -74,4 +75,13 @@ test('reads the video id from the usual YouTube links', () => {
   ]) {
     expect(youtubeId(link)).toBeNull()
   }
+})
+
+test('plays the first wedding song for the old theme songs and new invitations', () => {
+  const first = { mode: 'youtube', videoId: weddingSongs[0].videoId, title: 'Akad · Payung Teduh', start: 0 }
+  expect(playableMusic({ mode: 'theme' })).toEqual(first)
+  expect(playableMusic({ mode: 'recording', id: 'gymnopedie' })).toEqual(first)
+  expect(playableMusic({ mode: 'off' })).toEqual({ mode: 'off' })
+  expect(newInvitation({ theme: 'monogram', lang: 'id', bride: 'A', groom: 'B' }).music).toEqual(first)
+  expect(weddingSongs).toHaveLength(10)
 })

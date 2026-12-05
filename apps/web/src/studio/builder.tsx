@@ -10,7 +10,7 @@ import {
   movableSections,
   newEvent,
   pickableThemes,
-  recordings,
+  playableMusic,
   retiredThemeIds,
   type SectionId,
   sectionById,
@@ -18,10 +18,12 @@ import {
   themes,
   timezoneLabel,
   timezones,
+  weddingSongChoice,
+  weddingSongs,
 } from '@app/api/invitation-model'
 import { cn } from 'cn'
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { palettes, songs } from '@/invite/palette'
+import { palettes } from '@/invite/palette'
 import { Invitation } from '@/invite/render'
 import { SampleArt } from '@/invite/samples'
 import { compressPhoto, fileToBase64, mediaUrl } from '@/lib/image'
@@ -635,25 +637,54 @@ function YoutubePick({ selected, onPick }: { selected: boolean; onPick: (music: 
   )
 }
 
+/** Plays a wedding song preview from YouTube in a player nobody sees. */
+function YoutubePreview({ videoId }: { videoId: string }) {
+  return (
+    <iframe
+      className="st-yt-preview"
+      src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`}
+      title="Contoh lagu"
+      allow="autoplay; encrypted-media"
+      tabIndex={-1}
+      aria-hidden="true"
+    />
+  )
+}
+
 function MusicPicker() {
   const { doc, update, invitation } = useStudio()
   const [playing, setPlaying] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const palette = palettes[doc.theme]
   useEffect(() => () => previewAudio?.pause(), [])
+  const stop = () => {
+    previewAudio?.pause()
+    setPlaying(null)
+  }
   const play = (key: string, src: string) => {
     previewAudio?.pause()
-    if (playing === key) {
-      setPlaying(null)
-      return
-    }
+    if (playing === key) return setPlaying(null)
     previewAudio = new Audio(src)
     void previewAudio.play()
     previewAudio.onended = () => setPlaying(null)
     setPlaying(key)
   }
+  const playSong = (videoId: string) => {
+    if (playing === videoId) return stop()
+    previewAudio?.pause()
+    setPlaying(videoId)
+  }
   const music = doc.music
-  const option = (key: string, label: string, sub: string, selected: boolean, onPick: () => void, src?: string) => (
+  const playable = playableMusic(music)
+  const preview = weddingSongs.find((song) => song.videoId === playing)?.videoId
+  const custom = playable.mode === 'youtube' && !weddingSongs.some((song) => song.videoId === playable.videoId)
+  const option = (
+    key: string,
+    label: string,
+    sub: string,
+    selected: boolean,
+    onPick: () => void,
+    onPlay?: () => void,
+  ) => (
     <div key={key} className={cn('st-music', selected && 'is-on')}>
       <button type="button" className="st-music-pick" onClick={onPick}>
         <span className="st-radio" />
@@ -662,12 +693,12 @@ function MusicPicker() {
           <small>{sub}</small>
         </span>
       </button>
-      {src && (
+      {onPlay && (
         <button
           type="button"
           className="st-icon-button"
           aria-label={playing === key ? 'Jeda' : 'Putar'}
-          onClick={() => play(key, src)}
+          onClick={onPlay}
         >
           <Icon name={playing === key ? 'pause' : 'play'} size={16} />
         </button>
@@ -676,26 +707,18 @@ function MusicPicker() {
   )
   return (
     <div className="st-music-list">
-      {option(
-        'theme',
-        'Lagu tema',
-        `${songs[palette.song].title} · ${songs[palette.song].artist}`,
-        music.mode === 'theme',
-        () => update((current) => ({ ...current, music: { mode: 'theme' } })),
-        songs[palette.song].src,
+      <p className="st-music-head">10 lagu nikah pilihan, Indonesia dan Inggris</p>
+      {weddingSongs.map((song, index) =>
+        option(
+          song.videoId,
+          `${index + 1}. ${song.title}`,
+          `${song.artist} · ${song.lang === 'id' ? 'Indonesia' : 'Inggris'}${index === 0 ? ' · bawaan' : ''}`,
+          playable.mode === 'youtube' && playable.videoId === song.videoId,
+          () => update((current) => ({ ...current, music: weddingSongChoice(song) })),
+          () => playSong(song.videoId),
+        ),
       )}
-      {recordings
-        .filter((id) => id !== palette.song)
-        .map((id) =>
-          option(
-            id,
-            songs[id].title,
-            songs[id].artist,
-            music.mode === 'recording' && music.id === id,
-            () => update((current) => ({ ...current, music: { mode: 'recording', id } })),
-            songs[id].src,
-          ),
-        )}
+      {preview && <YoutubePreview videoId={preview} />}
       <div className={cn('st-music', music.mode === 'upload' && 'is-on')}>
         <label className="st-music-pick">
           <span className="st-radio" />
@@ -781,23 +804,20 @@ function MusicPicker() {
           </label>
         </div>
       )}
-      <div className={cn('st-music is-stacked', music.mode === 'youtube' && 'is-on')}>
+      <div className={cn('st-music is-stacked', custom && 'is-on')}>
         <div className="st-music-pick">
           <span className="st-radio" />
           <span>
-            <strong>{music.mode === 'youtube' ? music.title : 'Dari YouTube'}</strong>
+            <strong>{custom && music.mode === 'youtube' ? music.title : 'Lagu lain dari YouTube'}</strong>
             <small>
-              {music.mode === 'youtube'
+              {custom
                 ? 'Diputar di latar tanpa pemutar. Di iPhone kadang tidak bisa otomatis; unggah MP3 lebih pasti.'
                 : 'Tempel link video. Lagunya diputar di latar.'}
             </small>
           </span>
         </div>
-        <YoutubePick
-          selected={music.mode === 'youtube'}
-          onPick={(next) => update((current) => ({ ...current, music: next }))}
-        />
-        {music.mode === 'youtube' && (
+        <YoutubePick selected={custom} onPick={(next) => update((current) => ({ ...current, music: next }))} />
+        {custom && music.mode === 'youtube' && (
           <label className="st-label">
             Mulai dari detik
             <input

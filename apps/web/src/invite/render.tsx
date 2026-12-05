@@ -3,6 +3,7 @@ import {
   type FieldMode,
   type InvitationDoc,
   isSectionOn,
+  playableMusic,
   type ResolvedField,
   resolveField,
   type SectionId,
@@ -26,7 +27,7 @@ import { mediaUrl } from '@/lib/image'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
 import { calendarUrl, eventStart, formatDate, mapsUrl, timeRange, youtubeId } from './format'
-import { type Palette, palettes, songs } from './palette'
+import { type Palette, palettes } from './palette'
 import { SampleArt, sampleGallery } from './samples'
 import { type ThemeArt, themeArt } from './themes'
 import { ThemeScene } from './themes/scene'
@@ -1114,16 +1115,14 @@ function Cover({ guestName, onOpen, opening }: { guestName: string; onOpen: () =
   )
 }
 
-function useMusic(doc: InvitationDoc, palette: Palette) {
+function useMusic(doc: InvitationDoc) {
   const audio = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
   const source = useMemo(() => {
     const music = doc.music
-    if (music.mode === 'off' || music.mode === 'youtube') return null
-    if (music.mode === 'upload') return { src: mediaUrl(music.mediaId), start: music.start, end: music.end }
-    const song = songs[music.mode === 'recording' ? music.id : palette.song]
-    return { src: song.src, start: 0, end: undefined }
-  }, [doc.music, palette.song])
+    if (music.mode !== 'upload') return null
+    return { src: mediaUrl(music.mediaId), start: music.start, end: music.end }
+  }, [doc.music])
 
   useEffect(() => {
     if (!source) return
@@ -1256,8 +1255,9 @@ export function Invitation({
   const [localOpen, setLocalOpen] = useState(false)
   const [opening, setOpening] = useState(false)
   const opened = controlled ?? localOpen
-  const music = useMusic(doc, palette)
-  const youtube = doc.music.mode === 'youtube' ? doc.music : null
+  const music = useMusic(doc)
+  const playable = playableMusic(doc.music)
+  const youtube = playable.mode === 'youtube' ? playable : null
   // Mounted once the guest opens the invitation (or presses the music button in the studio preview).
   const [youtubeOn, setYoutubeOn] = useState(false)
   const [youtubePlaying, setYoutubePlaying] = useState(false)

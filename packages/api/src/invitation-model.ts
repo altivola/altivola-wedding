@@ -709,7 +709,30 @@ export const timezoneLabel: Record<(typeof timezones)[number], string> = {
 }
 export const maxEvents = 3
 export const maxGallery = 20
+/** Built-in recordings of older invitations. They now play the first wedding song instead. */
 export const recordings = ['gymnopedie', 'thinking-of-you', 'love-away', 'selepas-senja'] as const
+
+/**
+ * Ten wedding songs offered in the Studio, Indonesian and English, from the songs wedding lists name most
+ * (Payung Teduh's Akad, Ed Sheeran's Perfect, ...). Each one plays from its official YouTube upload, and
+ * every upload allows embedding. The first one is the default for new invitations.
+ */
+export const weddingSongs = [
+  { videoId: 'Saxujm0_ImA', title: 'Akad', artist: 'Payung Teduh', lang: 'id' },
+  { videoId: 'iKzRIweSBLA', title: 'Perfect', artist: 'Ed Sheeran', lang: 'en' },
+  { videoId: '-5yesrzuT3U', title: 'Janji Suci', artist: 'Yovie & Nuno', lang: 'id' },
+  { videoId: 'vGJTaP6anOU', title: "Can't Help Falling in Love", artist: 'Elvis Presley', lang: 'en' },
+  { videoId: 'jStNaVCW838', title: 'Sempurna', artist: 'Andra and The Backbone', lang: 'id' },
+  { videoId: '450p7goxZqg', title: 'All of Me', artist: 'John Legend', lang: 'en' },
+  { videoId: 'dt4Ueda_h6Y', title: 'Teman Hidup', artist: 'Tulus', lang: 'id' },
+  { videoId: 'rtOvBOTyX00', title: 'A Thousand Years', artist: 'Christina Perri', lang: 'en' },
+  { videoId: 'rfWRkrhN2bA', title: 'Adu Rayu', artist: 'Yovie, Tulus, Glenn Fredly', lang: 'id' },
+  { videoId: 'kPa7bsKwL-c', title: 'Die With a Smile', artist: 'Lady Gaga & Bruno Mars', lang: 'en' },
+] as const satisfies readonly { videoId: string; title: string; artist: string; lang: Lang }[]
+export type WeddingSong = (typeof weddingSongs)[number]
+
+const songChoice = (song: WeddingSong) =>
+  ({ mode: 'youtube', videoId: song.videoId, title: `${song.title} · ${song.artist}`, start: 0 }) as const
 
 const webLink = z.union([z.url({ protocol: /^https?$/ }).max(600), z.literal('')])
 
@@ -746,6 +769,17 @@ export const invitationMusicChoice = z.discriminatedUnion('mode', [
   }),
 ])
 export type InvitationMusicChoice = z.infer<typeof invitationMusicChoice>
+
+/** The music choice for a wedding song. */
+export const weddingSongChoice = (song: WeddingSong): InvitationMusicChoice => songChoice(song)
+
+/** What actually plays: the theme song and the old recordings became the first wedding song. */
+export function playableMusic(
+  music: InvitationMusicChoice,
+): Exclude<InvitationMusicChoice, { mode: 'theme' | 'recording' }> {
+  if (music.mode === 'theme' || music.mode === 'recording') return songChoice(weddingSongs[0])
+  return music
+}
 
 const valueKey = z
   .string()
@@ -784,7 +818,7 @@ export function newInvitation(input: { theme: ThemeId; lang: Lang; bride: string
     show: {},
     off: [],
     gallery: [],
-    music: { mode: 'theme' },
+    music: songChoice(weddingSongs[0]),
   }
 }
 

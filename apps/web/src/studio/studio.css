@@ -1774,3 +1774,22 @@ button.st-section {
 .dash-account {
   margin-top: 10px;
 }
+
+/* Wedding song list in the music picker */
+.st-music-head {
+  margin: 0 0 2px;
+  color: var(--hb-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+/* Song previews play from a YouTube player kept out of sight */
+.st-yt-preview {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

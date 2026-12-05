@@ -88,9 +88,10 @@ function toCatalogTrack(input: unknown): CatalogTrack | null {
   return track
 }
 
+// Workers accept only 'follow' or 'manual' redirects; 'manual' turns a redirect into a non-ok answer.
 async function fetchCatalog(url: URL) {
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'error' })
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'manual' })
     if (!response.ok) return null
     return (await response.json()) as unknown
   } catch {
@@ -160,7 +161,7 @@ export const music = {
       url.search = new URLSearchParams({ url: `https://www.youtube.com/watch?v=${videoId}`, format: 'json' }).toString()
       let response: Response
       try {
-        response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'error' })
+        response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'manual' })
       } catch {
         throw new ORPCError('SERVICE_UNAVAILABLE', { message: 'YouTube tidak bisa dihubungi. Coba lagi.' })
       }

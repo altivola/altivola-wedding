@@ -4,6 +4,7 @@ import { formatDate } from '@/invite/format'
 import { palettes } from '@/invite/palette'
 import { themeArt } from '@/invite/themes'
 import { ThemeScene } from '@/invite/themes/scene'
+import { CoverPreview } from './cover-preview'
 import './theme-thumb.css'
 
 function MiniPhone({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -52,10 +53,11 @@ export function ThemeThumb({
       </div>
     </div>
   )
+  const cover = art.Cover ? <CoverPreview theme={theme} names={names} language={language} /> : null
   if (openingOnly)
     return (
       <div className={`thumb thumb-${theme}`} style={vars}>
-        {opening}
+        {cover ?? opening}
       </div>
     )
 
@@ -63,14 +65,16 @@ export function ThemeThumb({
   return (
     <div className={`thumb thumb-${theme}`} style={vars}>
       <MiniPhone className="is-left">
-        <div className={`thumb-cover ${coverDark ? 'is-dark' : ''}`}>
-          <span className="thumb-kicker">{language === 'id' ? 'Undangan' : 'Invitation'}</span>
-          <span className="thumb-names">
-            {names[0]} &amp; {names[1]}
-          </span>
-          <art.Envelope palette={palette} />
-          <span className="thumb-pill">{language === 'id' ? 'Buka' : 'Open'}</span>
-        </div>
+        {cover ?? (
+          <div className={`thumb-cover ${coverDark ? 'is-dark' : ''}`}>
+            <span className="thumb-kicker">{language === 'id' ? 'Undangan' : 'Invitation'}</span>
+            <span className="thumb-names">
+              {names[0]} &amp; {names[1]}
+            </span>
+            <art.Envelope palette={palette} />
+            <span className="thumb-pill">{language === 'id' ? 'Buka' : 'Open'}</span>
+          </div>
+        )}
       </MiniPhone>
       <MiniPhone className="is-center">{opening}</MiniPhone>
       <MiniPhone className="is-right">

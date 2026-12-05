@@ -1,11 +1,11 @@
 export const collectionThemes = [
   {
     id: 'kucing-sore',
-    name: 'Kucing Sore',
-    collection: 'ceria',
+    name: 'Novel Kita',
+    collection: 'ilustrasi',
     blurb: {
-      id: 'Gambar kucing tidur, bunga matahari, dan kain piknik dalam warna sore yang hangat.',
-      en: 'Sleepy cats, picnic checks, and a few crooked daisies.',
+      id: 'Adegan visual novel: kalian berdua menyapa tamu lewat kotak dialog sebelum undangan terbuka.',
+      en: 'A visual novel scene: the two of you greet your guest in dialog boxes before the invitation opens.',
     },
     art: {
       opening: 'postcard',
@@ -19,11 +19,11 @@ export const collectionThemes = [
   },
   {
     id: 'cotton-press',
-    name: 'Cotton Press',
-    collection: 'klasik',
+    name: 'Album Tempel',
+    collection: 'ceria',
     blurb: {
-      id: 'Kertas katun gading dengan bunga timbul dan bayangan lembut.',
-      en: 'Cotton-white paper with a pressed sprig and a fine blind border.',
+      id: 'Halaman scrapbook: foto polaroid yang ditempel selotip, tulisan tangan, dan catatan bergaris. Santai dan personal.',
+      en: 'A scrapbook page: taped polaroids, handwriting and a lined note. Relaxed and personal.',
     },
     art: {
       opening: 'seal',
@@ -91,11 +91,11 @@ export const collectionThemes = [
   },
   {
     id: 'lili-malam',
-    name: 'Lili Malam',
-    collection: 'klasik',
+    name: 'Hitam Putih',
+    collection: 'sinematik',
     blurb: {
-      id: 'Lili putih, cahaya lilin, dan kertas merah tua.',
-      en: 'Long-stem lilies on an oxblood cover with ivory ink.',
+      id: 'Foto hitam putih penuh layar, huruf serif besar, dan garis tipis. Tenang, dewasa, dan sinematik.',
+      en: 'A full-screen black and white photo, big serif type and fine rules. Calm, grown up and cinematic.',
     },
     art: {
       opening: 'seal',

@@ -1,0 +1,482 @@
+/* Section styles for the cinematic themes (ThemeArt.look, set as data-look on .inv).
+   Each look restyles the shared sections; covers and motion layers live in themes/premium.css. */
+
+/* Shared: film grain, slow camera on the opening painting, sections that rise into view */
+
+.inv[data-look]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.inv[data-look] .theme-painting {
+  animation: pm-kb 24s ease-in-out infinite alternate;
+}
+.inv[data-look] .inv-hero-names {
+  animation: pm-rise 1.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@supports (animation-timeline: view()) {
+  .inv[data-look] .inv-sec:not(.inv-hero) > * {
+    animation: look-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+}
+@keyframes look-reveal {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+/* A full-width picture behind a whole section, for chapter breaks */
+.inv[data-look] .inv-sec-events::before,
+.inv[data-look="sampul"] .inv-sec-countdown::before,
+.inv[data-look="sampul"] .inv-sec-gift::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100cqw;
+  transform: translateX(-50%);
+  background-size: cover;
+  background-position: center;
+}
+.inv[data-look] .inv-sec {
+  isolation: isolate;
+}
+
+/* Telaga Malam: dark teal, glass panels, gold light */
+
+.inv[data-look="telaga"] {
+  /* The pond, dark and soft, stays behind the whole page so no section is flat */
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%, rgb(63 165 143 / 0.16), transparent 70%),
+    linear-gradient(rgb(4 16 15 / 0.8), rgb(4 16 15 / 0.9)),
+    url("/wedding/themes/telaga-malam-full.webp") center / cover,
+    var(--p-paper);
+}
+.inv[data-look="telaga"] .inv-hero {
+  justify-content: flex-start;
+}
+.inv[data-look="telaga"] .inv-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(4 16 15 / 0.85), rgb(4 16 15 / 0) 40%, rgb(4 16 15 / 0) 70%, var(--p-paper));
+  pointer-events: none;
+}
+.inv[data-look="telaga"] .inv-hero-text {
+  z-index: 1;
+  align-self: stretch;
+  min-height: 100cqh;
+  max-width: none;
+  padding: 72px 24px 64px;
+}
+/* Names stay at the top, the details sit under the couple */
+.inv[data-look="telaga"] .inv-hero-date {
+  margin-top: auto;
+}
+.inv[data-look="telaga"] .inv-hero-greeting {
+  max-width: 290px;
+  font-family: var(--p-display);
+  font-size: 20px;
+  font-style: italic;
+}
+.inv[data-look="telaga"] .inv-hero-names {
+  font-size: 66px;
+  font-weight: 300;
+}
+.inv[data-look="telaga"] .inv-amp,
+.inv[data-look="batik"] .inv-amp {
+  font-family: var(--p-display);
+  font-style: italic;
+}
+.inv[data-look="telaga"] .inv-title {
+  font-size: 42px;
+  font-weight: 300;
+  line-height: 1.05;
+}
+.inv[data-look="telaga"] .inv-kicker {
+  color: var(--p-muted);
+  letter-spacing: 0.4em;
+}
+.inv[data-look="telaga"] .inv-panel {
+  border: 1px solid rgb(168 216 200 / 0.22);
+  border-radius: 22px;
+  background: rgb(10 29 27 / 0.62);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+}
+.inv[data-look="telaga"] .inv-photo {
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px rgb(168 216 200 / 0.25),
+    0 20px 50px rgb(0 0 0 / 0.45);
+}
+.inv[data-look="telaga"] .inv-button {
+  border-color: var(--p-accent);
+  border-radius: 999px;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+.inv[data-look="telaga"] .inv-button.is-ghost {
+  border-color: rgb(214 243 234 / 0.45);
+  background: transparent;
+  color: var(--p-ink);
+}
+.inv[data-look="telaga"] .inv-sec-events {
+  max-width: none;
+  padding-top: 120px;
+  padding-bottom: 120px;
+}
+.inv[data-look="telaga"] .inv-sec-events::before {
+  background-image:
+    linear-gradient(var(--p-paper), rgb(4 16 15 / 0.35) 25%, rgb(4 16 15 / 0.35) 70%, var(--p-paper)),
+    url("/wedding/premium/telaga-pendopo.webp");
+}
+.inv[data-look="telaga"] .inv-count-value {
+  font-family: var(--p-display);
+  font-weight: 300;
+  color: var(--p-accent);
+}
+
+/* Sampul Majalah: paper, Bodoni, chapters, a dark photo chapter for the schedule */
+
+.inv[data-look="sampul"] {
+  background: var(--p-paper);
+}
+.inv[data-look="sampul"] .inv-sec {
+  align-items: stretch;
+  text-align: left;
+}
+.inv[data-look="sampul"] .inv-head {
+  align-items: stretch;
+  gap: 4px;
+}
+.inv[data-look="sampul"] .ornament {
+  width: 100%;
+  margin: 0 0 14px;
+}
+.inv[data-look="sampul"] .inv-kicker {
+  font-family: var(--p-display);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.inv[data-look="sampul"] .inv-title {
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.inv[data-look="sampul"] .inv-hero {
+  justify-content: space-between;
+}
+.inv[data-look="sampul"] .inv-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(241 235 224 / 0.1), rgb(20 17 13 / 0) 55%, rgb(20 17 13 / 0.6));
+  pointer-events: none;
+}
+.inv[data-look="sampul"] .theme-painting:not(.is-photo) {
+  object-position: 50% 62%;
+}
+.inv[data-look="sampul"] .inv-hero-text {
+  z-index: 1;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  min-height: 100cqh;
+  padding: 26px 16px 34px;
+  text-align: left;
+}
+.inv[data-look="sampul"] .inv-hero-names {
+  width: 100%;
+  font-size: min(27cqw, 112px);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  color: #2a211a;
+}
+.inv[data-look="sampul"] .inv-hero-names > span:last-child {
+  text-align: right;
+}
+.inv[data-look="sampul"] .inv-amp {
+  font-family: var(--p-display);
+  font-style: italic;
+  color: inherit;
+}
+.inv[data-look="sampul"] .inv-hero:has(.is-photo)::after {
+  background: linear-gradient(rgb(20 17 13 / 0.7), rgb(20 17 13 / 0) 50%, rgb(20 17 13 / 0.65));
+}
+.inv[data-look="sampul"] .inv-hero:has(.is-photo) .inv-hero-names,
+.inv[data-look="sampul"] .inv-hero:has(.is-photo) .inv-hero-text > .inv-kicker {
+  color: #fffaf2;
+}
+.inv[data-look="sampul"] .inv-hero-date,
+.inv[data-look="sampul"] .inv-hero-place,
+.inv[data-look="sampul"] .inv-hero-greeting {
+  color: #fffaf2;
+}
+.inv[data-look="sampul"] .inv-hero-text > .inv-kicker {
+  order: -1;
+  color: #2a211a;
+}
+.inv[data-look="sampul"] .inv-hero-date {
+  margin-top: auto;
+  font-family: var(--p-display);
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 400;
+}
+.inv[data-look="sampul"] .inv-panel {
+  border: 0;
+  border-top: 1px solid var(--p-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+.inv[data-look="sampul"] .inv-photo {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.inv[data-look="sampul"] .inv-button {
+  justify-content: space-between;
+  border-radius: 0;
+  background: var(--p-ink);
+  color: var(--p-paper);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.inv[data-look="sampul"] .inv-button.is-ghost {
+  border: 1px solid var(--p-ink);
+  background: transparent;
+  color: var(--p-ink);
+}
+.inv[data-look="sampul"] .inv-sec-events,
+.inv[data-look="sampul"] .inv-sec-countdown,
+.inv[data-look="sampul"] .inv-sec-gift {
+  max-width: none;
+  padding: 90px 22px;
+  color: var(--p-on-deep);
+  --p-line: rgb(241 235 224 / 0.4);
+  --p-muted: #d9c7a5;
+}
+.inv[data-look="sampul"] .inv-sec-events > *,
+.inv[data-look="sampul"] .inv-sec-countdown > *,
+.inv[data-look="sampul"] .inv-sec-gift > * {
+  width: 100%;
+  max-width: 476px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.inv[data-look="sampul"] .inv-sec-events::before {
+  background-image:
+    linear-gradient(rgb(20 17 13 / 0.35), rgb(20 17 13 / 0.15) 30%, rgb(20 17 13 / 0.9) 70%, var(--p-deep)),
+    url("/wedding/premium/hands.webp");
+}
+.inv[data-look="sampul"] .inv-sec-countdown::before {
+  background: var(--p-deep);
+}
+.inv[data-look="sampul"] .inv-sec-gift::before {
+  background-image:
+    linear-gradient(var(--p-deep), rgb(20 17 13 / 0.55) 30%, rgb(20 17 13 / 0.92) 75%, var(--p-deep)),
+    url("/wedding/premium/veil.webp");
+}
+.inv[data-look="sampul"] .inv-sec-gift .inv-accent,
+.inv[data-look="sampul"] .inv-sec-events .inv-accent {
+  color: var(--p-muted);
+}
+.inv[data-look="sampul"] .inv-count {
+  border-color: var(--p-line);
+  border-radius: 0;
+  background: transparent;
+}
+.inv[data-look="sampul"] .inv-count-label {
+  color: var(--p-muted);
+}
+.inv[data-look="sampul"] .inv-sample {
+  align-self: flex-start;
+}
+/* Each chapter carries a big faint issue number, like a magazine spread */
+.inv[data-look="sampul"] .inv-scroll {
+  counter-reset: chapter;
+}
+.inv[data-look="sampul"] .inv-sec:has(> .inv-head) {
+  counter-increment: chapter;
+}
+.inv[data-look="sampul"] .inv-sec:has(> .inv-head)::after {
+  content: counter(chapter, decimal-leading-zero);
+  position: absolute;
+  top: 28px;
+  right: 14px;
+  z-index: -1;
+  font-family: var(--p-display);
+  font-size: 150px;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  opacity: 0.07;
+  pointer-events: none;
+}
+.inv[data-look="sampul"] .inv-sec-events .inv-button,
+.inv[data-look="sampul"] .inv-sec-countdown .inv-button,
+.inv[data-look="sampul"] .inv-sec-gift .inv-button {
+  background: var(--p-on-deep);
+  color: var(--p-deep);
+}
+.inv[data-look="sampul"] .inv-sec-events .inv-button.is-ghost,
+.inv[data-look="sampul"] .inv-sec-countdown .inv-button.is-ghost {
+  border-color: var(--p-on-deep);
+  background: transparent;
+  color: var(--p-on-deep);
+}
+.inv[data-look="sampul"] .inv-count-value {
+  font-family: var(--p-display);
+  font-size: 56px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+/* Batik Malam: kawung silk that stays put behind the page, gilded panels, gold light */
+
+.inv[data-look="batik"] {
+  background:
+    linear-gradient(rgb(14 19 34 / 0.72), rgb(14 19 34 / 0.86)),
+    url("/wedding/themes/batik-malam-full.webp") center / cover,
+    var(--p-paper);
+}
+.inv[data-look="batik"] .inv-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 45% at 50% 45%, rgb(14 19 34 / 0.85), rgb(14 19 34 / 0.15) 80%);
+  pointer-events: none;
+}
+.inv[data-look="batik"] .inv-hero-text {
+  z-index: 1;
+  justify-content: center;
+  min-height: 100cqh;
+  padding: 76px 10px 56px;
+}
+.inv[data-look="batik"] .inv-hero-names {
+  font-size: 56px;
+  font-weight: 400;
+}
+/* A gilded arch portrait under the names, lit by a slow gold sweep */
+.inv[data-look="batik"] .inv-hero-portrait {
+  position: relative;
+  width: min(54cqw, 230px);
+  margin: 6px 0 8px;
+  animation: pm-rise 1.8s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.inv[data-look="batik"] .inv-hero-portrait .inv-photo {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 999px 999px 4px 4px;
+  box-shadow:
+    0 0 0 6px rgb(14 19 34 / 0.9),
+    0 0 0 7px rgb(214 173 98 / 0.55),
+    0 30px 60px rgb(0 0 0 / 0.55);
+}
+.inv[data-look="batik"] .inv-hero-portrait .inv-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, transparent 35%, rgb(255 215 140 / 0.3) 50%, transparent 65%) -200% 0 / 250% 100% no-repeat;
+  mix-blend-mode: screen;
+  animation: look-sweep 6s ease-in-out infinite;
+}
+@keyframes look-sweep {
+  0%,
+  30% {
+    background-position: 200% 0;
+  }
+  70%,
+  100% {
+    background-position: -100% 0;
+  }
+}
+.inv[data-look="batik"] .inv-hero-portrait .inv-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inv[data-look="batik"] .inv-kicker {
+  color: var(--p-accent);
+  letter-spacing: 0.4em;
+}
+.inv[data-look="batik"] .inv-title {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.05;
+}
+.inv[data-look="batik"] .inv-panel {
+  border: 1px solid rgb(214 173 98 / 0.75);
+  border-radius: 2px;
+  background: rgb(14 19 34 / 0.86);
+  outline: 1px solid rgb(214 173 98 / 0.35);
+  outline-offset: -7px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+}
+.inv[data-look="batik"] .inv-photo {
+  border: 1px solid var(--p-accent);
+  box-shadow:
+    0 0 0 6px rgb(14 19 34 / 0.9),
+    0 0 0 7px rgb(214 173 98 / 0.4);
+}
+.inv[data-look="batik"] .inv-button {
+  border-color: var(--p-accent);
+  border-radius: 2px;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.inv[data-look="batik"] .inv-button.is-ghost {
+  background: transparent;
+  color: var(--p-accent);
+}
+.inv[data-look="batik"] .inv-sec-events::before {
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, rgb(255 190 100 / 0.12), transparent 70%);
+  animation: pm-flicker 2.6s infinite;
+}
+.inv[data-look="batik"] .inv-count {
+  border: 1px solid rgb(214 173 98 / 0.5);
+  background: rgb(14 19 34 / 0.8);
+}
+.inv[data-look="batik"] .inv-count-value {
+  font-family: var(--p-display);
+  color: var(--p-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv[data-look] .theme-painting,
+  .inv[data-look] .inv-hero-names,
+  .inv[data-look] .inv-sec > *,
+  .inv[data-look="batik"] .inv-sec-events::before,
+  .inv[data-look="batik"] .inv-hero-portrait,
+  .inv[data-look="batik"] .inv-hero-portrait .inv-photo::after {
+    animation: none;
+  }
+}

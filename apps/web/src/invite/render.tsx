@@ -31,6 +31,7 @@ import { SampleArt, sampleGallery } from './samples'
 import { type ThemeArt, themeArt } from './themes'
 import { ThemeScene } from './themes/scene'
 import './invite.css'
+import './looks.css'
 
 export type InviteGuest = {
   code: string
@@ -167,7 +168,9 @@ function Photo({ value, className, alt }: { value: string; className?: string; a
   const { palette, art } = useInvite()
   return (
     <div className={cn('inv-photo', `frame-${art.frame}`, className)}>
-      {value.startsWith('sample:') ? (
+      {value.startsWith('sample:') && art.samples?.[value.slice(7)] ? (
+        <img className="inv-photo-img" src={art.samples[value.slice(7)]} alt={alt ?? ''} loading="lazy" />
+      ) : value.startsWith('sample:') ? (
         <SampleArt name={value} palette={palette} className="inv-photo-img" />
       ) : (
         <img className="inv-photo-img" src={mediaUrl(value)} alt={alt ?? ''} loading="lazy" />
@@ -226,17 +229,34 @@ function useEvents() {
   return eventsFor(doc, guest?.events ?? null)
 }
 
+/** The couple's own cover photo (a stored media value) when they uploaded one, otherwise null for the theme picture. */
+function useCoverPhoto() {
+  const { field } = useInvite()
+  const photo = field('opening', 'photo')
+  return photo.visible && photo.value && !photo.value.startsWith('sample:') ? photo.value : null
+}
+
 function Opening() {
-  const { doc, field } = useInvite()
+  const { doc, field, art, mode } = useInvite()
+  const photo = useCoverPhoto()
+  // Themes with a hero portrait keep their painting and show the photo in a frame instead.
+  const portrait = art.heroPortrait
+  const portraitValue = photo ?? (portrait && mode === 'preview' ? `sample:${portrait}` : null)
   const events = useEvents()
   const first = events.find((event) => event.date)
   const names = field('opening', 'names')
   return (
     <Section id="opening" className="inv-hero">
-      <ThemeScene theme={doc.theme} />
+      <ThemeScene theme={doc.theme} photo={photo && !portrait ? mediaUrl(photo) : null} />
       <div className="inv-hero-text">
         <Text s="opening" k="kicker" className="inv-kicker" />
         {names.visible && <Names value={names.value} className="inv-hero-names" />}
+        {portrait && portraitValue && (
+          <div className="inv-photo-wrap inv-hero-portrait">
+            <Photo value={portraitValue} />
+            {!photo && <Badge />}
+          </div>
+        )}
         {first && <p className="inv-hero-date">{formatDate(first.date, doc.lang)}</p>}
         <Text s="opening" k="place" className="inv-hero-place" />
         <Text s="opening" k="greeting" className="inv-hero-greeting" />
@@ -1037,9 +1057,43 @@ function Thanks() {
 }
 
 function Cover({ guestName, onOpen, opening }: { guestName: string; onOpen: () => void; opening: boolean }) {
-  const { art, palette, field } = useInvite()
+  const { art, palette, field, doc, mode } = useInvite()
   const names = field('cover', 'names')
   const button = field('cover', 'button')
+  const photo = useCoverPhoto()
+  const events = useEvents()
+  if (art.Cover) {
+    const kicker = field('cover', 'kicker')
+    const label = field('cover', 'guestLabel')
+    const place = field('opening', 'place')
+    const thanks = field('thanks', 'photo')
+    const first = events.find((event) => event.date)
+    const real = [photo, ...doc.gallery, thanks.value.startsWith('sample:') ? '' : thanks.value]
+      .filter((value): value is string => Boolean(value))
+      .map(mediaUrl)
+    const photos = mode === 'preview' ? [...real, ...(art.coverSamples ?? [])] : real
+    const nick = (value: string, fallback: string) => value.trim() || fallback
+    return (
+      <art.Cover
+        theme={doc.theme}
+        palette={palette}
+        photos={photos}
+        pair={[nick(doc.names.bride, 'Chelsea'), nick(doc.names.groom, 'Shaun')]}
+        date={first ? formatDate(first.date, doc.lang) : null}
+        isoDate={first?.date ?? null}
+        place={place.visible && place.value ? place.value : null}
+        lang={doc.lang}
+        kicker={kicker.visible && kicker.value ? kicker.value : null}
+        names={names.visible && names.value ? names.value : null}
+        guestLabel={label.visible && label.value ? label.value : null}
+        guestName={guestName}
+        photo={photo ? mediaUrl(photo) : null}
+        button={button.visible && button.value ? button.value : null}
+        onOpen={onOpen}
+        opening={opening}
+      />
+    )
+  }
   return (
     <div className={cn('inv-cover', opening && 'is-open')} data-section="cover">
       <Text s="cover" k="kicker" className="inv-kicker" />
@@ -1227,6 +1281,7 @@ export function Invitation({
       <div
         className={cn('inv', `inv-theme-${doc.theme}`, palette.dark && 'is-dark', onPick && 'is-editable', className)}
         data-panel={art.panel}
+        data-look={art.look}
         style={style}
         lang={doc.lang}
       >

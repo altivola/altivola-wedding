@@ -3,26 +3,39 @@ import { palettes } from '../palette'
 import { themeArt } from './index'
 import './scene.css'
 
-export function ThemeScene({ theme, thumbnail = false }: { theme: ThemeId; thumbnail?: boolean }) {
-  const { Hero } = themeArt[theme]
+export function ThemeScene({
+  theme,
+  thumbnail = false,
+  photo = null,
+}: {
+  theme: ThemeId
+  thumbnail?: boolean
+  /** The couple's own cover photo, shown in place of the theme painting. */
+  photo?: string | null
+}) {
+  const { Hero, Overlay, heroImage } = themeArt[theme]
   const palette = palettes[theme]
   const customArt = getCollectionTheme(theme)
   const size = thumbnail ? 'thumb' : 'full'
+  const src = photo ?? heroImage ?? `/wedding/themes/${theme}-${size}.webp`
 
   return (
     <>
-      <Hero palette={palette} />
-      <img
-        key={theme}
-        className="hero-art theme-painting"
-        src={`/wedding/themes/${theme}-${size}.webp`}
-        alt=""
-        loading={thumbnail ? 'lazy' : 'eager'}
-        decoding="async"
-        onLoad={(event) => {
-          event.currentTarget.dataset.ready = 'true'
-        }}
-      />
+      {heroImage === undefined && <Hero palette={palette} />}
+      {src && (
+        <img
+          key={src}
+          className={photo ? 'hero-art theme-painting is-photo' : 'hero-art theme-painting'}
+          src={src}
+          alt=""
+          loading={thumbnail ? 'lazy' : 'eager'}
+          decoding="async"
+          onLoad={(event) => {
+            event.currentTarget.dataset.ready = 'true'
+          }}
+        />
+      )}
+      {Overlay && !thumbnail && <Overlay palette={palette} />}
       {customArt && (
         <div
           className="hero-art collection-veil"

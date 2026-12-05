@@ -1,4 +1,4 @@
-import { type Collection, type ThemeId, themes } from '@app/api/invitation-model'
+import { type Collection, pickableThemes, type ThemeId, type themes } from '@app/api/invitation-model'
 import { Link } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useLanguage } from '@/lib/language'
@@ -7,6 +7,7 @@ import './site.css'
 
 const collectionLabels = {
   all: ['Semua', 'All'],
+  sinematik: ['Sinematik', 'Cinematic'],
   klasik: ['Klasik', 'Classic'],
   ilustrasi: ['Ilustrasi', 'Illustrated'],
   ceria: ['Ceria', 'Playful'],
@@ -44,7 +45,9 @@ export function ThemeFilters({
           >
             {say(collectionLabels[value][0], collectionLabels[value][1])}
             <span className="chip-count">
-              {value === 'all' ? themes.length : themes.filter((theme) => theme.collection === value).length}
+              {value === 'all'
+                ? pickableThemes.length
+                : pickableThemes.filter((theme) => theme.collection === value).length}
             </span>
           </button>
         ))}
@@ -77,7 +80,7 @@ export function useThemeFilter() {
   const [sort, setSort] = useState<Sort>('rekomendasi')
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    const filtered = themes.filter(
+    const filtered = pickableThemes.filter(
       (theme) =>
         (collection === 'all' || theme.collection === collection) &&
         (!needle ||

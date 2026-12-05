@@ -313,6 +313,9 @@
                 "properties": {
                   "theme": {
                     "enum": [
+                      "telaga-malam",
+                      "sampul",
+                      "batik-malam",
                       "kawung",
                       "sawah",
                       "kartu-pos",
@@ -537,6 +540,9 @@
                         },
                         "theme": {
                           "enum": [
+                            "telaga-malam",
+                            "sampul",
+                            "batik-malam",
                             "kawung",
                             "sawah",
                             "kartu-pos",
@@ -878,6 +884,9 @@
                             },
                             "theme": {
                               "enum": [
+                                "telaga-malam",
+                                "sampul",
+                                "batik-malam",
                                 "kawung",
                                 "sawah",
                                 "kartu-pos",
@@ -1346,6 +1355,9 @@
                       },
                       "theme": {
                         "enum": [
+                          "telaga-malam",
+                          "sampul",
+                          "batik-malam",
                           "kawung",
                           "sawah",
                           "kartu-pos",
@@ -2187,6 +2199,9 @@
                         },
                         "theme": {
                           "enum": [
+                            "telaga-malam",
+                            "sampul",
+                            "batik-malam",
                             "kawung",
                             "sawah",
                             "kartu-pos",

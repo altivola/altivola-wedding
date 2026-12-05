@@ -9,68 +9,139 @@ export const langs = ['id', 'en'] as const
 export type Lang = (typeof langs)[number]
 type Copy = Record<Lang, string>
 
-export const collections = ['klasik', 'ilustrasi', 'ceria', 'nusantara'] as const
+export const collections = ['sinematik', 'klasik', 'ilustrasi', 'ceria', 'nusantara'] as const
 export type Collection = (typeof collections)[number]
 
 export const themes = [
   {
-    id: 'kawung',
-    name: 'Kawung Senja',
-    collection: 'klasik',
+    id: 'telaga-malam',
+    name: 'Telaga Malam',
+    collection: 'sinematik',
     blurb: {
-      id: 'Batik kawung biru tua dan krem, amplop bersegel lilin emas dengan setangkai melati. Tenang, rapi, dan klasik.',
-      en: 'Deep indigo kawung batik on cream. A gold wax-sealed envelope with a sprig of jasmine. Calm and classic.',
+      id: 'Telaga hijau tosca di bawah cahaya bulan, riak air, kelopak kamboja, dan kunang-kunang yang bergerak pelan. Gelap, tenang, dan sinematik.',
+      en: 'A teal pond under moonlight with ripples, floating frangipani and drifting fireflies. Dark, quiet and cinematic.',
+    },
+  },
+  {
+    id: 'sampul',
+    name: 'Sampul Majalah',
+    collection: 'sinematik',
+    blurb: {
+      id: 'Undangan seperti sampul majalah: foto penuh layar, nama besar dengan huruf Bodoni, dan cerita kalian dibagi per bab.',
+      en: 'An invitation like a magazine cover: a full-screen photo, big Bodoni names and your story told in chapters.',
+    },
+  },
+  {
+    id: 'batik-malam',
+    name: 'Batik Malam',
+    collection: 'sinematik',
+    blurb: {
+      id: 'Sutra batik kawung biru malam dengan garis emas yang berkilau, segel emas, dan cahaya lampu yang berkedip lembut. Mewah dan klasik.',
+      en: 'Midnight blue kawung silk with shimmering gold lines, a gold seal and softly flickering lamplight. Rich and classic.',
+    },
+  },
+  {
+    id: 'kawung',
+    name: 'Gunungan',
+    collection: 'nusantara',
+    blurb: {
+      id: 'Gunungan wayang kulit diterangi lampu blencong, bingkai prada emas, dan bahasa Jawa halus. Pembukaan seperti pertunjukan wayang.',
+      en: 'A wayang kulit gunungan lit by an oil lamp, gold prada frames and refined Javanese. Opens like a shadow play.',
     },
   },
   {
     id: 'sawah',
-    name: 'Sawah Pagi',
+    name: 'Desa Kita',
     collection: 'ilustrasi',
     blurb: {
-      id: 'Terasering hijau saat matahari terbit, layang-layang di langit, dan amplop anyaman bambu. Hangat dan membumi.',
-      en: 'Green rice terraces at sunrise, kites in the sky and a woven bamboo envelope. Warm and down to earth.',
+      id: 'Peta desa dari tanah liat dengan lima tempat untuk dikunjungi tamu. Lucu, hangat, dan terasa seperti bermain.',
+      en: 'A clay village map with five places for guests to visit. Cute, warm and playful.',
     },
   },
   {
     id: 'kartu-pos',
-    name: 'Kartu Pos',
-    collection: 'ilustrasi',
+    name: 'Boarding Pass',
+    collection: 'ceria',
     blurb: {
-      id: 'Amplop pos udara bergaris merah biru, perangko berisi foto kalian, dan cap pos tanggal hari H. Untuk pasangan yang suka jalan.',
-      en: 'A red and blue airmail envelope, stamps with your photos and a postmark on the big day. For couples who love to travel.',
+      id: 'Undangan sebagai tiket pesawat: jendela pesawat saat senja, kode CHL ke SHN, dan nama tamu sebagai penumpang. Untuk pasangan yang suka jalan.',
+      en: 'An invitation as a boarding pass: a window seat at dusk, a route from her to him and your guest as the passenger. For couples who love to travel.',
     },
   },
   {
     id: 'pasar-malam',
-    name: 'Pasar Malam',
+    name: 'Poster Pesta',
     collection: 'ceria',
     blurb: {
-      id: 'Lampu gantung, bianglala, dan tiket masuk sebagai amplop. Malam yang ramai untuk pesta yang seru.',
-      en: 'String lights, a Ferris wheel and an admission ticket for an envelope. A lively night for a fun party.',
+      id: 'Poster festival tahun 70an: nama kalian sebagai headliner, stiker tanggal, dan foto berdansa. Untuk pesta yang ramai.',
+      en: 'A 70s festival poster: your names as the headliners, a date sticker and a dancing photo. For a lively party.',
     },
   },
   {
     id: 'melati',
-    name: 'Untai Melati',
+    name: 'Kebun Melati',
     collection: 'klasik',
     blurb: {
-      id: 'Gading dan hijau sage dengan untaian melati yang menjuntai. Lembut, bersih, dan anggun.',
-      en: 'Ivory and sage with strands of jasmine. Soft, clean and graceful.',
+      id: 'Tanaman yang bergoyang pelan di atas dan bawah, huruf Fraunces yang lembut, dan kelopak yang berjatuhan. Segar dan anggun.',
+      en: 'Plants swaying gently above and below, soft Fraunces type and falling petals. Fresh and graceful.',
     },
   },
   {
     id: 'kertas',
-    name: 'Kertas Warna',
-    collection: 'ceria',
+    name: 'Diorama',
+    collection: 'ilustrasi',
     blurb: {
-      id: 'Potongan kertas warna-warni, konfeti, dan amplop origami. Ceria dan penuh warna.',
-      en: 'Cut paper in bright colours, confetti and an origami envelope. Cheerful and colourful.',
+      id: 'Pulau kertas kecil yang bisa dimasuki tamu, dengan awan, lentera, dan kunang-kunang. Seperti membuka sebuah gim.',
+      en: 'A little paper island guests can step into, with clouds, lanterns and fireflies. Like opening a game.',
     },
   },
   ...collectionThemes,
 ] as const satisfies readonly { id: string; name: string; collection: Collection; blurb: Copy }[]
 
 export const themeIds = themes.map((theme) => theme.id) as unknown as readonly [ThemeId, ...ThemeId[]]
+
+/**
+ * Themes that repeat another one (same layout, only a different painting). Invitations that use them
+ * keep rendering, but they are no longer offered for new invitations.
+ */
+export const retiredThemeIds: ReadonlySet<string> = new Set([
+  'kawung-jogja',
+  'benang-melati',
+  'pita-kabut',
+  'sutra-wajo',
+  'benang-toba',
+  'endek-bali',
+  'tenun-sukarara',
+  'ikat-prailiu',
+  'simpul-noken',
+  'serambi-panjang',
+  'serambi-baileo',
+  'atap-toraja',
+])
+
+/** Concepts first, each one different, then the painted themes. */
+const themeOrder = [
+  'telaga-malam',
+  'cotton-press',
+  'kartu-pos',
+  'sampul',
+  'kawung',
+  'pasar-malam',
+  'kucing-sore',
+  'batik-malam',
+  'lili-malam',
+  'kertas',
+  'sawah',
+  'melati',
+]
+const rank = (id: string) => {
+  const index = themeOrder.indexOf(id)
+  return index === -1 ? themeOrder.length : index
+}
+
+/** Themes offered in the gallery and pickers, in the order they are shown. */
+export const pickableThemes = themes
+  .filter((theme) => !retiredThemeIds.has(theme.id))
+  .sort((a, b) => rank(a.id) - rank(b.id))
 export type ThemeId = (typeof themes)[number]['id']
 export const isThemeId = (value: string): value is ThemeId => themes.some((theme) => theme.id === value)
 
@@ -258,6 +329,8 @@ export const sections: SectionDef[] = [
         id: 'Bersama keluarga, kami mengundangmu',
         en: 'Together with our families, we invite you',
       }),
+      // Empty means the theme's own picture. A photo replaces it on the cover and the opening.
+      { key: 'photo', label: 'Foto sampul (opsional)', kind: 'photo' },
     ],
   },
   {

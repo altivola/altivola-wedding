@@ -9,8 +9,15 @@
 @import "@fontsource-variable/playpen-sans";
 @import "@fontsource-variable/caveat";
 @import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/bodoni-moda";
+@import "@fontsource-variable/bodoni-moda/wght-italic.css";
 @import "@fontsource/dm-mono/400.css";
 @import "@fontsource/dm-mono/500.css";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/marcellus/400.css";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @import "@app/ui/tokens.css";
 
 @custom-variant dark (&:is(.dark *));

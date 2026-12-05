@@ -9,6 +9,7 @@ import {
   movableSections,
   newEvent,
   recordings,
+  retiredThemeIds,
   type SectionId,
   sectionById,
   sectionOrder,
@@ -785,19 +786,21 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
       </FieldCard>
       <FieldCard label="Tema">
         <div className="st-theme-pick">
-          {themes.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              className={cn('st-theme', doc.theme === theme.id && 'is-on')}
-              onClick={() => update((current) => ({ ...current, theme: theme.id }))}
-            >
-              <span className="st-theme-art">
-                <ThemeThumb theme={theme.id} names={[doc.names.bride || 'Chelsea', doc.names.groom || 'Shaun']} />
-              </span>
-              <span>{theme.name}</span>
-            </button>
-          ))}
+          {themes
+            .filter((theme) => !retiredThemeIds.has(theme.id) || theme.id === doc.theme)
+            .map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                className={cn('st-theme', doc.theme === theme.id && 'is-on')}
+                onClick={() => update((current) => ({ ...current, theme: theme.id }))}
+              >
+                <span className="st-theme-art">
+                  <ThemeThumb theme={theme.id} names={[doc.names.bride || 'Chelsea', doc.names.groom || 'Shaun']} />
+                </span>
+                <span>{theme.name}</span>
+              </button>
+            ))}
         </div>
         <p className="st-hint">Ganti tema kapan saja. Semua yang sudah kamu isi tetap ada.</p>
       </FieldCard>

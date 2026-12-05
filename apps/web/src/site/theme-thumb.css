@@ -10,9 +10,6 @@
   background-image: var(--t-pattern);
   color: var(--t-ink);
 }
-.thumb-pasar-malam {
-  background-color: #0f1231;
-}
 .mini-phone {
   position: relative;
   flex: none;
@@ -92,10 +89,6 @@
 .thumb-names.is-big {
   font-size: 15px;
 }
-.thumb-kawung .thumb-names,
-.thumb-melati .thumb-names {
-  font-style: italic;
-}
 .thumb-pill {
   padding: 3px 8px;
   border-radius: 99px;
@@ -124,33 +117,6 @@
   justify-content: center;
   padding-bottom: 18%;
   text-align: center;
-}
-.thumb-kawung .thumb-hero:has(.theme-painting[data-ready]) {
-  --t-accent: #e5bb73;
-  color: #fff1dc;
-}
-.thumb-sawah .thumb-hero-text {
-  justify-content: flex-start;
-  padding-top: 26%;
-}
-.thumb-kertas .thumb-hero-text {
-  inset: 30% 12%;
-  padding: 0;
-  border: 1.5px solid var(--t-ink);
-  border-radius: 10px;
-  background: #fff;
-}
-.thumb-kartu-pos .thumb-hero-text {
-  padding-right: 20%;
-  transform: rotate(-3deg);
-}
-.thumb-kartu-pos .thumb-names {
-  font-family: var(--t-script);
-  color: var(--t-accent);
-}
-.thumb-pasar-malam .thumb-hero-text {
-  padding-bottom: 50%;
-  color: #fff4dc;
 }
 .thumb-amp {
   font-family: var(--t-script);
@@ -216,8 +182,27 @@
   font: 5px / 1.2 var(--hb-body);
   opacity: 0.7;
 }
-.thumb-kawung .thumb-hero-text,
-.thumb-melati .thumb-hero-text {
+
+/* A theme's real cover, scaled down (cover-preview.tsx) */
+.cover-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 26% 0 0;
+  overflow: hidden;
+  background: var(--t-paper);
+  pointer-events: none;
+}
+.cover-preview-stage {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  container-type: size;
+  background: var(--p-paper);
+  color: var(--p-ink);
+  font-family: var(--p-body);
+  font-size: 15px;
+  line-height: 1.6;
+  transform-origin: center;
 }

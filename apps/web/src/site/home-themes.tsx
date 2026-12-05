@@ -1,15 +1,12 @@
-import { type ThemeId, themes } from '@app/api/invitation-model'
+import { pickableThemes, type themes } from '@app/api/invitation-model'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { type CSSProperties, type PointerEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/lib/language'
 import { ThemeThumb } from './theme-thumb'
 
-const featured = ['pasar-malam', 'melati', 'sawah'] satisfies ThemeId[]
-const priority = new Map<ThemeId, number>(featured.map((id, index) => [id, index]))
-const ordered = [...themes].sort(
-  (a, b) => (priority.get(a.id) ?? featured.length) - (priority.get(b.id) ?? featured.length),
-)
+// The homepage shows one theme per concept; the gallery has the rest.
+const ordered = pickableThemes.slice(0, 12)
 const slides = ['before', 'main', 'after'].flatMap((copy) =>
   ordered.map((theme) => ({ theme, key: `${copy}-${theme.id}` })),
 )

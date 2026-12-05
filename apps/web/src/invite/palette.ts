@@ -33,6 +33,11 @@ const script = "'Dancing Script Variable', 'Dancing Script', cursive"
 const hand = "'Caveat Variable', 'Caveat', cursive"
 const playful = "'Playpen Sans Variable', 'Playpen Sans', 'Figtree Variable', sans-serif"
 const grotesk = "'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Figtree Variable', sans-serif"
+const bodoni = "'Bodoni Moda Variable', 'Bodoni Moda', Didot, Georgia, serif"
+const space = "'Space Grotesk Variable', 'Space Grotesk', 'Figtree Variable', sans-serif"
+const marcellus = "Marcellus, 'Cormorant Variable', Georgia, serif"
+const fredoka = "'Fredoka Variable', Fredoka, 'Figtree Variable', sans-serif"
+const instrument = "'Instrument Serif', 'Cormorant Variable', Georgia, serif"
 
 function collectionPalette(theme: CollectionTheme): Palette {
   const { paper, ink, accent, secondary, dark, type } = theme.art
@@ -79,8 +84,76 @@ const collectionPalettes = Object.fromEntries(
   collectionThemes.map((theme) => [theme.id, collectionPalette(theme)]),
 ) as Record<CollectionTheme['id'], Palette>
 
-export const palettes: Record<ThemeId, Palette> = {
+const basePalettes: Record<ThemeId, Palette> = {
   ...collectionPalettes,
+  'telaga-malam': {
+    paper: '#04100f',
+    surface: '#0a1d1b',
+    ink: '#e9fff6',
+    muted: '#a8d8c8',
+    accent: '#ffd99a',
+    onAccent: '#04100f',
+    second: '#3fa58f',
+    deep: '#0d2624',
+    onDeep: '#e9fff6',
+    line: '#2b5a52',
+    display: serif,
+    body,
+    script: serif,
+    swatches: [
+      { hex: '#0d3b36', name: 'Tosca malam' },
+      { hex: '#e9fff6', name: 'Bulan' },
+      { hex: '#ffd99a', name: 'Lentera' },
+      { hex: '#fff3dc', name: 'Kamboja' },
+    ],
+    song: 'gymnopedie',
+    dark: true,
+  },
+  sampul: {
+    paper: '#f1ebe0',
+    surface: '#f8f4ec',
+    ink: '#16130f',
+    muted: '#5b5144',
+    accent: '#16130f',
+    onAccent: '#f1ebe0',
+    second: '#b08d5b',
+    deep: '#14110d',
+    onDeep: '#f1ebe0',
+    line: '#16130f',
+    display: bodoni,
+    body,
+    script: bodoni,
+    swatches: [
+      { hex: '#f1ebe0', name: 'Kertas' },
+      { hex: '#16130f', name: 'Tinta' },
+      { hex: '#b08d5b', name: 'Teh' },
+      { hex: '#7d8b6a', name: 'Daun' },
+    ],
+    song: 'gymnopedie',
+  },
+  'batik-malam': {
+    paper: '#0e1322',
+    surface: '#151b2e',
+    ink: '#f3e9d2',
+    muted: '#c9bc9e',
+    accent: '#d6ad62',
+    onAccent: '#0e1322',
+    second: '#8a6a2f',
+    deep: '#0a0e1a',
+    onDeep: '#f3e9d2',
+    line: '#6e5a33',
+    display: serif,
+    body,
+    script: serif,
+    swatches: [
+      { hex: '#1b2340', name: 'Nila malam' },
+      { hex: '#d6ad62', name: 'Emas' },
+      { hex: '#f3e9d2', name: 'Gading' },
+      { hex: '#5a2e2a', name: 'Sogan' },
+    ],
+    song: 'gymnopedie',
+    dark: true,
+  },
   kawung: {
     paper: '#f3ead8',
     surface: '#fbf6ec',
@@ -215,6 +288,231 @@ export const palettes: Record<ThemeId, Palette> = {
     song: 'thinking-of-you',
   },
 }
+
+type Colors = Omit<Palette, 'body' | 'script' | 'swatches' | 'song' | 'display'> & Partial<Pick<Palette, 'display'>>
+
+const concept = (
+  colors: Colors,
+  display: string,
+  swatches: [string, string][],
+  song: Palette['song'],
+  scriptFont: string = hand,
+): Palette => ({
+  ...colors,
+  display,
+  body,
+  script: scriptFont,
+  swatches: swatches.map(([hex, name]) => ({ hex, name })),
+  song,
+})
+
+/** Colours and fonts of the concept covers (themes/concepts.tsx), replacing the base ones. */
+const conceptPalettes: Partial<Record<ThemeId, Palette>> = {
+  'kartu-pos': concept(
+    {
+      paper: '#13294b',
+      surface: '#1b3560',
+      ink: '#f6efe2',
+      muted: '#c3cbe0',
+      accent: '#e2553a',
+      onAccent: '#fff8ef',
+      second: '#f4a28c',
+      deep: '#f6efe2',
+      onDeep: '#13294b',
+      line: '#2f4a75',
+      dark: true,
+    },
+    space,
+    [
+      ['#13294b', 'Navy'],
+      ['#e2553a', 'Koral'],
+      ['#f6efe2', 'Krem'],
+      ['#9fc3e0', 'Langit'],
+    ],
+    'love-away',
+  ),
+  'cotton-press': concept(
+    {
+      paper: '#e9d6b8',
+      surface: '#fffdf8',
+      ink: '#2b2118',
+      muted: '#7a3e2c',
+      accent: '#c4553f',
+      onAccent: '#fffdf8',
+      second: '#9fc3c9',
+      deep: '#2b2118',
+      onDeep: '#fffdf8',
+      line: '#cdb48d',
+    },
+    hand,
+    [
+      ['#f3c7cf', 'Pink pastel'],
+      ['#9fc3c9', 'Biru pastel'],
+      ['#f2c94c', 'Kuning'],
+      ['#fffdf8', 'Putih'],
+    ],
+    'thinking-of-you',
+  ),
+  'lili-malam': concept(
+    {
+      paper: '#0b0b0b',
+      surface: '#151515',
+      ink: '#f2f2f0',
+      muted: '#a3a39e',
+      accent: '#f2f2f0',
+      onAccent: '#0b0b0b',
+      second: '#c9c9c4',
+      deep: '#f2f2f0',
+      onDeep: '#0b0b0b',
+      line: '#333333',
+      dark: true,
+    },
+    instrument,
+    [
+      ['#0b0b0b', 'Hitam'],
+      ['#f2f2f0', 'Putih'],
+      ['#8a8a86', 'Abu'],
+      ['#c9c9c4', 'Perak'],
+    ],
+    'gymnopedie',
+  ),
+  kawung: concept(
+    {
+      paper: '#4a2c19',
+      surface: '#3a2214',
+      ink: '#f3e6c9',
+      muted: '#e8d5ad',
+      accent: '#d6a34f',
+      onAccent: '#3a2214',
+      second: '#a9783c',
+      deep: '#3a2214',
+      onDeep: '#f3e6c9',
+      line: '#7a4a2a',
+      dark: true,
+    },
+    marcellus,
+    [
+      ['#4a2c19', 'Sogan'],
+      ['#d6a34f', 'Prada'],
+      ['#f3e6c9', 'Gading'],
+      ['#2f3b2a', 'Hijau tua'],
+    ],
+    'selepas-senja',
+  ),
+  'pasar-malam': concept(
+    {
+      paper: '#f3e6cc',
+      surface: '#fff4dc',
+      ink: '#1d1a16',
+      muted: '#5a4a3a',
+      accent: '#1d1a16',
+      onAccent: '#f2b134',
+      second: '#e8572a',
+      deep: '#e8572a',
+      onDeep: '#1d1a16',
+      line: '#1d1a16',
+    },
+    grotesk,
+    [
+      ['#e8572a', 'Oranye'],
+      ['#f2b134', 'Kuning'],
+      ['#1d1a16', 'Hitam'],
+      ['#f3e6cc', 'Krem'],
+    ],
+    'love-away',
+  ),
+  kertas: concept(
+    {
+      paper: '#e6f4f8',
+      surface: '#ffffff',
+      ink: '#1f2a44',
+      muted: '#44506b',
+      accent: '#ffe17a',
+      onAccent: '#1f2a44',
+      second: '#ff9db0',
+      deep: '#1f2a44',
+      onDeep: '#fff8ec',
+      line: '#b5d9e6',
+    },
+    fredoka,
+    [
+      ['#bfe3f0', 'Biru langit'],
+      ['#ffe17a', 'Kuning lentera'],
+      ['#ff9db0', 'Pink'],
+      ['#a8cf8a', 'Hijau'],
+    ],
+    'thinking-of-you',
+  ),
+  sawah: concept(
+    {
+      paper: '#eef5df',
+      surface: '#fffaf0',
+      ink: '#2d2a26',
+      muted: '#5f574f',
+      accent: '#ffe17a',
+      onAccent: '#2d2a26',
+      second: '#e2553a',
+      deep: '#2d2a26',
+      onDeep: '#fffaf0',
+      line: '#cfdcb8',
+    },
+    fredoka,
+    [
+      ['#a8cf8a', 'Hijau sawah'],
+      ['#ffe17a', 'Kuning'],
+      ['#e2553a', 'Bata'],
+      ['#fffaf0', 'Krem'],
+    ],
+    'thinking-of-you',
+  ),
+  melati: concept(
+    {
+      paper: '#f4ead6',
+      surface: '#fbf5e8',
+      ink: '#24382a',
+      muted: '#4e6b52',
+      accent: '#2f4a36',
+      onAccent: '#f6f2e8',
+      second: '#c7795a',
+      deep: '#2f4a36',
+      onDeep: '#f6f2e8',
+      line: '#c9d3b8',
+    },
+    fraunces,
+    [
+      ['#7fa070', 'Sage'],
+      ['#f0b8a8', 'Peach'],
+      ['#f4ead6', 'Gading'],
+      ['#2f4a36', 'Hijau hutan'],
+    ],
+    'gymnopedie',
+  ),
+  'kucing-sore': concept(
+    {
+      paper: '#2a2140',
+      surface: '#3a2f58',
+      ink: '#fff8ec',
+      muted: '#e6d9ff',
+      accent: '#ffe17a',
+      onAccent: '#2a2140',
+      second: '#f4a77a',
+      deep: '#fff8ec',
+      onDeep: '#2a2140',
+      line: '#4a3f6e',
+      dark: true,
+    },
+    fredoka,
+    [
+      ['#f4a77a', 'Senja'],
+      ['#2a2140', 'Ungu malam'],
+      ['#ffe17a', 'Kuning'],
+      ['#fff8ec', 'Krem'],
+    ],
+    'thinking-of-you',
+  ),
+}
+
+export const palettes: Record<ThemeId, Palette> = { ...basePalettes, ...conceptPalettes }
 
 export const songs = {
   gymnopedie: { src: '/wedding/gymnopedie.mp3', title: 'Gymnopédie No. 1', artist: 'Erik Satie' },

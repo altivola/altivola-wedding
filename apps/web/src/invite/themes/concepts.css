@@ -8,6 +8,7 @@
 }
 .cc-fall {
   position: absolute;
+  pointer-events: none;
   top: 0;
   width: 10px;
   height: 10px;
@@ -66,8 +67,26 @@
     transform: translateY(-7px);
   }
 }
+/* Motion and texture layers sit above the cover content; taps must go through them. */
 .pc .pm-leak,
-.pc .pm-mist {
+.pc .pm-mist,
+.pc .pm-grain,
+.pc .pm-fireflies,
+.pc .cc-fall,
+.pc .cc-glow,
+.pc .cc-vig,
+.pc .cc-dapple,
+.pc .cc-prada,
+.pc .cc-lamp,
+.pc .cc-shadow,
+.pc .cc-flash,
+.pc .pm-glow,
+.pc .pm-ff,
+.pc .pm-petal,
+.pc .pm-ripple,
+.pc .pm-sheen,
+.pc .pc-shade,
+.pc [aria-hidden="true"]:not(button, a, input) {
   pointer-events: none;
 }
 

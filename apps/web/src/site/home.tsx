@@ -6,6 +6,7 @@ import { ThemeScene } from '@/invite/themes/scene'
 import { weddingBrand } from '@/lib/brand'
 import { useLanguage } from '@/lib/language'
 import { HomeThemeCarousel } from './home-themes'
+import { IsoScene } from './iso/iso-scene'
 import { SiteFooter, SiteNav } from './layout'
 import './premiere.css'
 import './home.css'
@@ -241,6 +242,16 @@ export function HomePage() {
                   {say('Coba jadi tamu', 'Try it as a guest')} <ArrowDown size={17} aria-hidden="true" />
                 </a>
               </div>
+              <ul className="premiere-trust">
+                <li>{say('Gratis bikin dan sebar', 'Free to make and share')}</li>
+                <li>{say('Coba tanpa akun', 'Try it without an account')}</li>
+                <li>
+                  {say(
+                    `Album Plus ${rupiah(albumPlusPrice)} kalau butuh`,
+                    `Album Plus ${rupiah(albumPlusPrice)} if you need it`,
+                  )}
+                </li>
+              </ul>
             </div>
             <div className="premiere-hero-art" aria-hidden="true">
               {heroCharacters.map((character) => (
@@ -255,6 +266,50 @@ export function HomePage() {
               ))}
             </div>
           </div>
+        </section>
+        <section className="premiere-steps site-wrap" id="cara-kerja">
+          <h2 className="premiere-title">{say('Tiga hal, satu link.', 'Three things, one link.')}</h2>
+          <ol>
+            <li>
+              <IsoScene
+                id="envelope"
+                label={say('Kartu undangan keluar dari amplop', 'An invitation card pops out of an envelope')}
+              />
+              <h3>{say('Kirim undangan', 'Send the invitation')}</h3>
+              <p>
+                {say(
+                  'Tiap tamu dapat link dengan namanya sendiri, lengkap dengan acara yang boleh mereka datangi.',
+                  'Every guest gets a link with their own name and only the events they are invited to.',
+                )}
+              </p>
+            </li>
+            <li>
+              <IsoScene
+                id="scanner"
+                label={say('Tiket QR masuk ke pemindai check-in', 'A QR ticket drops into the check-in scanner')}
+              />
+              <h3>{say('Sambut tamu', 'Welcome your guests')}</h3>
+              <p>
+                {say(
+                  'RSVP masuk sendiri. Di hari H, pindai QR tamu dari HP, tanpa buku tamu.',
+                  'RSVPs come in on their own. On the day, scan guest QR codes with a phone, no guest book.',
+                )}
+              </p>
+            </li>
+            <li>
+              <IsoScene
+                id="camera"
+                label={say('Kamera mencetak foto ke kotak album', 'A camera prints a photo into the album box')}
+              />
+              <h3>{say('Kumpulkan foto', 'Collect the photos')}</h3>
+              <p>
+                {say(
+                  'Tamu foto lewat photobooth dan kamera digital di HP mereka. Semua masuk ke satu album.',
+                  'Guests shoot with the photobooth and digital camera on their phones. It all lands in one album.',
+                )}
+              </p>
+            </li>
+          </ol>
         </section>
         <GuestPreview />
         <section className="premiere-designs" id="desain">

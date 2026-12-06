@@ -84,6 +84,34 @@
   justify-content: center;
 }
 
+/* What it costs, right under the buttons, so nobody has to dig for the catch. */
+.premiere-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: color-mix(in srgb, var(--hb-ink) 72%, transparent);
+  font-size: 0.88rem;
+}
+
+.premiere-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.premiere-trust li::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--hb-ink);
+  border-radius: 50%;
+  background: #ffe17a;
+}
+
 .premiere-pill svg {
   flex: none;
 }
@@ -687,4 +715,55 @@
     --card-width: clamp(145px, 50vw, 210px);
     --card-gap: 8px;
   }
+}
+
+/* How it works: three looping isometric scenes. */
+.premiere-steps {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.premiere-steps ol {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+@media (min-width: 820px) {
+  .premiere-steps ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.premiere-steps li {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  counter-increment: step;
+}
+
+.premiere-steps .iso-panel {
+  max-width: 21rem;
+  margin: 0 auto 0.5rem;
+  border: 2px solid var(--hb-ink);
+  border-radius: 1.4rem;
+  background: var(--hb-sand);
+}
+
+.premiere-steps h3 {
+  margin: 0;
+  font-family: var(--hb-display);
+  font-size: 1.35rem;
+}
+
+.premiere-steps h3::before {
+  content: counter(step) ". ";
+}
+
+.premiere-steps p {
+  margin: 0;
+  color: var(--hb-soft);
+  line-height: 1.55;
 }

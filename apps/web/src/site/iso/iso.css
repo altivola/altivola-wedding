@@ -1,0 +1,80 @@
+/* Tokens for the flat-isometric illustrations. --k is panel px / 380, set from script. */
+.iso-panel {
+  --k: 1;
+  --iso-ink: #171717;
+  --iso-paper: #fff;
+  --iso-g1: #efebfa;
+  --iso-g2: #d9d0f3;
+  --iso-card: #ffe17a;
+  margin: 0;
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+.iso-panel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.iso-panel :is(path, line) {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.iso-panel .o {
+  stroke: var(--iso-ink);
+  stroke-width: calc(3px * var(--k));
+}
+.iso-panel .d {
+  stroke: var(--iso-ink);
+  stroke-width: calc(2px * var(--k));
+  fill: none;
+}
+.iso-panel .k {
+  stroke: var(--iso-ink);
+  stroke-width: calc(2px * var(--k));
+}
+.iso-panel .dash {
+  stroke: var(--iso-ink);
+  stroke-width: calc(1.6px * var(--k));
+  fill: none;
+  stroke-dasharray: 5 4;
+  stroke-linecap: butt;
+}
+.iso-panel .ink {
+  fill: var(--iso-ink);
+}
+.iso-panel .paper {
+  fill: var(--iso-paper);
+}
+.iso-panel .g1 {
+  fill: var(--iso-g1);
+}
+.iso-panel .g2 {
+  fill: var(--iso-g2);
+}
+.iso-panel .card,
+.iso-panel .seal {
+  fill: var(--iso-card);
+}
+.iso-panel .photo {
+  fill: var(--iso-g1);
+}
+.iso-panel .screen {
+  transition: fill 120ms;
+}
+.iso-panel .screen.is-on {
+  fill: #2f6f4f;
+}
+.iso-panel .tick {
+  fill: none;
+  stroke: var(--iso-card);
+  stroke-width: calc(4px * var(--k));
+  opacity: 0;
+}
+.iso-panel .burst {
+  opacity: 0;
+}

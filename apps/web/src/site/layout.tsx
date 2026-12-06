@@ -57,7 +57,7 @@ export function SiteNav() {
       <div className="site-wrap site-nav-row">
         <Wordmark />
         <nav className="site-links" aria-label={say('Utama', 'Main')}>
-          <Link to="/" hash="undangan">
+          <Link to="/" hash="cara-kerja">
             {say('Cara kerja', 'How it works')}
           </Link>
           <Link to="/tema">{say('Desain undangan', 'Invitation designs')}</Link>
@@ -91,7 +91,7 @@ export function SiteNav() {
       </div>
       {open && (
         <nav id="album-mobile-menu" className="site-mobile-menu" aria-label={say('Utama', 'Main')}>
-          <Link to="/" hash="undangan" onClick={() => setOpen(false)}>
+          <Link to="/" hash="cara-kerja" onClick={() => setOpen(false)}>
             {say('Cara kerja', 'How it works')}
           </Link>
           <Link to="/tema" onClick={() => setOpen(false)}>
@@ -137,8 +137,15 @@ export function SiteFooter() {
           </Link>
         </div>
         <div>
+          <h3>{say('Bantuan', 'Help')}</h3>
+          <Link to="/kontak">{say('Kontak', 'Contact')}</Link>
+          <Link to="/privasi">{say('Privasi', 'Privacy')}</Link>
+          <Link to="/ketentuan">{say('Ketentuan', 'Terms')}</Link>
+        </div>
+        <div>
           <h3>Altivola</h3>
           <a href="https://www.altivola.workers.dev">{say('Produk lain', 'Other products')}</a>
+          <a href="https://www.altivola.workers.dev/dukung">{say('Dukung Altivola', 'Support Altivola')}</a>
         </div>
       </div>
       <div className="site-wrap site-footer-bottom">

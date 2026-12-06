@@ -1094,9 +1094,17 @@
   border-top: 1px solid rgb(255 255 255 / 0.14);
   font-size: 13px;
 }
+@media (min-width: 560px) and (max-width: 899px) {
+  .site-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
 @media (min-width: 900px) {
   .site-footer-grid {
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
   }
 }
 

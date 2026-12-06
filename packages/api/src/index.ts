@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { contact } from './contact.ts'
 import { pub } from './context.ts'
 import { invitations } from './invitations.ts'
 import { music } from './music.ts'
@@ -18,12 +19,14 @@ export const router = {
     .handler(({ context }) => context.authProviders),
   notes,
   music,
+  contact,
   invitations,
 }
 
 export type Router = typeof router
 export type { AuthProvider, Context } from './context.ts'
-export { mediaKeys, readMedia, removeExpiredAlbums, removeExpiredDrafts } from './invitations.ts'
+export { mediaKeys, readMedia, readPublic, removeExpiredAlbums, removeExpiredDrafts } from './invitations.ts'
 export * from './jobs.ts'
 export type { Note } from './notes.ts'
+export { invitationShareMeta, shareMetaTags } from './share-meta.ts'
 export type { WeddingMedia } from './wedding-media.ts'

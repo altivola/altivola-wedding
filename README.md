@@ -112,6 +112,10 @@ The web app and the API always share one origin: the Vite proxy in dev, nginx in
 
 **Add a UI component.** `cd apps/web && pnpm dlx shadcn@latest add <component>`.
 
+**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, album-plus, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`. Album Plus payments land there too; confirm one with `update album_upgrades set status = 'paid', paid_at = now() where invitation_id = ...`.
+
+**Link previews.** On Cloudflare, `/u/<slug>` goes through the Worker, which rewrites the meta tags of `index.html` with the couple's names, the first dated event and the cover photo (or `public/og/<theme>.jpg`), so WhatsApp shows a real preview. A new theme needs its `og/<theme>.jpg` (1200x630).
+
 **Change Better Auth plugins.** Run `pnpm --filter @app/auth schema` with the database up, and put the new tables or columns in a new migration.
 
 ## Using this template for a new project

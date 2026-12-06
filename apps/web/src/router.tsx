@@ -27,6 +27,25 @@ export const themePreviewRoute = createRoute({
   component: lazyRouteComponent(() => import('./invite/theme-preview'), 'ThemePreviewPage'),
 })
 
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/privasi',
+  component: lazyRouteComponent(() => import('./site/info'), 'PrivacyPage'),
+})
+
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ketentuan',
+  component: lazyRouteComponent(() => import('./site/info'), 'TermsPage'),
+})
+
+const contactRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/kontak',
+  validateSearch: z.object({ topik: z.enum(['help', 'album-plus', 'delete-data', 'other']).optional() }),
+  component: lazyRouteComponent(() => import('./site/info'), 'ContactPage'),
+})
+
 const boothDemoRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/coba/booth',
@@ -129,6 +148,9 @@ export const routeTree = rootRoute.addChildren([
   homeRoute,
   themesRoute,
   themePreviewRoute,
+  privacyRoute,
+  termsRoute,
+  contactRoute,
   boothDemoRoute,
   cameraDemoRoute,
   onboardingRoute,

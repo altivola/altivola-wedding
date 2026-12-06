@@ -1,0 +1,54 @@
+.qris-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  width: min(100%, 17.5rem);
+  margin: 0;
+  padding: 1rem 1rem 0.9rem;
+  border: 2px solid #171717;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 4px 4px 0 #171717;
+  color: #171717;
+  text-align: center;
+}
+
+.qris-card img {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.qris-card figcaption {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.qris-card figcaption span,
+.qris-card figcaption small {
+  color: #4d4d4d;
+  font-size: 0.78rem;
+}
+
+.qris-card figcaption b {
+  margin-top: 0.25rem;
+  font-size: 1.1rem;
+}
+
+.qris-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid #171717;
+  border-radius: 999px;
+  color: #171717;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.qris-save:hover {
+  background: #ffe17a;
+}

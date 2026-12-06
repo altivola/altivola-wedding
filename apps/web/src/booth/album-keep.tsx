@@ -7,9 +7,11 @@ import {
   rupiah,
 } from '@app/api/invitation-model'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { zipSync } from 'fflate'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
+import { QrisCard, qrisMerchant } from '@/components/qris-card'
 import { formatDate } from '@/invite/format'
 import { mediaUrl } from '@/lib/image'
 import { orpc } from '@/lib/orpc'
@@ -64,7 +66,7 @@ export function AlbumKeep({
     orpc.invitations.requestAlbumPlus.mutationOptions({
       onSuccess: (next) => {
         queryClient.setQueryData(planKey.queryKey, next)
-        toast('Permintaan Album Plus terkirim')
+        toast('Tinggal bayar lewat QRIS di bawah')
       },
       onError: () => toast('Permintaan belum terkirim. Coba lagi.'),
     }),
@@ -147,10 +149,24 @@ export function AlbumKeep({
             </p>
           </div>
           {plan.data.requested ? (
-            <p className="st-plus-sent">
-              Permintaan terkirim. Info pembayaran dikirim ke email akunmu dalam 1x24 jam, lalu Album Plus langsung
-              aktif.
-            </p>
+            <div className="st-plus-pay">
+              <QrisCard amount={rupiah(albumPlusPrice)} note="Album Plus untuk undangan ini" />
+              <ol>
+                <li>
+                  Scan QR ini dari aplikasi bank atau e-wallet, atau tekan Simpan QR lalu buka dari galeri. Pastikan
+                  namanya {qrisMerchant}.
+                </li>
+                <li>Bayar {rupiah(albumPlusPrice)}.</li>
+                <li>
+                  Kabari lewat{' '}
+                  <Link to="/kontak" search={{ topik: 'album-plus' }}>
+                    halaman kontak
+                  </Link>{' '}
+                  dengan link undangan ini{slug ? ` (/u/${slug})` : ''} dan jam bayarnya.
+                </li>
+              </ol>
+              <p className="st-plus-sent">Album Plus aktif paling lama 1x24 jam setelah pembayaran dicek.</p>
+            </div>
           ) : (
             <button
               type="button"
@@ -158,7 +174,7 @@ export function AlbumKeep({
               disabled={ask.isPending}
               onClick={() => ask.mutate({ id })}
             >
-              {ask.isPending ? 'Mengirim...' : `Minta Album Plus · ${rupiah(albumPlusPrice)}`}
+              {ask.isPending ? 'Menyiapkan...' : `Ambil Album Plus · ${rupiah(albumPlusPrice)}`}
             </button>
           )}
         </div>

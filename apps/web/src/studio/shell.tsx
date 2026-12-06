@@ -8,6 +8,7 @@ import { draftToken, forgetDraft, setActiveDraft } from '@/lib/drafts'
 import { useLanguage } from '@/lib/language'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
+import { IsoScene } from '@/site/iso/iso-scene'
 import { ThemeThumb } from '@/site/theme-thumb'
 import { type Editable, liveUrl, type SaveState, StudioContext, type StudioValue } from './context'
 import { Icon, type IconName } from './icons'
@@ -76,6 +77,9 @@ function PublishDialog({ value, onClose }: { value: StudioValue; onClose: () => 
     <Modal label="Terbitkan" onClose={onClose}>
       {done ? (
         <>
+          <div className="st-published-scene">
+            <IsoScene id="envelope" label="Kartu undangan keluar dari amplop" />
+          </div>
           <h2>Undanganmu sudah terbit</h2>
           <p className="st-muted">
             Bagikan link ini, atau tambahkan tamu supaya setiap orang dapat link dengan namanya.

@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { MB } from './engine'
-import { type SceneId, scenes } from './scenes'
-import './iso.css'
+import { mountScene } from './player'
+import type { SceneId } from './scenes'
 
 /**
- * A looping flat-isometric illustration. It runs only while on screen, re-measures its stroke
- * scale on resize, and shows one still frame when the visitor prefers reduced motion.
+ * A looping flat-isometric illustration that reacts to the visitor: scrolling pushes the scene
+ * forward or back, dragging sideways scrubs it, and a tap plays it again from the start.
  */
 export function IsoScene({ id, label }: { id: SceneId; label: string }) {
   const figure = useRef<HTMLElement>(null)
@@ -15,59 +14,58 @@ export function IsoScene({ id, label }: { id: SceneId; label: string }) {
     const host = figure.current
     const svg = svgRef.current
     if (!host || !svg) return
-    svg.replaceChildren()
-    const scene = scenes[id]
-    const [x, y, size] = scene.view
-    svg.setAttribute('viewBox', `${x} ${y} ${size} ${size}`)
-    const render = scene.build(svg)
-    let ppu = 1
-    const measure = () => {
-      const width = host.getBoundingClientRect().width || 380
-      host.style.setProperty('--k', String(width / 380))
-      ppu = width / size
-    }
-    measure()
-    const resize = new ResizeObserver(measure)
-    resize.observe(host)
+    const player = mountScene(host, svg, id)
 
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) {
-      MB.enabled = false
-      render(scene.still, 0, ppu)
-      return () => resize.disconnect()
+    let lastScroll = window.scrollY
+    const onScroll = () => {
+      const delta = window.scrollY - lastScroll
+      lastScroll = window.scrollY
+      const box = host.getBoundingClientRect()
+      if (box.bottom < 0 || box.top > window.innerHeight) return
+      player.nudge(Math.max(-0.25, Math.min(0.25, delta / 900)))
     }
 
-    let frame = 0
-    let last = 0
-    let time = 0
-    let visible = false
-    const tick = (now: number) => {
-      const dt = last ? Math.min(1 / 24, Math.max(1 / 240, (now - last) / 1000)) : 1 / 60
-      last = now
-      time += dt
-      render(time, (MB.shutter / 360) * dt, ppu)
-      frame = requestAnimationFrame(tick)
+    let startX = 0
+    let lastX = 0
+    let dragging = false
+    const down = (event: PointerEvent) => {
+      dragging = true
+      startX = event.clientX
+      lastX = event.clientX
+      player.hold(true)
+      host.setPointerCapture(event.pointerId)
+      host.classList.add('is-dragging')
     }
-    const watch = new IntersectionObserver(([entry]) => {
-      const next = entry?.isIntersecting ?? false
-      if (next === visible) return
-      visible = next
-      if (visible) {
-        last = 0
-        frame = requestAnimationFrame(tick)
-      } else cancelAnimationFrame(frame)
-    })
-    render(scene.still, 0, ppu)
-    watch.observe(host)
+    const move = (event: PointerEvent) => {
+      if (!dragging) return
+      const width = host.getBoundingClientRect().width || 1
+      player.nudge(((event.clientX - lastX) / width) * 2.4)
+      lastX = event.clientX
+    }
+    const up = (event: PointerEvent) => {
+      if (!dragging) return
+      dragging = false
+      host.classList.remove('is-dragging')
+      player.hold(false)
+      if (Math.abs(event.clientX - startX) < 6) player.replay()
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    host.addEventListener('pointerdown', down)
+    host.addEventListener('pointermove', move)
+    host.addEventListener('pointerup', up)
+    host.addEventListener('pointercancel', up)
     return () => {
-      cancelAnimationFrame(frame)
-      watch.disconnect()
-      resize.disconnect()
+      player.destroy()
+      window.removeEventListener('scroll', onScroll)
+      host.removeEventListener('pointerdown', down)
+      host.removeEventListener('pointermove', move)
+      host.removeEventListener('pointerup', up)
+      host.removeEventListener('pointercancel', up)
     }
   }, [id])
 
   return (
-    <figure ref={figure} className="iso-panel">
+    <figure ref={figure} className="iso-panel is-interactive" title={label}>
       <svg ref={svgRef} viewBox="0 0 380 380" role="img" aria-label={label} />
     </figure>
   )

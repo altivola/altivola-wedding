@@ -1,4 +1,5 @@
 // The guest photobooth: pick a layout and a frame, take the photos, then save, share or add to the album.
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Check, ChevronRight, Download, ImagePlus, Images, RotateCcw, Share2, Sparkles } from 'lucide-react'
@@ -7,6 +8,7 @@ import { mediaUrl } from '@/lib/image'
 import { useLanguage } from '@/lib/language'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
+import { playMoment } from '@/site/iso/player'
 import {
   allowedFrames,
   defaultFrame,
@@ -754,7 +756,7 @@ function ResultStep({
     },
     onSuccess: async () => {
       setUploaded(true)
-      toast('Fotomu sudah masuk album')
+      playMoment('camera', 'Fotomu sudah masuk album')
       await queryClient.invalidateQueries({ queryKey: orpc.invitations.boothAlbum.key() })
     },
     onError: (error) => toast(errorMessage(error, 'Gagal mengunggah. Coba lagi.')),

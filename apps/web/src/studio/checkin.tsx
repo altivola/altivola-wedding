@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
+import { playMoment } from '@/site/iso/player'
 import { EmptyState } from '@/studio/empty-state'
 import { useStudio } from './context'
 import { Gate } from './gate'
@@ -144,7 +145,7 @@ function CheckInBoard() {
   const confirm = async (guest: Guest, count: number) => {
     try {
       await client.invitations.checkIn({ id: invitation.id, code: guest.code, party: count })
-      toast(`${guest.name} tercatat hadir`)
+      playMoment('scanner', `${guest.name} tercatat hadir`)
       await reload()
     } catch (error) {
       if (error instanceof TypeError) {
@@ -303,7 +304,7 @@ function CheckInBoard() {
             event.preventDefault()
             try {
               await client.invitations.walkIn({ id: invitation.id, name: walkIn.name.trim(), party: walkIn.party })
-              toast(`${walkIn.name} dicatat`)
+              playMoment('scanner', `${walkIn.name} dicatat`)
               setWalkIn({ name: '', party: 1 })
               await reload()
             } catch (error) {

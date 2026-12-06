@@ -78,3 +78,62 @@
 .iso-panel .burst {
   opacity: 0;
 }
+
+/* Homepage scenes: drag sideways to scrub, tap to replay. Vertical swipes still scroll the page. */
+.iso-panel.is-interactive {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 0.2s ease-out;
+}
+.iso-panel.is-interactive:hover {
+  transform: translateY(-3px);
+}
+.iso-panel.is-dragging {
+  cursor: grabbing;
+  transform: scale(0.985);
+}
+
+/* A one-shot scene for a real action, shown like a toast. */
+.iso-moment {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 8px 18px 8px 8px;
+  border: 2px solid #171717;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 4px 4px 0 #171717;
+  color: #171717;
+  font: 700 15px / 1.35 var(--hb-body, system-ui);
+  transform: translateX(-50%);
+  animation: iso-moment-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+  cursor: pointer;
+}
+.iso-moment .iso-panel {
+  flex: none;
+  width: 96px;
+  border-radius: 14px;
+  background: #efebfa;
+}
+.iso-moment p {
+  margin: 0;
+}
+.iso-moment.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+@keyframes iso-moment-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.92);
+  }
+}

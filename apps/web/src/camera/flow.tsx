@@ -1,4 +1,5 @@
 // The guest disposable camera: one roll per guest, no preview, every shot goes to the album.
+
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Check, ChevronLeft, ChevronRight, Lock, SwitchCamera, Zap, ZapOff } from 'lucide-react'
@@ -21,6 +22,7 @@ import {
 import { useLanguage } from '@/lib/language'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
+import { playMoment } from '@/site/iso/player'
 import { cropFrame, type FilmId, filmIds, filmOf, filmSamples, isFilmId } from './films'
 import { useShotQueue } from './queue'
 import './camera.css'
@@ -103,10 +105,13 @@ export function CameraFlow({ data }: { data: GuestData }) {
 
   useEffect(() => {
     if (stage === 'shoot' && roll && left <= 0) {
-      const timer = window.setTimeout(() => setStage('done'), 700)
+      const timer = window.setTimeout(() => {
+        setStage('done')
+        if (!demo) playMoment('camera', 'Satu rol penuh, semua fotonya sudah masuk album')
+      }, 700)
       return () => window.clearTimeout(timer)
     }
-  }, [stage, roll, left])
+  }, [stage, roll, left, demo])
 
   const start = useMutation({
     mutationFn: async () => {

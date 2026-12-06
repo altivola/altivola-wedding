@@ -1818,3 +1818,14 @@ button.st-section {
   opacity: 0;
   pointer-events: none;
 }
+
+/* The envelope scene that greets a freshly published invitation. */
+.st-published-scene {
+  width: min(220px, 60%);
+  margin: -6px auto 4px;
+}
+.st-published-scene .iso-panel {
+  border: 2px solid var(--hb-ink);
+  border-radius: 18px;
+  background: var(--hb-sand);
+}

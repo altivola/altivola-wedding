@@ -632,6 +632,8 @@ const reply: Scene = {
       const a = corners(at(time - win / 2)).map(P)
       const b = corners(at(time + win / 2)).map(P)
       fx.paint((L, u) => draw(L, at(time + u * win)), win ? travel(a, b, ppu) : 0)
+      // Gone before it leaves the panel; the svg does not clip, so the last frame would keep it above the scene.
+      hero.style.opacity = String(1 - span(time / reply.loop, 0.58, 0.7))
       const done = span(time / reply.loop, 0.74, 0.84)
       check.style.opacity = String(done)
       seal.style.transform = `scale(${1 + 0.25 * Math.sin(done * Math.PI)})`

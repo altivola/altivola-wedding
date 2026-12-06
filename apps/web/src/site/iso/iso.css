@@ -153,3 +153,7 @@
   --iso-g2: color-mix(in srgb, var(--p-surface, var(--p-paper)) 58%, var(--p-accent));
   --iso-card: var(--p-accent);
 }
+/* Shadows and slots stay dark even when a night theme has light ink. */
+.inv .iso-panel .ink {
+  fill: color-mix(in srgb, var(--p-ink) 12%, #000);
+}

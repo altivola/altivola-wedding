@@ -5,6 +5,7 @@ import { Check } from 'lucide-react'
 import { type ReactElement, useCallback, useMemo, useState } from 'react'
 import { AlbumKeep } from '@/booth/album-keep'
 import { mediaUrl } from '@/lib/image'
+import { useLanguage } from '@/lib/language'
 import { orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 import { type Editable, useStudio } from '@/studio/context'
@@ -24,23 +25,31 @@ import {
 import { useStripPreview } from './preview'
 import { coupleNames, focusRing, Lightbox, type LightboxItem, timeLabel } from './shared'
 
-const intro = 'Tamu memotret dari ponselnya sendiri dengan frame undanganmu, lalu menitipkan fotonya di album.'
-
 export function BoothTab(): ReactElement {
   const { invitation, owned, requireAccount } = useStudio()
+  const { say } = useLanguage()
+  const intro = say(
+    'Tamu memotret dari ponselnya sendiri dengan frame undanganmu, lalu menitipkan fotonya di album.',
+    'Guests take photos on their own phones with your invitation frame, then leave them in the album.',
+  )
   if (!owned) {
     return (
       <HostPage title="Photobooth" intro={intro}>
         <NoticeCard
-          title="Masuk dulu untuk mengatur photobooth"
-          text="Jadwal buka, pilihan frame, dan album photobooth disimpan di akunmu."
+          title={say('Masuk dulu untuk mengatur photobooth', 'Sign in to set up the photo booth')}
+          text={say(
+            'Jadwal buka, pilihan frame, dan album photobooth disimpan di akunmu.',
+            'The open schedule, frame choices and photo booth album are saved in your account.',
+          )}
           action={
             <button
               type="button"
               className={inkButton}
-              onClick={() => requireAccount('Masuk untuk mengatur photobooth')}
+              onClick={() =>
+                requireAccount(say('Masuk untuk mengatur photobooth', 'Sign in to set up the photo booth'))
+              }
             >
-              Masuk
+              {say('Masuk', 'Sign in')}
             </button>
           }
         />
@@ -50,7 +59,12 @@ export function BoothTab(): ReactElement {
   if (!invitation.slug) {
     return (
       <HostPage title="Photobooth" intro={intro}>
-        <NoticeCard title="Terbitkan undangan dulu untuk membuka photobooth" />
+        <NoticeCard
+          title={say(
+            'Terbitkan undangan dulu untuk membuka photobooth',
+            'Publish your invitation first to open the photo booth',
+          )}
+        />
       </HostPage>
     )
   }
@@ -58,8 +72,13 @@ export function BoothTab(): ReactElement {
 }
 
 function BoothSettings({ invitation, slug }: { invitation: Editable; slug: string }) {
+  const { say, language } = useLanguage()
+  const intro = say(
+    'Tamu memotret dari ponselnya sendiri dengan frame undanganmu, lalu menitipkan fotonya di album.',
+    'Guests take photos on their own phones with your invitation frame, then leave them in the album.',
+  )
   const doc = invitation.published ?? invitation.draft
-  const names = coupleNames(doc)
+  const names = coupleNames(doc, say('Mempelai', 'Couple'))
   const text = useMemo(() => frameText(doc), [doc])
   const save = useSaveSettings()
   const pending = save.isPending ? save.variables?.booth : undefined
@@ -70,7 +89,7 @@ function BoothSettings({ invitation, slug }: { invitation: Editable; slug: strin
   const toggle = (id: string) => {
     const next = chosen.includes(id) ? chosen.filter((value) => value !== id) : [...chosen, id]
     if (!next.length) {
-      toast('Sisakan minimal satu frame')
+      toast(say('Sisakan minimal satu frame', 'Keep at least one frame'))
       return
     }
     const all = frames.every((frame) => next.includes(frame.id))
@@ -81,26 +100,40 @@ function BoothSettings({ invitation, slug }: { invitation: Editable; slug: strin
 
   return (
     <HostPage title="Photobooth" intro={intro}>
-      <Section title="Jadwal buka" hint="Album tetap bisa dilihat tamu kapan saja.">
+      <Section
+        title={say('Jadwal buka', 'Open schedule')}
+        hint={say('Album tetap bisa dilihat tamu kapan saja.', 'Guests can always see the album.')}
+      >
         <OpenSchedule
           name="booth-open"
           value={booth.open}
-          day={eventDate(doc.events)}
+          day={eventDate(doc.events, language)}
           disabled={save.isPending}
           onChange={(open) => save.mutate({ booth: { ...booth, open } })}
         />
       </Section>
 
-      <Section title="QR untuk venue" hint="Link photobooth untuk tamu.">
-        <QrPanel url={url} title="Photobooth" names={names} fileName={`qr-photobooth-${slug}.png`} />
+      <Section
+        title={say('QR untuk venue', 'QR for the venue')}
+        hint={say('Link photobooth untuk tamu.', 'The photo booth link for guests.')}
+      >
+        <QrPanel
+          url={url}
+          title={say('Photobooth', 'Photo booth')}
+          names={names}
+          fileName={`qr-photobooth-${slug}.png`}
+        />
       </Section>
 
       <Section
         title="Frame"
-        hint={`Tamu bisa memilih dari ${chosen.length} frame. Frame tema undanganmu dipilih lebih dulu.`}
+        hint={say(
+          `Tamu bisa memilih dari ${chosen.length} frame. Frame tema undanganmu dipilih lebih dulu.`,
+          `Guests can choose from ${chosen.length} frames. Your invitation theme frame is picked first.`,
+        )}
       >
         <fieldset className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7" disabled={save.isPending}>
-          <legend className="sr-only">Frame yang bisa dipilih tamu</legend>
+          <legend className="sr-only">{say('Frame yang bisa dipilih tamu', 'Frames guests can choose')}</legend>
           {frames.map((frame) => (
             <FrameCheck
               key={frame.id}
@@ -132,6 +165,7 @@ function FrameCheck({
   theme: boolean
   onToggle: () => void
 }) {
+  const { language, say } = useLanguage()
   const url = useStripPreview('grid', frame.id, text, undefined, 0.16)
   return (
     <label
@@ -155,27 +189,35 @@ function FrameCheck({
           {checked ? <Check className="size-3.5" /> : null}
         </span>
       </span>
-      <span className="truncate font-semibold text-[12px] text-ink">{frame.label}</span>
-      {theme ? <span className="-mt-2 text-[11px] text-soft">Tema undangan</span> : null}
+      <span className="truncate font-semibold text-[12px] text-ink">
+        {language === 'en' ? frame.labelEn : frame.label}
+      </span>
+      {theme ? <span className="-mt-2 text-[11px] text-soft">{say('Tema undangan', 'Invitation theme')}</span> : null}
     </label>
   )
 }
 
 function BoothAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: string }) {
+  const { say, language } = useLanguage()
   const albums = useQuery(orpc.invitations.hostAlbums.queryOptions({ input: { id } }))
   const [item, setItem] = useState<LightboxItem | null>(null)
   const close = useCallback(() => setItem(null), [])
   const strips = albums.data?.strips ?? []
   const guests = new Set(strips.map((strip) => strip.guestName.trim().toLowerCase())).size
   return (
-    <Section title="Album photobooth" hint="Foto strip yang dititipkan tamu.">
+    <Section
+      title={say('Album photobooth', 'Photo booth album')}
+      hint={say('Foto strip yang dititipkan tamu.', 'Photo strips guests left for you.')}
+    >
       <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-[360px]">
-        <Stat label="Foto strip" value={albums.isPending ? '...' : strips.length} />
-        <Stat label="Tamu" value={albums.isPending ? '...' : guests} />
+        <Stat label={say('Foto strip', 'Photo strips')} value={albums.isPending ? '...' : strips.length} />
+        <Stat label={say('Tamu', 'Guests')} value={albums.isPending ? '...' : guests} />
       </div>
       {albums.data && <AlbumKeep id={id} doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
       {albums.isError ? (
-        <p className="text-[14px] text-soft">Album belum bisa dimuat. Muat ulang halaman ini.</p>
+        <p className="text-[14px] text-soft">
+          {say('Album belum bisa dimuat. Muat ulang halaman ini.', 'Could not load the album. Reload this page.')}
+        </p>
       ) : albums.isPending ? (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {['a', 'b', 'c', 'd', 'e'].map((key) => (
@@ -191,9 +233,9 @@ function BoothAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: s
               onClick={() =>
                 setItem({
                   src: mediaUrl(strip.mediaId),
-                  alt: `Foto strip dari ${strip.guestName}`,
+                  alt: say(`Foto strip dari ${strip.guestName}`, `Photo strip from ${strip.guestName}`),
                   title: strip.guestName,
-                  meta: timeLabel(strip.createdAt),
+                  meta: timeLabel(strip.createdAt, language),
                   fileName: `photobooth-${strip.id.slice(0, 8)}.jpg`,
                 })
               }
@@ -202,19 +244,22 @@ function BoothAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: s
               <span className="grid aspect-[2/3] w-full place-items-center overflow-hidden rounded-[8px] bg-sand/70 p-1.5">
                 <img
                   src={mediaUrl(strip.mediaId)}
-                  alt={`Foto strip dari ${strip.guestName}`}
+                  alt={say(`Foto strip dari ${strip.guestName}`, `Photo strip from ${strip.guestName}`)}
                   loading="lazy"
                   className="max-h-full max-w-full rounded-[2px] shadow-md"
                 />
               </span>
               <span className="truncate font-semibold text-[12px] text-ink">{strip.guestName}</span>
-              <span className="-mt-1.5 truncate text-[11px] text-soft">{timeLabel(strip.createdAt)}</span>
+              <span className="-mt-1.5 truncate text-[11px] text-soft">{timeLabel(strip.createdAt, language)}</span>
             </button>
           ))}
         </div>
       ) : (
         <EmptyState art="photographer">
-          Belum ada foto. Bagikan QR atau link photobooth ke tamu di hari acara.
+          {say(
+            'Belum ada foto. Bagikan QR atau link photobooth ke tamu di hari acara.',
+            'No photos yet. Share the photo booth QR or link with guests on the event day.',
+          )}
         </EmptyState>
       )}
       <Lightbox item={item} onClose={close} />

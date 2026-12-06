@@ -12,11 +12,14 @@ export function toast(message: string, duration = 2600) {
   timer = window.setTimeout(() => element.remove(), duration)
 }
 
-export async function copyText(text: string, message = 'Disalin') {
+// The page language (set on <html> by the root layout) picks the wording when the caller gives none.
+const english = () => document.documentElement.lang === 'en'
+
+export async function copyText(text: string, message = english() ? 'Copied' : 'Disalin') {
   try {
     await navigator.clipboard.writeText(text)
     toast(message)
   } catch {
-    window.prompt('Salin teks ini', text)
+    window.prompt(english() ? 'Copy this text' : 'Salin teks ini', text)
   }
 }

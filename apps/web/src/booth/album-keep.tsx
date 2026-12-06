@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { QrisCard, qrisMerchant } from '@/components/qris-card'
 import { formatDate } from '@/invite/format'
 import { mediaUrl } from '@/lib/image'
+import { useLanguage } from '@/lib/language'
 import { orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 
@@ -49,6 +50,7 @@ export function AlbumKeep({
   strips: { id: string; mediaId: string; guestName: string }[]
   shots: { id: string; mediaId: string; guestName: string }[]
 }) {
+  const { say, language } = useLanguage()
   const [progress, setProgress] = useState<string | null>(null)
   const expires = albumExpiresOn(doc)
   const files: AlbumFile[] = [
@@ -66,9 +68,9 @@ export function AlbumKeep({
     orpc.invitations.requestAlbumPlus.mutationOptions({
       onSuccess: (next) => {
         queryClient.setQueryData(planKey.queryKey, next)
-        toast('Tinggal bayar lewat QRIS di bawah')
+        toast(say('Tinggal bayar lewat QRIS di bawah', 'Just pay with the QRIS below'))
       },
-      onError: () => toast('Permintaan belum terkirim. Coba lagi.'),
+      onError: () => toast(say('Permintaan belum terkirim. Coba lagi.', 'Your request was not sent. Try again.')),
     }),
   )
   const used = plan.data?.used ?? strips.length + shots.length
@@ -100,9 +102,13 @@ export function AlbumKeep({
         size += bytes.length
       }
       flush()
-      toast(parts > 1 ? `Album diunduh dalam ${parts} file ZIP` : 'Album diunduh')
+      toast(
+        parts > 1
+          ? say(`Album diunduh dalam ${parts} file ZIP`, `Album downloaded in ${parts} ZIP files`)
+          : say('Album diunduh', 'Album downloaded'),
+      )
     } catch {
-      toast('Album belum bisa diunduh. Coba lagi.')
+      toast(say('Album belum bisa diunduh. Coba lagi.', 'Could not download the album. Try again.'))
     } finally {
       setProgress(null)
     }
@@ -113,59 +119,93 @@ export function AlbumKeep({
       <div>
         <strong>
           {expired
-            ? 'Masa simpan foto tamu sudah lewat'
+            ? say('Masa simpan foto tamu sudah lewat', 'The guest photo storage period has ended')
             : expires
-              ? `Foto tamu disimpan sampai ${formatDate(expires, 'id')}`
-              : `Foto tamu disimpan ${albumKeepDays} hari setelah acara`}
+              ? say(
+                  `Foto tamu disimpan sampai ${formatDate(expires, language)}`,
+                  `Guest photos are kept until ${formatDate(expires, language)}`,
+                )
+              : say(
+                  `Foto tamu disimpan ${albumKeepDays} hari setelah acara`,
+                  `Guest photos are kept for ${albumKeepDays} days after the event`,
+                )}
         </strong>
         <p>
           {expired
-            ? 'Foto strip dan jepretan kamera dihapus otomatis. Foto dan lagu di undanganmu tetap ada.'
+            ? say(
+                'Foto strip dan jepretan kamera dihapus otomatis. Foto dan lagu di undanganmu tetap ada.',
+                'Photo strips and camera shots are deleted automatically. The photos and song in your invitation stay.',
+              )
             : expires
-              ? `Itu ${albumKeepDays} hari setelah acara terakhir. Unduh semuanya sebelum tanggal itu, setelahnya foto tamu dihapus otomatis.`
-              : 'Isi tanggal acara supaya tanggal hapusnya jelas. Unduh semuanya sebelum masa simpan habis.'}
+              ? say(
+                  `Itu ${albumKeepDays} hari setelah acara terakhir. Unduh semuanya sebelum tanggal itu, setelahnya foto tamu dihapus otomatis.`,
+                  `That is ${albumKeepDays} days after the last event. Download everything before that date, because guest photos are deleted automatically after it.`,
+                )
+              : say(
+                  'Isi tanggal acara supaya tanggal hapusnya jelas. Unduh semuanya sebelum masa simpan habis.',
+                  'Add your event date so the delete date is clear. Download everything before the storage period ends.',
+                )}
         </p>
       </div>
       {plan.data && (
         <div className="st-keep-count">
           <span>
-            <b>{Math.min(used, limit)}</b> / {limit} foto tamu{plus ? ' · Album Plus' : ''}
+            <b>{Math.min(used, limit)}</b> / {limit} {say('foto tamu', 'guest photos')}
+            {plus ? ' · Album Plus' : ''}
           </span>
           <span className="st-keep-bar" aria-hidden="true">
             <span style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} />
           </span>
-          {full && <small>Album penuh. Tamu tidak bisa menambah foto lagi.</small>}
+          {full && (
+            <small>
+              {say(
+                'Album penuh. Tamu tidak bisa menambah foto lagi.',
+                'The album is full. Guests cannot add more photos.',
+              )}
+            </small>
+          )}
         </div>
       )}
       {plan.data && !plus && (
         <div className={full ? 'st-plus is-full' : 'st-plus'}>
           <div>
-            <strong>Versi gratis memang sedikit</strong>
+            <strong>{say('Versi gratis memang sedikit', 'The free plan is small')}</strong>
             <p>
-              Akun gratis memuat {limit} foto tamu untuk semua undanganmu, photobooth dan kamera digabung. Undangan ini
-              sudah memakai {plan.data.here}. Mau lebih banyak? Album Plus {rupiah(albumPlusPrice)} sekali bayar per
-              undangan: album sendiri sampai {albumPlusPhotos} foto tamu, tetap disimpan {albumKeepDays} hari setelah
-              acara.
+              {say(
+                `Akun gratis memuat ${limit} foto tamu untuk semua undanganmu, photobooth dan kamera digabung. Undangan ini sudah memakai ${plan.data.here}. Mau lebih banyak? Album Plus ${rupiah(albumPlusPrice)} sekali bayar per undangan: album sendiri sampai ${albumPlusPhotos} foto tamu, tetap disimpan ${albumKeepDays} hari setelah acara.`,
+                `A free account holds ${limit} guest photos across all your invitations, photo booth and camera combined. This invitation has used ${plan.data.here}. Want more? Album Plus is ${rupiah(albumPlusPrice)}, paid once per invitation: its own album with up to ${albumPlusPhotos} guest photos, kept for ${albumKeepDays} days after the event.`,
+              )}
             </p>
           </div>
           {plan.data.requested ? (
             <div className="st-plus-pay">
-              <QrisCard amount={rupiah(albumPlusPrice)} note="Album Plus untuk undangan ini" />
+              <QrisCard
+                amount={rupiah(albumPlusPrice)}
+                note={say('Album Plus untuk undangan ini', 'Album Plus for this invitation')}
+              />
               <ol>
                 <li>
-                  Scan QR ini dari aplikasi bank atau e-wallet, atau tekan Simpan QR lalu buka dari galeri. Pastikan
-                  namanya {qrisMerchant}.
+                  {say(
+                    `Scan QR ini dari aplikasi bank atau e-wallet, atau tekan Simpan QR lalu buka dari galeri. Pastikan namanya ${qrisMerchant}.`,
+                    `Scan this QR from your bank or e-wallet app, or tap Save QR and open it from your gallery. Make sure the name is ${qrisMerchant}.`,
+                  )}
                 </li>
-                <li>Bayar {rupiah(albumPlusPrice)}.</li>
+                <li>{say(`Bayar ${rupiah(albumPlusPrice)}.`, `Pay ${rupiah(albumPlusPrice)}.`)}</li>
                 <li>
-                  Kabari lewat{' '}
+                  {say('Kabari lewat', 'Send a note on the')}{' '}
                   <Link to="/kontak" search={{ topik: 'album-plus' }}>
-                    halaman kontak
+                    {say('halaman kontak', 'contact page')}
                   </Link>{' '}
-                  dengan link undangan ini{slug ? ` (/u/${slug})` : ''} dan jam bayarnya.
+                  {say('dengan link undangan ini', 'with this invitation link')}
+                  {slug ? ` (/u/${slug})` : ''} {say('dan jam bayarnya.', 'and the time you paid.')}
                 </li>
               </ol>
-              <p className="st-plus-sent">Album Plus aktif paling lama 1x24 jam setelah pembayaran dicek.</p>
+              <p className="st-plus-sent">
+                {say(
+                  'Album Plus aktif paling lama 1x24 jam setelah pembayaran dicek.',
+                  'Album Plus turns on within 24 hours after the payment is checked.',
+                )}
+              </p>
             </div>
           ) : (
             <button
@@ -174,7 +214,9 @@ export function AlbumKeep({
               disabled={ask.isPending}
               onClick={() => ask.mutate({ id })}
             >
-              {ask.isPending ? 'Menyiapkan...' : `Ambil Album Plus · ${rupiah(albumPlusPrice)}`}
+              {ask.isPending
+                ? say('Menyiapkan...', 'Getting ready...')
+                : say(`Ambil Album Plus · ${rupiah(albumPlusPrice)}`, `Get Album Plus · ${rupiah(albumPlusPrice)}`)}
             </button>
           )}
         </div>
@@ -187,7 +229,9 @@ export function AlbumKeep({
           onClick={() => void download()}
         >
           <Download className="size-4" aria-hidden="true" />
-          {progress ? `Mengunduh ${progress}` : `Unduh semua (${files.length} foto)`}
+          {progress
+            ? say(`Mengunduh ${progress}`, `Downloading ${progress}`)
+            : say(`Unduh semua (${files.length} foto)`, `Download all (${files.length} photos)`)}
         </button>
       )}
     </div>

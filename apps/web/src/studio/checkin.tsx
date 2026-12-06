@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '@/lib/language'
 import { client, errorMessage, orpc } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 import { playMoment } from '@/site/iso/player'
@@ -76,6 +77,7 @@ function writeQueue(id: string, queue: Queued[]) {
 
 function CheckInBoard() {
   const { invitation } = useStudio()
+  const { language, say } = useLanguage()
   const queryClient = useQueryClient()
   const guests = useQuery({
     ...orpc.invitations.guests.queryOptions({ input: { id: invitation.id } }),
@@ -129,7 +131,7 @@ function CheckInBoard() {
         const code = readCode(text, invitation.slug)
         const guest = guests.data?.find((item) => item.code === code)
         if (!guest) {
-          toast('Kode ini bukan untuk undangan ini')
+          toast(say('Kode ini bukan untuk undangan ini', 'This code is not for this invitation'))
           return
         }
         setFound(guest)
@@ -137,15 +139,20 @@ function CheckInBoard() {
       })
       .catch(() => {
         setScanning(false)
-        toast('Kamera tidak bisa dibuka. Izinkan kamera atau cari nama tamu.')
+        toast(
+          say(
+            'Kamera tidak bisa dibuka. Izinkan kamera atau cari nama tamu.',
+            'The camera could not open. Allow camera access or search for the guest by name.',
+          ),
+        )
       })
     return () => controller.abort()
-  }, [scanning, guests.data, invitation.slug])
+  }, [scanning, guests.data, invitation.slug, say])
 
   const confirm = async (guest: Guest, count: number) => {
     try {
       await client.invitations.checkIn({ id: invitation.id, code: guest.code, party: count })
-      playMoment('scanner', `${guest.name} tercatat hadir`)
+      playMoment('scanner', say(`${guest.name} tercatat hadir`, `${guest.name} is checked in`))
       await reload()
     } catch (error) {
       if (error instanceof TypeError) {
@@ -155,9 +162,14 @@ function CheckInBoard() {
         ]
         writeQueue(invitation.id, next)
         setQueue(next)
-        toast(`Sinyal lemah. ${guest.name} disimpan dan dikirim saat online.`)
+        toast(
+          say(
+            `Sinyal lemah. ${guest.name} disimpan dan dikirim saat online.`,
+            `Weak signal. ${guest.name} is saved and will be sent when you are online.`,
+          ),
+        )
       } else {
-        toast(errorMessage(error))
+        toast(errorMessage(error, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
       }
     } finally {
       setFound(null)
@@ -169,7 +181,7 @@ function CheckInBoard() {
       await client.invitations.checkIn({ id: invitation.id, code: guest.code, party: 1, undo: true })
       await reload()
     } catch (error) {
-      toast(errorMessage(error))
+      toast(errorMessage(error, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
     }
   }
 
@@ -188,31 +200,36 @@ function CheckInBoard() {
           <b>
             {people} / {expected}
           </b>
-          <span>orang datang dari yang konfirmasi</span>
+          <span>{say('orang datang dari yang konfirmasi', 'people arrived out of those who confirmed')}</span>
         </div>
         <div className="st-stat">
           <b>{arrived.filter((guest) => !guest.walkIn).length}</b>
-          <span>tamu undangan</span>
+          <span>{say('tamu undangan', 'invited guests')}</span>
         </div>
         <div className="st-stat">
           <b>{arrived.filter((guest) => guest.walkIn).length}</b>
-          <span>tamu tanpa undangan</span>
+          <span>{say('tamu tanpa undangan', 'walk-in guests')}</span>
         </div>
         {queue.length > 0 && (
           <div className="st-stat">
             <b>{queue.length}</b>
-            <span>menunggu sinyal</span>
+            <span>{say('menunggu sinyal', 'waiting for signal')}</span>
           </div>
         )}
       </div>
       <div className="st-card">
-        <h2>Scan QR tamu</h2>
-        <p className="st-muted">Tamu yang konfirmasi hadir punya QR di undangannya. Arahkan kamera ke kode itu.</p>
+        <h2>{say('Scan QR tamu', 'Scan guest QR')}</h2>
+        <p className="st-muted">
+          {say(
+            'Tamu yang konfirmasi hadir punya QR di undangannya. Arahkan kamera ke kode itu.',
+            'Guests who confirmed have a QR on their invitation. Point the camera at that code.',
+          )}
+        </p>
         {scanning ? (
           <div className="ci-scan">
             <video ref={video} playsInline muted />
             <button type="button" className="st-button" onClick={() => setScanning(false)}>
-              Berhenti
+              {say('Berhenti', 'Stop')}
             </button>
           </div>
         ) : (
@@ -222,24 +239,29 @@ function CheckInBoard() {
             style={{ marginTop: 12 }}
             onClick={() => setScanning(true)}
           >
-            <Icon name="scan" /> Mulai scan
+            <Icon name="scan" /> {say('Mulai scan', 'Start scan')}
           </button>
         )}
       </div>
       {found && (
-        <Modal label="Check-in" onClose={() => setFound(null)}>
+        <Modal label={say('Check-in', 'Check-in')} onClose={() => setFound(null)}>
           <h2>{found.name}</h2>
           <p className="st-muted">
-            {found.attending ? `Konfirmasi hadir ${found.party ?? found.seats} orang` : 'Belum konfirmasi'} ·{' '}
-            {found.seats} kursi
-            {found.checkedInAt ? ' · sudah check-in sebelumnya' : ''}
+            {found.attending
+              ? say(
+                  `Konfirmasi hadir ${found.party ?? found.seats} orang`,
+                  `Confirmed ${found.party ?? found.seats} ${(found.party ?? found.seats) === 1 ? 'person' : 'people'}`,
+                )
+              : say('Belum konfirmasi', 'Not confirmed')}{' '}
+            · {say(`${found.seats} kursi`, `${found.seats} ${found.seats === 1 ? 'seat' : 'seats'}`)}
+            {found.checkedInAt ? say(' · sudah check-in sebelumnya', ' · already checked in') : ''}
           </p>
           <div className="ci-stepper">
-            <span>Jumlah yang datang</span>
+            <span>{say('Jumlah yang datang', 'People arriving')}</span>
             <button
               type="button"
               className="st-icon-button"
-              aria-label="Kurangi"
+              aria-label={say('Kurangi', 'Decrease')}
               onClick={() => setParty(Math.max(1, party - 1))}
             >
               −
@@ -248,29 +270,40 @@ function CheckInBoard() {
             <button
               type="button"
               className="st-icon-button"
-              aria-label="Tambah"
+              aria-label={say('Tambah', 'Increase')}
               onClick={() => setParty(Math.min(20, party + 1))}
             >
               +
             </button>
           </div>
-          {party > found.seats && <p className="st-hint is-bad">Lebih banyak dari undangan. Tetap bisa dicatat.</p>}
+          {party > found.seats && (
+            <p className="st-hint is-bad">
+              {say(
+                'Lebih banyak dari undangan. Tetap bisa dicatat.',
+                'More than the invitation allows. You can still record it.',
+              )}
+            </p>
+          )}
           <div className="st-row is-end">
             <button type="button" className="st-button" onClick={() => setFound(null)}>
-              Batal
+              {say('Batal', 'Cancel')}
             </button>
             <button type="button" className="st-button is-dark" onClick={() => confirm(found, party)}>
-              <Icon name="check" /> Catat hadir
+              <Icon name="check" /> {say('Catat hadir', 'Mark as arrived')}
             </button>
           </div>
         </Modal>
       )}
       <div className="st-card">
-        <h2>Cari nama</h2>
-        <p className="st-muted">Untuk tamu yang lupa QR-nya.</p>
+        <h2>{say('Cari nama', 'Search by name')}</h2>
+        <p className="st-muted">{say('Untuk tamu yang lupa QR-nya.', 'For guests who forgot their QR.')}</p>
         <label className="st-search" style={{ marginTop: 12 }}>
           <Icon name="search" size={16} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ketik nama tamu" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={say('Ketik nama tamu', 'Type the guest name')}
+          />
         </label>
         <div className="st-list" style={{ marginTop: 6 }}>
           {matches.map((guest) => (
@@ -278,7 +311,9 @@ function CheckInBoard() {
               <div className="st-list-main">
                 <strong>{guest.name}</strong>
                 <span>
-                  {guest.label || 'Tamu'} · {guest.seats} kursi{guest.checkedInAt ? ' · sudah datang' : ''}
+                  {guest.label || say('Tamu', 'Guest')} ·{' '}
+                  {say(`${guest.seats} kursi`, `${guest.seats} ${guest.seats === 1 ? 'seat' : 'seats'}`)}
+                  {guest.checkedInAt ? say(' · sudah datang', ' · arrived') : ''}
                 </span>
               </div>
               <button
@@ -289,14 +324,14 @@ function CheckInBoard() {
                   setParty(guest.party || guest.seats)
                 }}
               >
-                Check-in
+                {say('Check-in', 'Check-in')}
               </button>
             </div>
           ))}
         </div>
       </div>
       <div className="st-card">
-        <h2>Tamu tanpa undangan</h2>
+        <h2>{say('Tamu tanpa undangan', 'Walk-in guests')}</h2>
         <form
           className="st-row"
           style={{ marginTop: 12 }}
@@ -304,11 +339,11 @@ function CheckInBoard() {
             event.preventDefault()
             try {
               await client.invitations.walkIn({ id: invitation.id, name: walkIn.name.trim(), party: walkIn.party })
-              playMoment('scanner', `${walkIn.name} dicatat`)
+              playMoment('scanner', say(`${walkIn.name} dicatat`, `${walkIn.name} is added`))
               setWalkIn({ name: '', party: 1 })
               await reload()
             } catch (error) {
-              toast(errorMessage(error))
+              toast(errorMessage(error, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
             }
           }}
         >
@@ -317,7 +352,7 @@ function CheckInBoard() {
             style={{ flex: 1, minWidth: 180 }}
             value={walkIn.name}
             onChange={(event) => setWalkIn({ ...walkIn, name: event.target.value })}
-            placeholder="Nama"
+            placeholder={say('Nama', 'Name')}
             required
             maxLength={100}
           />
@@ -327,21 +362,23 @@ function CheckInBoard() {
             min={1}
             max={20}
             value={walkIn.party}
-            aria-label="Jumlah orang"
+            aria-label={say('Jumlah orang', 'Number of people')}
             onChange={(event) =>
               setWalkIn({ ...walkIn, party: Math.max(1, Math.min(20, Number(event.target.value) || 1)) })
             }
             style={{ width: 80 }}
           />
           <button type="submit" className="st-button is-dark">
-            Catat
+            {say('Catat', 'Add')}
           </button>
         </form>
       </div>
       <div className="st-card">
-        <h2>Baru datang</h2>
+        <h2>{say('Baru datang', 'Just arrived')}</h2>
         <div className="st-list" style={{ marginTop: 6 }}>
-          {arrived.length === 0 && <EmptyState art="groom">Belum ada yang check-in.</EmptyState>}
+          {arrived.length === 0 && (
+            <EmptyState art="groom">{say('Belum ada yang check-in.', 'No one has checked in yet.')}</EmptyState>
+          )}
           {[...arrived]
             .sort((a, b) => (b.checkedInAt ?? '').localeCompare(a.checkedInAt ?? ''))
             .slice(0, 30)
@@ -350,16 +387,22 @@ function CheckInBoard() {
                 <div className="st-list-main">
                   <strong>{guest.name}</strong>
                   <span>
-                    {guest.checkedInParty} orang ·{' '}
+                    {say(
+                      `${guest.checkedInParty} orang`,
+                      `${guest.checkedInParty} ${guest.checkedInParty === 1 ? 'person' : 'people'}`,
+                    )}{' '}
+                    ·{' '}
                     {guest.checkedInAt
-                      ? new Date(guest.checkedInAt).toLocaleTimeString('id-ID', { timeStyle: 'short' })
+                      ? new Date(guest.checkedInAt).toLocaleTimeString(language === 'en' ? 'en-GB' : 'id-ID', {
+                          timeStyle: 'short',
+                        })
                       : ''}
-                    {guest.walkIn ? ' · tanpa undangan' : ''}
+                    {guest.walkIn ? say(' · tanpa undangan', ' · walk-in') : ''}
                   </span>
                 </div>
                 {!guest.walkIn && (
                   <button type="button" className="st-button is-small is-ghost" onClick={() => undo(guest)}>
-                    Batalkan
+                    {say('Batalkan', 'Undo')}
                   </button>
                 )}
               </div>
@@ -371,9 +414,10 @@ function CheckInBoard() {
 }
 
 export function CheckInPage() {
+  const { say } = useLanguage()
   return (
     <div className="st-page">
-      <Gate what="check-in" needsPublish>
+      <Gate what={say('check-in', 'check-in')} needsPublish>
         <CheckInBoard />
       </Gate>
     </div>

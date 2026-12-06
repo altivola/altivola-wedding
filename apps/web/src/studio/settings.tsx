@@ -3,18 +3,24 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { authClient } from '@/lib/auth'
 import { forgetDraft } from '@/lib/drafts'
+import { type Language, useLanguage } from '@/lib/language'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
 import { liveUrl, useStudio } from './context'
 import { Icon } from './icons'
 import { SignOutButton } from './sign-out'
 
-function when(value: string | null) {
-  return value ? new Date(value).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) : 'Belum'
+function when(value: string | null, language: Language) {
+  if (!value) return language === 'en' ? 'Not yet' : 'Belum'
+  return new Date(value).toLocaleString(language === 'en' ? 'en-GB' : 'id-ID', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  })
 }
 
 export function SettingsPage() {
   const { invitation, doc, owned, requireAccount, saveNow } = useStudio()
+  const { language, say } = useLanguage()
   const { data: session } = authClient.useSession()
   const navigate = useNavigate()
   const [confirm, setConfirm] = useState('')
@@ -25,10 +31,10 @@ export function SettingsPage() {
     try {
       await client.invitations.remove({ id: invitation.id })
       forgetDraft(invitation.id)
-      toast('Undangan dihapus')
+      toast(say('Undangan dihapus', 'Invitation deleted'))
       await navigate({ to: '/studio' })
     } catch (error) {
-      toast(errorMessage(error))
+      toast(errorMessage(error, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
       setBusy(false)
     }
   }
@@ -36,11 +42,11 @@ export function SettingsPage() {
     <div className="st-page">
       {session && (
         <div className="st-card">
-          <h2>Akun</h2>
+          <h2>{say('Akun', 'Account')}</h2>
           <div className="st-list" style={{ marginTop: 8 }}>
             <div className="st-list-row">
               <div className="st-list-main">
-                <strong>Masuk sebagai</strong>
+                <strong>{say('Masuk sebagai', 'Signed in as')}</strong>
                 <span>{session.user.email}</span>
               </div>
               <SignOutButton before={saveNow} />
@@ -49,73 +55,86 @@ export function SettingsPage() {
         </div>
       )}
       <div className="st-card">
-        <h2>Tentang undangan ini</h2>
+        <h2>{say('Tentang undangan ini', 'About this invitation')}</h2>
         <div className="st-list" style={{ marginTop: 8 }}>
           <div className="st-list-row">
             <div className="st-list-main">
-              <strong>Alamat</strong>
-              <span>{invitation.slug ? liveUrl(invitation.slug) : 'Dipilih saat terbit'}</span>
+              <strong>{say('Alamat', 'Address')}</strong>
+              <span>
+                {invitation.slug ? liveUrl(invitation.slug) : say('Dipilih saat terbit', 'Chosen when you publish')}
+              </span>
             </div>
             {invitation.slug && (
               <button
                 type="button"
                 className="st-button is-small"
-                onClick={() => void copyText(liveUrl(invitation.slug ?? ''), 'Link disalin')}
+                onClick={() => void copyText(liveUrl(invitation.slug ?? ''), say('Link disalin', 'Link copied'))}
               >
-                <Icon name="copy" size={15} /> Salin
+                <Icon name="copy" size={15} /> {say('Salin', 'Copy')}
               </button>
             )}
           </div>
           <div className="st-list-row">
             <div className="st-list-main">
-              <strong>Tema</strong>
+              <strong>{say('Tema', 'Theme')}</strong>
               <span>{theme?.name}</span>
             </div>
           </div>
           <div className="st-list-row">
             <div className="st-list-main">
-              <strong>Terbit</strong>
-              <span>{when(invitation.publishedAt)}</span>
+              <strong>{say('Terbit', 'Published')}</strong>
+              <span>{when(invitation.publishedAt, language)}</span>
             </div>
           </div>
           <div className="st-list-row">
             <div className="st-list-main">
-              <strong>Dibuat</strong>
-              <span>{when(invitation.createdAt)}</span>
+              <strong>{say('Dibuat', 'Created')}</strong>
+              <span>{when(invitation.createdAt, language)}</span>
             </div>
           </div>
           <div className="st-list-row">
             <div className="st-list-main">
-              <strong>Penyimpanan</strong>
+              <strong>{say('Penyimpanan', 'Storage')}</strong>
               <span>
                 {owned
-                  ? 'Tersimpan di akunmu'
-                  : `Draf tanpa akun, dihapus ${invitation.expiresAt ? when(invitation.expiresAt) : 'setelah 3 hari'}`}
+                  ? say('Tersimpan di akunmu', 'Saved to your account')
+                  : say(
+                      `Draf tanpa akun, dihapus ${invitation.expiresAt ? when(invitation.expiresAt, language) : 'setelah 3 hari'}`,
+                      `Draft without an account, deleted ${invitation.expiresAt ? when(invitation.expiresAt, language) : 'after 3 days'}`,
+                    )}
               </span>
             </div>
             {!owned && (
               <button
                 type="button"
                 className="st-button is-small is-dark"
-                onClick={() => requireAccount('Masuk untuk menyimpan undangan ini.')}
+                onClick={() =>
+                  requireAccount(say('Masuk untuk menyimpan undangan ini.', 'Sign in to save this invitation.'))
+                }
               >
-                Simpan ke akun
+                {say('Simpan ke akun', 'Save to account')}
               </button>
             )}
           </div>
         </div>
         <p className="st-hint">
-          Alamat undangan bisa diganti lewat tombol Terbitkan. Link lama berhenti bekerja setelah alamat diganti.
+          {say(
+            'Alamat undangan bisa diganti lewat tombol Terbitkan. Link lama berhenti bekerja setelah alamat diganti.',
+            'You can change the invitation address with the Publish button. The old link stops working once the address changes.',
+          )}
         </p>
       </div>
       {owned && (
         <div className="st-card">
-          <h2>Hapus undangan</h2>
+          <h2>{say('Hapus undangan', 'Delete invitation')}</h2>
           <p className="st-muted">
-            Undangan, daftar tamu, ucapan, foto, strip photobooth, dan foto kamera ikut terhapus. Tidak bisa dibatalkan.
+            {say(
+              'Undangan, daftar tamu, ucapan, foto, strip photobooth, dan foto kamera ikut terhapus. Tidak bisa dibatalkan.',
+              'The invitation, guest list, wishes, photos, photobooth strips, and camera photos are deleted too. This cannot be undone.',
+            )}
           </p>
           <label className="st-label" style={{ marginTop: 12 }}>
-            Ketik HAPUS untuk konfirmasi
+            {say('Ketik HAPUS untuk konfirmasi', 'Type DELETE to confirm')}
             <input
               className="st-input"
               value={confirm}
@@ -127,10 +146,10 @@ export function SettingsPage() {
             type="button"
             className="st-button"
             style={{ marginTop: 12, borderColor: 'var(--hb-terra)', color: 'var(--hb-terra)' }}
-            disabled={confirm !== 'HAPUS' || busy}
+            disabled={confirm !== say('HAPUS', 'DELETE') || busy}
             onClick={remove}
           >
-            <Icon name="trash" size={15} /> Hapus selamanya
+            <Icon name="trash" size={15} /> {say('Hapus selamanya', 'Delete forever')}
           </button>
         </div>
       )}

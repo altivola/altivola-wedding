@@ -44,7 +44,7 @@ export function OnboardingPage() {
       setDone(true)
       window.setTimeout(() => navigate({ to: '/studio/$id', params: { id: created.id } }), 1300)
     } catch (caught) {
-      setError(errorMessage(caught))
+      setError(errorMessage(caught, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
       setBusy(false)
     }
   }

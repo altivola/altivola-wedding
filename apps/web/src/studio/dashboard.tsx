@@ -75,7 +75,7 @@ export function DashboardPage() {
                 <ThemeThumb
                   theme={item.theme as ThemeId}
                   language={language}
-                  names={[item.bride || 'Wanita', item.groom || 'Pria']}
+                  names={[item.bride || say('Wanita', 'Bride'), item.groom || say('Pria', 'Groom')]}
                 />
               </div>
               <div className="dash-card-body">

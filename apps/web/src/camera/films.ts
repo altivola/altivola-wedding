@@ -26,7 +26,7 @@ type Tone = {
   bloom: number
 }
 
-export type Film = { id: FilmId; name: string; line: string; tone: Tone }
+export type Film = { id: FilmId; name: string; line: string; lineEn: string; tone: Tone }
 
 const base: Tone = {
   exposure: 1,
@@ -49,6 +49,7 @@ export const films: Record<FilmId, Film> = {
     id: 'senja',
     name: 'Senja 400',
     line: 'Hangat seperti cahaya sore, grain halus.',
+    lineEn: 'Warm like late afternoon light, fine grain.',
     tone: {
       ...base,
       exposure: 1.04,
@@ -68,6 +69,7 @@ export const films: Record<FilmId, Film> = {
     id: 'pesta',
     name: 'Pesta 800',
     line: 'Lampu kilat terang, bayangan dingin, grain kasar.',
+    lineEn: 'Bright flash, cool shadows, rough grain.',
     tone: {
       ...base,
       exposure: 1.06,
@@ -87,12 +89,14 @@ export const films: Record<FilmId, Film> = {
     id: 'tinta',
     name: 'Tinta 400',
     line: 'Hitam putih dengan kontras dalam.',
+    lineEn: 'Black and white with deep contrast.',
     tone: { ...base, contrast: 1.38, fade: 0.01, ceiling: 0.99, mono: true, grain: 0.28, vignette: 0.34 },
   },
   kenangan: {
     id: 'kenangan',
     name: 'Kenangan 200',
     line: 'Warna pudar dan kabut lembut seperti kartu pos lama.',
+    lineEn: 'Faded colors and a soft haze, like an old postcard.',
     tone: {
       ...base,
       exposure: 1.03,
@@ -108,7 +112,13 @@ export const films: Record<FilmId, Film> = {
       leak: 0.35,
     },
   },
-  polos: { id: 'polos', name: 'Polos', line: 'Tanpa efek, warna apa adanya.', tone: base },
+  polos: {
+    id: 'polos',
+    name: 'Polos',
+    line: 'Tanpa efek, warna apa adanya.',
+    lineEn: 'No effect, colors as they are.',
+    tone: base,
+  },
 }
 
 export function filmOf(id: string): Film {

@@ -18,25 +18,38 @@ import {
 } from '@/booth/host-ui'
 import { coupleNames, focusRing, Lightbox, type LightboxItem, timeLabel } from '@/booth/shared'
 import { mediaUrl } from '@/lib/image'
+import { useLanguage } from '@/lib/language'
 import { orpc } from '@/lib/orpc'
 import { type Editable, useStudio } from '@/studio/context'
 import { EmptyState } from '@/studio/empty-state'
 import { type FilmId, filmIds, filmOf, filmSamples } from './films'
 
-const intro = 'Setiap tamu dapat satu rol film. Tanpa preview, semua jepretan masuk album yang kamu buka setelah acara.'
 const rollSizes = [12, 24, 36] as const
 
 export function CameraTab(): ReactElement {
   const { invitation, owned, requireAccount } = useStudio()
+  const { say } = useLanguage()
+  const intro = say(
+    'Setiap tamu dapat satu rol film. Tanpa preview, semua jepretan masuk album yang kamu buka setelah acara.',
+    'Each guest gets one roll of film. No preview, and every shot goes into the album you open after the event.',
+  )
+  const title = say('Kamera sekali pakai', 'Disposable camera')
   if (!owned) {
     return (
-      <HostPage title="Kamera sekali pakai" intro={intro}>
+      <HostPage title={title} intro={intro}>
         <NoticeCard
-          title="Masuk dulu untuk mengatur kamera"
-          text="Film, jumlah jepretan, dan album kamera disimpan di akunmu."
+          title={say('Masuk dulu untuk mengatur kamera', 'Sign in to set up the camera')}
+          text={say(
+            'Film, jumlah jepretan, dan album kamera disimpan di akunmu.',
+            'The film, shots per roll and camera album are saved in your account.',
+          )}
           action={
-            <button type="button" className={inkButton} onClick={() => requireAccount('Masuk untuk mengatur kamera')}>
-              Masuk
+            <button
+              type="button"
+              className={inkButton}
+              onClick={() => requireAccount(say('Masuk untuk mengatur kamera', 'Sign in to set up the camera'))}
+            >
+              {say('Masuk', 'Sign in')}
             </button>
           }
         />
@@ -45,8 +58,13 @@ export function CameraTab(): ReactElement {
   }
   if (!invitation.slug) {
     return (
-      <HostPage title="Kamera sekali pakai" intro={intro}>
-        <NoticeCard title="Terbitkan undangan dulu untuk membuka kamera" />
+      <HostPage title={title} intro={intro}>
+        <NoticeCard
+          title={say(
+            'Terbitkan undangan dulu untuk membuka kamera',
+            'Publish your invitation first to open the camera',
+          )}
+        />
       </HostPage>
     )
   }
@@ -54,6 +72,11 @@ export function CameraTab(): ReactElement {
 }
 
 function CameraSettings({ invitation, slug }: { invitation: Editable; slug: string }) {
+  const { say, language } = useLanguage()
+  const intro = say(
+    'Setiap tamu dapat satu rol film. Tanpa preview, semua jepretan masuk album yang kamu buka setelah acara.',
+    'Each guest gets one roll of film. No preview, and every shot goes into the album you open after the event.',
+  )
   const doc = invitation.published ?? invitation.draft
   const save = useSaveSettings()
   const camera = (save.isPending ? save.variables?.camera : undefined) ?? invitation.camera
@@ -61,10 +84,13 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
   const url = `${window.location.origin}/u/${slug}/kamera`
 
   return (
-    <HostPage title="Kamera sekali pakai" intro={intro}>
+    <HostPage title={say('Kamera sekali pakai', 'Disposable camera')} intro={intro}>
       <Section
         title="Film"
-        hint="Semua tamu memakai film yang sama. Rol yang sudah diambil tetap memakai film lamanya."
+        hint={say(
+          'Semua tamu memakai film yang sama. Rol yang sudah diambil tetap memakai film lamanya.',
+          'All guests use the same film. Rolls already taken keep their old film.',
+        )}
       >
         <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" disabled={save.isPending}>
           <legend className="sr-only">Film</legend>
@@ -74,9 +100,12 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
         </fieldset>
       </Section>
 
-      <Section title="Isi satu rol" hint="Jumlah jepretan untuk setiap tamu.">
+      <Section
+        title={say('Isi satu rol', 'Roll size')}
+        hint={say('Jumlah jepretan untuk setiap tamu.', 'How many shots each guest gets.')}
+      >
         <fieldset className="inline-flex rounded-full border border-border bg-white p-1" disabled={save.isPending}>
-          <legend className="sr-only">Jepretan per rol</legend>
+          <legend className="sr-only">{say('Jepretan per rol', 'Shots per roll')}</legend>
           {rollSizes.map((size) => (
             <label
               key={size}
@@ -91,17 +120,17 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
                 checked={camera.shots === size}
                 onChange={() => change({ shots: size })}
               />
-              {size} jepretan
+              {say(`${size} jepretan`, `${size} shots`)}
             </label>
           ))}
         </fieldset>
       </Section>
 
-      <Section title="Jadwal buka">
+      <Section title={say('Jadwal buka', 'Open schedule')}>
         <OpenSchedule
           name="camera-open"
           value={camera.open}
-          day={eventDate(doc.events)}
+          day={eventDate(doc.events, language)}
           disabled={save.isPending}
           onChange={(open) => change({ open })}
         />
@@ -109,11 +138,17 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
 
       <Section title="Album">
         <Switch
-          label="Buka album untuk tamu"
+          label={say('Buka album untuk tamu', 'Open the album for guests')}
           text={
             camera.revealed
-              ? 'Tamu bisa melihat semua jepretan di halaman album.'
-              : 'Tamu baru melihat jumlah foto. Kamu tetap bisa melihat semuanya di bawah.'
+              ? say(
+                  'Tamu bisa melihat semua jepretan di halaman album.',
+                  'Guests can see every shot on the album page.',
+                )
+              : say(
+                  'Tamu baru melihat jumlah foto. Kamu tetap bisa melihat semuanya di bawah.',
+                  'Guests only see the photo count for now. You can still see everything below.',
+                )
           }
           checked={camera.revealed}
           disabled={save.isPending}
@@ -121,8 +156,16 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
         />
       </Section>
 
-      <Section title="QR untuk venue" hint="Link kamera untuk tamu.">
-        <QrPanel url={url} title="Kamera" names={coupleNames(doc)} fileName={`qr-kamera-${slug}.png`} />
+      <Section
+        title={say('QR untuk venue', 'QR for the venue')}
+        hint={say('Link kamera untuk tamu.', 'The camera link for guests.')}
+      >
+        <QrPanel
+          url={url}
+          title={say('Kamera', 'Camera')}
+          names={coupleNames(doc, say('Mempelai', 'Couple'))}
+          fileName={`qr-kamera-${slug}.png`}
+        />
       </Section>
 
       <CameraAlbum id={invitation.id} doc={invitation.published ?? invitation.draft} slug={slug} />
@@ -131,6 +174,7 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
 }
 
 function FilmOption({ id, checked, onPick }: { id: FilmId; checked: boolean; onPick: () => void }) {
+  const { language } = useLanguage()
   const film = filmOf(id)
   const [sample, setSample] = useState<string | null>(null)
   useEffect(() => {
@@ -165,26 +209,35 @@ function FilmOption({ id, checked, onPick }: { id: FilmId; checked: boolean; onP
       </span>
       <span className="px-1 pb-1">
         <span className="block font-medium font-mono text-[14px] text-ink">{film.name}</span>
-        <span className="block text-[12px] text-soft leading-snug">{film.line}</span>
+        <span className="block text-[12px] text-soft leading-snug">{language === 'en' ? film.lineEn : film.line}</span>
       </span>
     </label>
   )
 }
 
 function CameraAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: string }) {
+  const { say, language } = useLanguage()
   const albums = useQuery(orpc.invitations.hostAlbums.queryOptions({ input: { id } }))
   const [item, setItem] = useState<LightboxItem | null>(null)
   const close = useCallback(() => setItem(null), [])
   const shots = albums.data?.shots ?? []
   return (
-    <Section title="Semua jepretan" hint="Hanya kamu yang bisa melihat ini sebelum album dibuka.">
+    <Section
+      title={say('Semua jepretan', 'All shots')}
+      hint={say(
+        'Hanya kamu yang bisa melihat ini sebelum album dibuka.',
+        'Only you can see these before the album opens.',
+      )}
+    >
       <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-[360px]">
-        <Stat label="Rol diambil" value={albums.isPending ? '...' : (albums.data?.rolls ?? 0)} />
-        <Stat label="Foto" value={albums.isPending ? '...' : shots.length} />
+        <Stat label={say('Rol diambil', 'Rolls taken')} value={albums.isPending ? '...' : (albums.data?.rolls ?? 0)} />
+        <Stat label={say('Foto', 'Photos')} value={albums.isPending ? '...' : shots.length} />
       </div>
       {albums.data && <AlbumKeep id={id} doc={doc} slug={slug} strips={albums.data.strips} shots={albums.data.shots} />}
       {albums.isError ? (
-        <p className="text-[14px] text-soft">Album belum bisa dimuat. Muat ulang halaman ini.</p>
+        <p className="text-[14px] text-soft">
+          {say('Album belum bisa dimuat. Muat ulang halaman ini.', 'Could not load the album. Reload this page.')}
+        </p>
       ) : albums.isPending ? (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
           {['a', 'b', 'c', 'd', 'e', 'f'].map((key) => (
@@ -202,9 +255,9 @@ function CameraAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: 
                 onClick={() =>
                   setItem({
                     src: mediaUrl(shot.mediaId),
-                    alt: `Foto dari ${shot.guestName}`,
+                    alt: say(`Foto dari ${shot.guestName}`, `Photo from ${shot.guestName}`),
                     title: shot.guestName,
-                    meta: `${film} · ${timeLabel(shot.createdAt)}`,
+                    meta: `${film} · ${timeLabel(shot.createdAt, language)}`,
                     fileName: `kamera-${shot.id.slice(0, 8)}.jpg`,
                   })
                 }
@@ -212,7 +265,7 @@ function CameraAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: 
               >
                 <img
                   src={mediaUrl(shot.mediaId)}
-                  alt={`Foto dari ${shot.guestName}`}
+                  alt={say(`Foto dari ${shot.guestName}`, `Photo from ${shot.guestName}`)}
                   loading="lazy"
                   className="aspect-[2/3] w-full rounded-[6px] bg-sand object-cover"
                 />
@@ -224,7 +277,10 @@ function CameraAlbum({ id, doc, slug }: { id: string; doc: InvitationDoc; slug: 
         </div>
       ) : (
         <EmptyState art="photographer">
-          Belum ada jepretan. Bagikan QR atau link kamera ke tamu di hari acara.
+          {say(
+            'Belum ada jepretan. Bagikan QR atau link kamera ke tamu di hari acara.',
+            'No shots yet. Share the camera QR or link with guests on the event day.',
+          )}
         </EmptyState>
       )}
       <Lightbox item={item} onClose={close} />

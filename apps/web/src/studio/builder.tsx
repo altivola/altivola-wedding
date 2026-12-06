@@ -21,12 +21,14 @@ import {
   weddingSongChoice,
   weddingSongs,
 } from '@app/api/invitation-model'
+import { inEnglish } from '@app/api/studio-english'
 import { cn } from 'cn'
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { palettes } from '@/invite/palette'
 import { Invitation } from '@/invite/render'
 import { SampleArt } from '@/invite/samples'
 import { compressPhoto, fileToBase64, mediaUrl } from '@/lib/image'
+import { useLanguage } from '@/lib/language'
 import { client, errorMessage } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
 import { IsoLoop } from '@/site/iso/iso-scene'
@@ -37,6 +39,13 @@ import { Icon } from './icons'
 
 type Selection = SectionId | 'general'
 
+function useT() {
+  const { language, say } = useLanguage()
+  // Labels and hints from the invitation model are Indonesian, so look up their English.
+  const label = (text: string) => (language === 'en' ? inEnglish(text) : text)
+  return { language, say, label }
+}
+
 function setValue(doc: InvitationDoc, key: string, value: string, fallback: string): InvitationDoc {
   const values = { ...doc.values }
   if (value === fallback) delete values[key]
@@ -46,6 +55,7 @@ function setValue(doc: InvitationDoc, key: string, value: string, fallback: stri
 
 function useUpload() {
   const { invitation } = useStudio()
+  const { say } = useT()
   const [busy, setBusy] = useState(0)
   const upload = async (file: File) => {
     setBusy((count) => count + 1)
@@ -54,7 +64,7 @@ function useUpload() {
       const { mediaId } = await client.invitations.upload({ id: invitation.id, kind: 'photo', data })
       return mediaId
     } catch (error) {
-      toast(errorMessage(error, 'Foto gagal diunggah'))
+      toast(errorMessage(error, say('Foto gagal diunggah', 'Photo upload failed')))
       return null
     } finally {
       setBusy((count) => count - 1)
@@ -89,6 +99,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) 
 
 function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (value: Selection) => void }) {
   const { doc, update } = useStudio()
+  const { say, label } = useT()
   const order = sectionOrder(doc)
   const list: SectionId[] = ['cover', ...order]
   const totalMissing = list.filter((id) => isSectionOn(doc, id) && missingFields(doc, id) > 0).length
@@ -155,16 +166,20 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
   return (
     <div className="st-sections" ref={listRef}>
       <div className="st-sections-head">
-        <strong>Bagian</strong>
-        <span>{totalMissing ? `${totalMissing} perlu detailmu` : 'Semua lengkap'}</span>
+        <strong>{say('Bagian', 'Sections')}</strong>
+        <span>
+          {totalMissing
+            ? say(`${totalMissing} perlu detailmu`, `${totalMissing} need your details`)
+            : say('Semua lengkap', 'All done')}
+        </span>
       </div>
       <button
         type="button"
         className={cn('st-section', selected === 'general' && 'is-on')}
         onClick={() => onSelect('general')}
       >
-        <span className="st-section-name">Umum</span>
-        <span className="st-section-sub">Nama, tema, bahasa, musik</span>
+        <span className="st-section-name">{say('Umum', 'General')}</span>
+        <span className="st-section-sub">{say('Nama, tema, bahasa, musik', 'Names, theme, language, music')}</span>
       </button>
       {list.map((id) => {
         const def = sectionById[id]
@@ -190,8 +205,11 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
               <button
                 type="button"
                 className="st-grip"
-                aria-label={`Geser ${def.label} untuk mengubah urutan`}
-                title="Geser untuk mengubah urutan"
+                aria-label={say(
+                  `Geser ${label(def.label)} untuk mengubah urutan`,
+                  `Drag ${label(def.label)} to reorder`,
+                )}
+                title={say('Geser untuk mengubah urutan', 'Drag to reorder')}
                 onClick={(event) => event.stopPropagation()}
                 onPointerDown={(event) => {
                   event.preventDefault()
@@ -217,17 +235,20 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
               <span className="st-grip is-fixed" />
             )}
             <span className="st-section-text">
-              <span className="st-section-name">{def.label}</span>
+              <span className="st-section-name">{label(def.label)}</span>
               {missing > 0 && (
                 <span className="st-section-warn">
-                  <Icon name="warn" size={13} /> {id === 'events' ? 'Wajib sebelum terbit' : 'Isi detailmu'}
+                  <Icon name="warn" size={13} />{' '}
+                  {id === 'events'
+                    ? say('Wajib sebelum terbit', 'Required before publishing')
+                    : say('Isi detailmu', 'Fill in your details')}
                 </span>
               )}
             </span>
             {def.optional && (
               <Switch
                 on={on}
-                label={`Tampilkan ${def.label}`}
+                label={say(`Tampilkan ${label(def.label)}`, `Show ${label(def.label)}`)}
                 onChange={(value) =>
                   update((current) => ({
                     ...current,
@@ -239,7 +260,12 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
           </div>
         )
       })}
-      <p className="st-tip">Geser ikon titik untuk mengubah urutan. Sampul, pembuka, dan penutup tetap di tempatnya.</p>
+      <p className="st-tip">
+        {say(
+          'Geser ikon titik untuk mengubah urutan. Sampul, pembuka, dan penutup tetap di tempatnya.',
+          'Drag the dots icon to change the order. The cover, opening and closing stay in place.',
+        )}
+      </p>
     </div>
   )
 }
@@ -259,17 +285,18 @@ function FieldCard({
   children: ReactNode
   note?: string
 }) {
+  const { say } = useT()
   return (
     <div className={cn('st-field', visible === false && 'is-hidden')}>
       <div className="st-field-head">
         <span className="st-field-label">
           {label}
-          {sample && <span className="st-badge">Contoh</span>}
+          {sample && <span className="st-badge">{say('Contoh', 'Sample')}</span>}
         </span>
         {onVisible && (
           <label className="st-visible">
             <input type="checkbox" checked={visible} onChange={(event) => onVisible(event.target.checked)} />
-            {visible ? 'Tampil' : 'Disembunyikan'}
+            {visible ? say('Tampil', 'Show') : say('Disembunyikan', 'Hidden')}
           </label>
         )}
       </div>
@@ -289,6 +316,7 @@ function PhotoInput({
   sample?: string
 }) {
   const { doc } = useStudio()
+  const { say } = useT()
   const { upload, busy } = useUpload()
   const [picking, setPicking] = useState(false)
   const palette = palettes[doc.theme]
@@ -308,7 +336,12 @@ function PhotoInput({
       </div>
       <div className="st-photo-actions">
         <label className={cn('st-button is-small', busy && 'is-busy')}>
-          <Icon name="upload" size={15} /> {busy ? 'Mengunggah...' : value ? 'Ganti foto' : 'Unggah foto'}
+          <Icon name="upload" size={15} />{' '}
+          {busy
+            ? say('Mengunggah...', 'Uploading...')
+            : value
+              ? say('Ganti foto', 'Change photo')
+              : say('Unggah foto', 'Upload photo')}
           <input
             type="file"
             accept="image/*"
@@ -320,17 +353,22 @@ function PhotoInput({
               const id = await upload(file)
               if (!id) return
               onChange(id)
-              playMoment('photo', 'Fotonya udah masuk undangan')
+              playMoment('photo', say('Fotonya udah masuk undangan', 'Your photo is on the invitation'))
             }}
           />
         </label>
         {library.length > 0 && (
           <button type="button" className="st-button is-small is-ghost" onClick={() => setPicking(!picking)}>
-            Pilih dari unggahan
+            {say('Pilih dari unggahan', 'Choose from uploads')}
           </button>
         )}
         {value && (
-          <button type="button" className="st-icon-button" aria-label="Hapus foto" onClick={() => onChange('')}>
+          <button
+            type="button"
+            className="st-icon-button"
+            aria-label={say('Hapus foto', 'Remove photo')}
+            onClick={() => onChange('')}
+          >
             <Icon name="trash" size={16} />
           </button>
         )}
@@ -357,6 +395,7 @@ function PhotoInput({
 
 function Field({ section, field }: { section: SectionId; field: FieldDef }) {
   const { doc, update } = useStudio()
+  const { say, label } = useT()
   const key = `${section}.${field.key}`
   const palette = palettes[doc.theme]
   const typed = doc.values[key]
@@ -378,11 +417,14 @@ function Field({ section, field }: { section: SectionId; field: FieldDef }) {
     })
   const placeholder = field.sample?.[doc.lang]
   const note = isSample
-    ? 'Pratinjau menampilkan contoh tema. Tamu tidak melihat apa pun di sini sampai kamu mengisinya.'
+    ? say(
+        'Pratinjau menampilkan contoh tema. Tamu tidak melihat apa pun di sini sampai kamu mengisinya.',
+        'The preview shows a theme sample. Guests see nothing here until you fill it in.',
+      )
     : undefined
   return (
     <FieldCard
-      label={field.label}
+      label={label(field.label)}
       sample={isSample}
       visible={visible}
       onVisible={onVisible}
@@ -424,6 +466,7 @@ function Field({ section, field }: { section: SectionId; field: FieldDef }) {
 
 function EventsEditor() {
   const { doc, update } = useStudio()
+  const { say } = useT()
   const change = (index: number, patch: Partial<InvitationEvent>) =>
     update((current) => ({
       ...current,
@@ -434,11 +477,11 @@ function EventsEditor() {
       {doc.events.map((event, index) => (
         <div key={event.id} className="st-event">
           <div className="st-event-head">
-            <strong>Acara {index + 1}</strong>
+            <strong>{say(`Acara ${index + 1}`, `Event ${index + 1}`)}</strong>
             <button
               type="button"
               className="st-icon-button"
-              aria-label={`Hapus acara ${index + 1}`}
+              aria-label={say(`Hapus acara ${index + 1}`, `Remove event ${index + 1}`)}
               onClick={() =>
                 update((current) => ({
                   ...current,
@@ -450,7 +493,7 @@ function EventsEditor() {
             </button>
           </div>
           <label className="st-label">
-            Nama acara
+            {say('Nama acara', 'Event name')}
             <input
               className="st-input"
               value={event.title}
@@ -460,7 +503,7 @@ function EventsEditor() {
           </label>
           <div className="st-grid-3">
             <label className="st-label">
-              Tanggal
+              {say('Tanggal', 'Date')}
               <input
                 className="st-input"
                 type="date"
@@ -469,7 +512,7 @@ function EventsEditor() {
               />
             </label>
             <label className="st-label">
-              Mulai
+              {say('Mulai', 'Start')}
               <input
                 className="st-input"
                 type="time"
@@ -478,7 +521,7 @@ function EventsEditor() {
               />
             </label>
             <label className="st-label">
-              Selesai
+              {say('Selesai', 'End')}
               <input
                 className="st-input"
                 type="time"
@@ -495,7 +538,7 @@ function EventsEditor() {
                 checked={event.untilDone}
                 onChange={(change_) => change(index, { untilDone: change_.target.checked })}
               />
-              Sampai selesai
+              {say('Sampai selesai', 'Until finished')}
             </label>
             <select
               className="st-input is-auto"
@@ -510,17 +553,17 @@ function EventsEditor() {
             </select>
           </div>
           <label className="st-label">
-            Tempat
+            {say('Tempat', 'Venue')}
             <input
               className="st-input"
               value={event.venue}
               maxLength={160}
-              placeholder="Gedung, masjid, gereja, rumah"
+              placeholder={say('Gedung, masjid, gereja, rumah', 'Hall, mosque, church, home')}
               onChange={(change_) => change(index, { venue: change_.target.value })}
             />
           </label>
           <label className="st-label">
-            Alamat
+            {say('Alamat', 'Address')}
             <input
               className="st-input"
               value={event.address}
@@ -529,7 +572,7 @@ function EventsEditor() {
             />
           </label>
           <label className="st-label">
-            Link Google Maps
+            {say('Link Google Maps', 'Google Maps link')}
             <input
               className="st-input"
               type="url"
@@ -548,11 +591,14 @@ function EventsEditor() {
             update((current) => ({ ...current, events: [...current.events, newEvent(current.events.length)] }))
           }
         >
-          <Icon name="plus" size={16} /> Tambah acara
+          <Icon name="plus" size={16} /> {say('Tambah acara', 'Add event')}
         </button>
       )}
       <p className="st-hint">
-        Maksimal {maxEvents} acara. Di tab Tamu kamu bisa memilih acara mana yang dilihat tiap tamu.
+        {say(
+          `Maksimal ${maxEvents} acara. Di tab Tamu kamu bisa memilih acara mana yang dilihat tiap tamu.`,
+          `Up to ${maxEvents} events. In the Guests tab you can choose which events each guest sees.`,
+        )}
       </p>
     </div>
   )
@@ -560,6 +606,7 @@ function EventsEditor() {
 
 function GalleryEditor() {
   const { doc, update } = useStudio()
+  const { say } = useT()
   const { upload, busy } = useUpload()
   const moveItem = (index: number, delta: number) =>
     update((current) => {
@@ -577,15 +624,15 @@ function GalleryEditor() {
           <div key={id} className="st-gallery-item">
             <img src={mediaUrl(id)} alt="" />
             <div className="st-gallery-tools">
-              <button type="button" aria-label="Geser ke kiri" onClick={() => moveItem(index, -1)}>
+              <button type="button" aria-label={say('Geser ke kiri', 'Move left')} onClick={() => moveItem(index, -1)}>
                 <Icon name="up" size={14} />
               </button>
-              <button type="button" aria-label="Geser ke kanan" onClick={() => moveItem(index, 1)}>
+              <button type="button" aria-label={say('Geser ke kanan', 'Move right')} onClick={() => moveItem(index, 1)}>
                 <Icon name="down" size={14} />
               </button>
               <button
                 type="button"
-                aria-label="Hapus foto"
+                aria-label={say('Hapus foto', 'Remove photo')}
                 onClick={() =>
                   update((current) => ({ ...current, gallery: current.gallery.filter((item) => item !== id) }))
                 }
@@ -598,7 +645,7 @@ function GalleryEditor() {
         {doc.gallery.length < maxGallery && (
           <label className={cn('st-gallery-add', busy && 'is-busy')}>
             {busy ? <IsoLoop id="photo" className="st-upload-loop" /> : <Icon name="plus" />}
-            <span>{busy ? 'Mengunggah...' : 'Tambah foto'}</span>
+            <span>{busy ? say('Mengunggah...', 'Uploading...') : say('Tambah foto', 'Add photo')}</span>
             <input
               type="file"
               accept="image/*"
@@ -615,14 +662,22 @@ function GalleryEditor() {
                   update((current) => ({ ...current, gallery: [...current.gallery, id].slice(0, maxGallery) }))
                 }
                 if (added)
-                  playMoment('photo', added === 1 ? 'Fotonya udah masuk galeri' : `${added} foto udah masuk galeri`)
+                  playMoment(
+                    'photo',
+                    added === 1
+                      ? say('Fotonya udah masuk galeri', 'Your photo is in the gallery')
+                      : say(`${added} foto udah masuk galeri`, `${added} photos are in the gallery`),
+                  )
               }}
             />
           </label>
         )}
       </div>
       <p className="st-hint">
-        {doc.gallery.length} dari {maxGallery} foto. Foto pertama tampil paling besar.
+        {say(
+          `${doc.gallery.length} dari ${maxGallery} foto. Foto pertama tampil paling besar.`,
+          `${doc.gallery.length} of ${maxGallery} photos. The first photo is shown biggest.`,
+        )}
       </p>
     </div>
   )
@@ -652,6 +707,7 @@ async function uploadSong(id: string, file: File, onProgress: (done: number, tot
 }
 
 function YoutubePick({ selected, onPick }: { selected: boolean; onPick: (music: InvitationMusicChoice) => void }) {
+  const { say } = useT()
   const [link, setLink] = useState('')
   const [busy, setBusy] = useState(false)
   const check = async () => {
@@ -662,7 +718,7 @@ function YoutubePick({ selected, onPick }: { selected: boolean; onPick: (music: 
       onPick({ mode: 'youtube', videoId: video.videoId, title: video.title, start: 0 })
       setLink('')
     } catch (error) {
-      toast(errorMessage(error, 'Link YouTube tidak bisa dipakai'))
+      toast(errorMessage(error, say('Link YouTube tidak bisa dipakai', 'This YouTube link cannot be used')))
     } finally {
       setBusy(false)
     }
@@ -679,13 +735,17 @@ function YoutubePick({ selected, onPick }: { selected: boolean; onPick: (music: 
         className="st-input"
         type="url"
         inputMode="url"
-        placeholder={selected ? 'Ganti dengan link lain' : 'Tempel link YouTube'}
+        placeholder={
+          selected
+            ? say('Ganti dengan link lain', 'Replace with another link')
+            : say('Tempel link YouTube', 'Paste a YouTube link')
+        }
         value={link}
         onChange={(event) => setLink(event.target.value)}
-        aria-label="Link YouTube"
+        aria-label={say('Link YouTube', 'YouTube link')}
       />
       <button type="submit" className="st-button is-small" disabled={busy || !link.trim()}>
-        {busy ? 'Memeriksa...' : 'Pakai'}
+        {busy ? say('Memeriksa...', 'Checking...') : say('Pakai', 'Use')}
       </button>
     </form>
   )
@@ -693,11 +753,12 @@ function YoutubePick({ selected, onPick }: { selected: boolean; onPick: (music: 
 
 /** Plays a wedding song preview from YouTube in a player nobody sees. */
 function YoutubePreview({ videoId }: { videoId: string }) {
+  const { say } = useT()
   return (
     <iframe
       className="st-yt-preview"
       src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`}
-      title="Contoh lagu"
+      title={say('Contoh lagu', 'Song preview')}
       allow="autoplay; encrypted-media"
       tabIndex={-1}
       aria-hidden="true"
@@ -707,6 +768,7 @@ function YoutubePreview({ videoId }: { videoId: string }) {
 
 function MusicPicker() {
   const { doc, update, invitation } = useStudio()
+  const { say } = useT()
   const [playing, setPlaying] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   useEffect(() => () => previewAudio?.pause(), [])
@@ -751,7 +813,7 @@ function MusicPicker() {
         <button
           type="button"
           className="st-icon-button"
-          aria-label={playing === key ? 'Jeda' : 'Putar'}
+          aria-label={playing === key ? say('Jeda', 'Pause') : say('Putar', 'Play')}
           onClick={onPlay}
         >
           <Icon name={playing === key ? 'pause' : 'play'} size={16} />
@@ -761,12 +823,14 @@ function MusicPicker() {
   )
   return (
     <div className="st-music-list">
-      <p className="st-music-head">10 lagu nikah pilihan, Indonesia dan Inggris</p>
+      <p className="st-music-head">
+        {say('10 lagu nikah pilihan, Indonesia dan Inggris', '10 picked wedding songs, Indonesian and English')}
+      </p>
       {weddingSongs.map((song, index) =>
         option(
           song.videoId,
           `${index + 1}. ${song.title}`,
-          `${song.artist} · ${song.lang === 'id' ? 'Indonesia' : 'Inggris'}${index === 0 ? ' · bawaan' : ''}`,
+          `${song.artist} · ${song.lang === 'id' ? say('Indonesia', 'Indonesian') : say('Inggris', 'English')}${index === 0 ? say(' · bawaan', ' · default') : ''}`,
           playable.mode === 'youtube' && playable.videoId === song.videoId,
           () => update((current) => ({ ...current, music: weddingSongChoice(song) })),
           () => playSong(song.videoId),
@@ -777,8 +841,10 @@ function MusicPicker() {
         <label className="st-music-pick">
           <span className="st-radio" />
           <span>
-            <strong>{busy ?? (music.mode === 'upload' ? music.title : 'Unggah lagu sendiri')}</strong>
-            <small>MP3 atau M4A sampai 8 MB</small>
+            <strong>
+              {busy ?? (music.mode === 'upload' ? music.title : say('Unggah lagu sendiri', 'Upload your own song'))}
+            </strong>
+            <small>{say('MP3 atau M4A sampai 8 MB', 'MP3 or M4A up to 8 MB')}</small>
           </span>
           {busy !== null && <IsoLoop id="song" className="st-upload-loop is-song" />}
           <input
@@ -790,17 +856,28 @@ function MusicPicker() {
               const file = event.target.files?.[0]
               event.target.value = ''
               if (!file) return
-              if (file.size > songPart * maxSongParts) return toast('Lagu terlalu besar. Maksimal 8 MB.')
-              setBusy('Mengunggah...')
+              if (file.size > songPart * maxSongParts)
+                return toast(say('Lagu terlalu besar. Maksimal 8 MB.', 'The song is too big. Max 8 MB.'))
+              setBusy(say('Mengunggah...', 'Uploading...'))
               try {
                 const mediaId = await uploadSong(invitation.id, file, (done, total) =>
-                  setBusy(total > 1 ? `Mengunggah ${Math.round((done / total) * 100)}%` : 'Mengunggah...'),
+                  setBusy(
+                    total > 1
+                      ? say(
+                          `Mengunggah ${Math.round((done / total) * 100)}%`,
+                          `Uploading ${Math.round((done / total) * 100)}%`,
+                        )
+                      : say('Mengunggah...', 'Uploading...'),
+                  ),
                 )
                 const title = file.name.replace(/\.(mp3|m4a)$/i, '').slice(0, 120)
                 update((current) => ({ ...current, music: { mode: 'upload', mediaId, title, start: 0 } }))
-                playMoment('song', 'Lagunya siap diputar di undangan')
+                playMoment(
+                  'song',
+                  say('Lagunya siap diputar di undangan', 'Your song is ready to play on the invitation'),
+                )
               } catch (error) {
-                toast(errorMessage(error, 'Lagu gagal diunggah'))
+                toast(errorMessage(error, say('Lagu gagal diunggah', 'Song upload failed')))
               } finally {
                 setBusy(null)
               }
@@ -811,7 +888,7 @@ function MusicPicker() {
           <button
             type="button"
             className="st-icon-button"
-            aria-label="Putar"
+            aria-label={say('Putar', 'Play')}
             onClick={() => play('upload', mediaUrl(music.mediaId))}
           >
             <Icon name={playing === 'upload' ? 'pause' : 'play'} size={16} />
@@ -821,7 +898,7 @@ function MusicPicker() {
       {music.mode === 'upload' && (
         <div className="st-grid-2">
           <label className="st-label">
-            Mulai dari detik
+            {say('Mulai dari detik', 'Start at second')}
             <input
               className="st-input"
               type="number"
@@ -838,14 +915,14 @@ function MusicPicker() {
             />
           </label>
           <label className="st-label">
-            Ulang di detik
+            {say('Ulang di detik', 'Loop at second')}
             <input
               className="st-input"
               type="number"
               min={0}
               max={3600}
               value={music.end ?? ''}
-              placeholder="Sampai habis"
+              placeholder={say('Sampai habis', 'Until the end')}
               onChange={(event) =>
                 update((current) =>
                   current.music.mode === 'upload'
@@ -864,18 +941,28 @@ function MusicPicker() {
         <div className="st-music-pick">
           <span className="st-radio" />
           <span>
-            <strong>{custom && music.mode === 'youtube' ? music.title : 'Lagu lain dari YouTube'}</strong>
+            <strong>
+              {custom && music.mode === 'youtube'
+                ? music.title
+                : say('Lagu lain dari YouTube', 'Another song from YouTube')}
+            </strong>
             <small>
               {custom
-                ? 'Diputar di latar tanpa pemutar. Di iPhone kadang tidak bisa otomatis; unggah MP3 lebih pasti.'
-                : 'Tempel link video. Lagunya diputar di latar.'}
+                ? say(
+                    'Diputar di latar tanpa pemutar. Di iPhone kadang tidak bisa otomatis; unggah MP3 lebih pasti.',
+                    'Plays in the background with no player. On iPhone it may not start by itself; uploading an MP3 is more reliable.',
+                  )
+                : say(
+                    'Tempel link video. Lagunya diputar di latar.',
+                    'Paste a video link. The song plays in the background.',
+                  )}
             </small>
           </span>
         </div>
         <YoutubePick selected={custom} onPick={(next) => update((current) => ({ ...current, music: next }))} />
         {custom && music.mode === 'youtube' && (
           <label className="st-label">
-            Mulai dari detik
+            {say('Mulai dari detik', 'Start at second')}
             <input
               className="st-input"
               type="number"
@@ -893,8 +980,12 @@ function MusicPicker() {
           </label>
         )}
       </div>
-      {option('off', 'Tanpa musik', 'Undangan tanpa lagu latar', music.mode === 'off', () =>
-        update((current) => ({ ...current, music: { mode: 'off' } })),
+      {option(
+        'off',
+        say('Tanpa musik', 'No music'),
+        say('Undangan tanpa lagu latar', 'Invitation without background music'),
+        music.mode === 'off',
+        () => update((current) => ({ ...current, music: { mode: 'off' } })),
       )}
     </div>
   )
@@ -902,6 +993,7 @@ function MusicPicker() {
 
 function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
   const { doc, update } = useStudio()
+  const { say } = useT()
   const uses = (token: RegExp) => {
     let count = 0
     for (const section of Object.values(sectionById)) {
@@ -914,10 +1006,16 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
   }
   return (
     <div className="st-form-body">
-      <FieldCard label="Nama panggilan" note="Tulis @wanita atau @pria di teks mana pun, nanti otomatis jadi nama ini.">
+      <FieldCard
+        label={say('Nama panggilan', 'Nicknames')}
+        note={say(
+          'Tulis @wanita atau @pria di teks mana pun, nanti otomatis jadi nama ini.',
+          'Type @bride or @groom in any text and it turns into this name automatically.',
+        )}
+      >
         <div className="st-grid-2">
           <label className="st-label">
-            Mempelai wanita
+            {say('Mempelai wanita', 'Bride')}
             <input
               className="st-input"
               value={doc.names.bride}
@@ -926,10 +1024,12 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
                 update((current) => ({ ...current, names: { ...current.names, bride: event.target.value } }))
               }
             />
-            <small>Dipakai di {uses(/@(wanita|bride)\b/i)} teks</small>
+            <small>
+              {say(`Dipakai di ${uses(/@(wanita|bride)\b/i)} teks`, `Used in ${uses(/@(wanita|bride)\b/i)} texts`)}
+            </small>
           </label>
           <label className="st-label">
-            Mempelai pria
+            {say('Mempelai pria', 'Groom')}
             <input
               className="st-input"
               value={doc.names.groom}
@@ -938,27 +1038,30 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
                 update((current) => ({ ...current, names: { ...current.names, groom: event.target.value } }))
               }
             />
-            <small>Dipakai di {uses(/@(pria|groom)\b/i)} teks</small>
+            <small>
+              {say(`Dipakai di ${uses(/@(pria|groom)\b/i)} teks`, `Used in ${uses(/@(pria|groom)\b/i)} texts`)}
+            </small>
           </label>
         </div>
       </FieldCard>
-      <FieldCard label="Acara">
+      <FieldCard label={say('Acara', 'Events')}>
         {doc.events.length ? (
           <ul className="st-mini-list">
             {doc.events.map((event) => (
               <li key={event.id}>
-                <strong>{event.title || 'Tanpa nama'}</strong> {event.date || 'tanggal belum diisi'} {event.start}
+                <strong>{event.title || say('Tanpa nama', 'No name')}</strong>{' '}
+                {event.date || say('tanggal belum diisi', 'date not set')} {event.start}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="st-muted">Belum ada acara.</p>
+          <p className="st-muted">{say('Belum ada acara.', 'No events yet.')}</p>
         )}
         <button type="button" className="st-button is-small" onClick={() => onSelect('events')}>
-          Atur di bagian Acara
+          {say('Atur di bagian Acara', 'Set up in the Events section')}
         </button>
       </FieldCard>
-      <FieldCard label="Tema">
+      <FieldCard label={say('Tema', 'Theme')}>
         <div className="st-theme-pick">
           {[
             ...pickableThemes,
@@ -977,9 +1080,14 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
             </button>
           ))}
         </div>
-        <p className="st-hint">Ganti tema kapan saja. Semua yang sudah kamu isi tetap ada.</p>
+        <p className="st-hint">
+          {say(
+            'Ganti tema kapan saja. Semua yang sudah kamu isi tetap ada.',
+            'Change the theme any time. Everything you filled in stays.',
+          )}
+        </p>
       </FieldCard>
-      <FieldCard label="Bahasa">
+      <FieldCard label={say('Bahasa', 'Language')}>
         <div className="st-segment">
           {(
             [
@@ -997,9 +1105,14 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
             </button>
           ))}
         </div>
-        <p className="st-hint">Mengganti teks bawaan tema. Teks yang kamu ketik tidak berubah.</p>
+        <p className="st-hint">
+          {say(
+            'Mengganti teks bawaan tema. Teks yang kamu ketik tidak berubah.',
+            'Changes the theme default texts. Text you typed stays the same.',
+          )}
+        </p>
       </FieldCard>
-      <FieldCard label="Musik latar">
+      <FieldCard label={say('Musik latar', 'Background music')}>
         <MusicPicker />
       </FieldCard>
     </div>
@@ -1008,6 +1121,7 @@ function GeneralForm({ onSelect }: { onSelect: (value: Selection) => void }) {
 
 function SectionForm({ section }: { section: SectionId }) {
   const { doc } = useStudio()
+  const { say, label } = useT()
   const def = sectionById[section]
   const missing = missingFields(doc, section)
   const body = useRef<HTMLDivElement>(null)
@@ -1022,7 +1136,7 @@ function SectionForm({ section }: { section: SectionId }) {
   }, [def])
   return (
     <div className="st-form-body" ref={body}>
-      {def.hint && <p className="st-note">{def.hint}</p>}
+      {def.hint && <p className="st-note">{label(def.hint)}</p>}
       {missing > 0 && (
         <button
           type="button"
@@ -1034,13 +1148,17 @@ function SectionForm({ section }: { section: SectionId }) {
               ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
           }
         >
-          <Icon name="warn" size={15} /> {missing} detail belum diisi <span>Tunjukkan</span>
+          <Icon name="warn" size={15} />{' '}
+          {say(`${missing} detail belum diisi`, `${missing} ${missing === 1 ? 'detail' : 'details'} not filled in`)}{' '}
+          <span>{say('Tunjukkan', 'Show me')}</span>
         </button>
       )}
       {(section === 'booth' || section === 'camera') && (
         <div className="st-note is-box">
-          Bagian ini hanya menampilkan tombol untuk tamu. Pengaturan lengkapnya ada di tab{' '}
-          {section === 'booth' ? 'Booth' : 'Kamera'}.
+          {say(
+            `Bagian ini hanya menampilkan tombol untuk tamu. Pengaturan lengkapnya ada di tab ${section === 'booth' ? 'Booth' : 'Kamera'}.`,
+            `This section only shows a button for guests. Full settings are in the ${section === 'booth' ? 'Booth' : 'Camera'} tab.`,
+          )}
         </div>
       )}
       {groups.map((group) =>
@@ -1062,6 +1180,7 @@ function SectionForm({ section }: { section: SectionId }) {
 
 function Preview({ selected, onPick }: { selected: Selection; onPick: (value: Selection) => void }) {
   const { doc, invitation } = useStudio()
+  const { say } = useT()
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone')
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
@@ -1097,7 +1216,7 @@ function Preview({ selected, onPick }: { selected: Selection; onPick: (value: Se
             type="button"
             aria-pressed={device === 'phone'}
             onClick={() => setDevice('phone')}
-            aria-label="Ponsel"
+            aria-label={say('Ponsel', 'Phone')}
           >
             <Icon name="phone" size={16} />
           </button>
@@ -1111,7 +1230,7 @@ function Preview({ selected, onPick }: { selected: Selection; onPick: (value: Se
           </button>
         </div>
         <a className="st-button is-small" href={`/pratinjau/${invitation.id}`} target="_blank" rel="noreferrer">
-          <Icon name="external" size={15} /> Buka pratinjau
+          <Icon name="external" size={15} /> {say('Buka pratinjau', 'Open preview')}
         </a>
       </div>
       <div className="st-preview-box" ref={box}>
@@ -1128,19 +1247,25 @@ function Preview({ selected, onPick }: { selected: Selection; onPick: (value: Se
           )}
         </div>
       </div>
-      <p className="st-tip">Ketuk bagian mana pun di pratinjau untuk langsung mengubahnya.</p>
+      <p className="st-tip">
+        {say(
+          'Ketuk bagian mana pun di pratinjau untuk langsung mengubahnya.',
+          'Tap any part of the preview to edit it right away.',
+        )}
+      </p>
     </div>
   )
 }
 
 export function BuilderPage() {
+  const { say, label } = useT()
   const [selected, setSelected] = useState<Selection>('general')
   const [mobileView, setMobileView] = useState<'list' | 'form' | 'preview'>('list')
   const select = (value: Selection) => {
     setSelected(value)
     setMobileView('form')
   }
-  const title = selected === 'general' ? 'Umum' : sectionById[selected].label
+  const title = selected === 'general' ? say('Umum', 'General') : label(sectionById[selected].label)
   return (
     <div className={cn('st-builder', `show-${mobileView}`)}>
       <SectionList selected={selected} onSelect={select} />
@@ -1150,7 +1275,7 @@ export function BuilderPage() {
             type="button"
             className="st-back"
             onClick={() => setMobileView('list')}
-            aria-label="Kembali ke daftar bagian"
+            aria-label={say('Kembali ke daftar bagian', 'Back to the section list')}
           >
             <Icon name="back" />
           </button>
@@ -1170,7 +1295,7 @@ export function BuilderPage() {
         onClick={() => setMobileView(mobileView === 'preview' ? 'form' : 'preview')}
       >
         <Icon name={mobileView === 'preview' ? 'close' : 'eye'} />{' '}
-        {mobileView === 'preview' ? 'Tutup pratinjau' : 'Pratinjau'}
+        {mobileView === 'preview' ? say('Tutup pratinjau', 'Close preview') : say('Pratinjau', 'Preview')}
       </button>
     </div>
   )

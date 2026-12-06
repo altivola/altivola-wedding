@@ -1,4 +1,5 @@
 import { type InvitationDoc, publishProblems, themes } from '@app/api/invitation-model'
+import { inEnglish } from '@app/api/studio-english'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Outlet, useNavigate, useParams, useRouterState } from '@tanstack/react-router'
 import { cn } from 'cn'
@@ -46,6 +47,7 @@ export function suggestSlug(doc: InvitationDoc) {
 
 function PublishDialog({ value, onClose }: { value: StudioValue; onClose: () => void }) {
   const { invitation, doc, saveNow, refresh } = value
+  const { language, say } = useLanguage()
   const [slug, setSlug] = useState(invitation.slug ?? suggestSlug(doc))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -68,56 +70,72 @@ function PublishDialog({ value, onClose }: { value: StudioValue; onClose: () => 
       await refresh()
       setDone(result.slug)
     } catch (caught) {
-      setError(errorMessage(caught))
+      setError(errorMessage(caught, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
     } finally {
       setBusy(false)
     }
   }
   return (
-    <Modal label="Terbitkan" onClose={onClose}>
+    <Modal label={say('Terbitkan', 'Publish')} onClose={onClose}>
       {done ? (
         <>
           <div className="st-published-scene">
-            <IsoScene id="envelope" label="Kartu undangan keluar dari amplop" />
+            <IsoScene
+              id="envelope"
+              label={say('Kartu undangan keluar dari amplop', 'An invitation card coming out of an envelope')}
+            />
           </div>
-          <h2>Undanganmu sudah terbit</h2>
+          <h2>{say('Undanganmu sudah terbit', 'Your invitation is published')}</h2>
           <p className="st-muted">
-            Bagikan link ini, atau tambahkan tamu supaya setiap orang dapat link dengan namanya.
+            {say(
+              'Bagikan link ini, atau tambahkan tamu supaya setiap orang dapat link dengan namanya.',
+              'Share this link, or add guests so everyone gets a link with their name.',
+            )}
           </p>
           <div className="st-link-box">{liveUrl(done)}</div>
           <div className="st-row">
             <button
               type="button"
               className="st-button is-dark"
-              onClick={() => void copyText(liveUrl(done), 'Link disalin')}
+              onClick={() => void copyText(liveUrl(done), say('Link disalin', 'Link copied'))}
             >
-              Salin link
+              {say('Salin link', 'Copy link')}
             </button>
             <a className="st-button" href={liveUrl(done)} target="_blank" rel="noreferrer">
-              Buka
+              {say('Buka', 'Open')}
             </a>
             <Link to="/studio/$id/tamu" params={{ id: invitation.id }} className="st-button" onClick={onClose}>
-              Tambah tamu
+              {say('Tambah tamu', 'Add guests')}
             </Link>
           </div>
         </>
       ) : (
         <>
-          <h2>{invitation.publishedAt ? 'Terbitkan perubahan' : 'Terbitkan undangan'}</h2>
+          <h2>
+            {invitation.publishedAt
+              ? say('Terbitkan perubahan', 'Publish changes')
+              : say('Terbitkan undangan', 'Publish invitation')}
+          </h2>
           <p className="st-muted">
             {invitation.publishedAt
-              ? 'Tamu langsung melihat versi terbaru. Link yang sudah dikirim tetap sama.'
-              : 'Pilih alamat undanganmu. Alamat ini yang dibagikan ke tamu.'}
+              ? say(
+                  'Tamu langsung melihat versi terbaru. Link yang sudah dikirim tetap sama.',
+                  'Guests see the latest version right away. Links you already sent stay the same.',
+                )
+              : say(
+                  'Pilih alamat undanganmu. Alamat ini yang dibagikan ke tamu.',
+                  'Choose your invitation address. This is the address you share with guests.',
+                )}
           </p>
           {problems.length > 0 && (
             <ul className="st-problems">
               {problems.map((problem) => (
-                <li key={problem}>{problem}</li>
+                <li key={problem}>{language === 'en' ? inEnglish(problem) : problem}</li>
               ))}
             </ul>
           )}
           <label className="st-label" htmlFor="slug">
-            Alamat undangan
+            {say('Alamat undangan', 'Invitation address')}
           </label>
           <div className="st-slug">
             <span>{window.location.host}/u/</span>
@@ -125,17 +143,20 @@ function PublishDialog({ value, onClose }: { value: StudioValue; onClose: () => 
           </div>
           <p className={cn('st-hint', valid && available.data?.available === false && 'is-bad')}>
             {!valid
-              ? 'Pakai 3 sampai 40 huruf kecil, angka, atau tanda hubung.'
+              ? say(
+                  'Pakai 3 sampai 40 huruf kecil, angka, atau tanda hubung.',
+                  'Use 3 to 40 lowercase letters, numbers, or hyphens.',
+                )
               : available.isFetching
-                ? 'Mengecek...'
+                ? say('Mengecek...', 'Checking...')
                 : available.data?.available
-                  ? 'Alamat ini bisa dipakai.'
-                  : 'Alamat ini sudah dipakai.'}
+                  ? say('Alamat ini bisa dipakai.', 'This address is available.')
+                  : say('Alamat ini sudah dipakai.', 'This address is already taken.')}
           </p>
           {error && <p className="st-error">{error}</p>}
           <div className="st-row is-end">
             <button type="button" className="st-button" onClick={onClose}>
-              Batal
+              {say('Batal', 'Cancel')}
             </button>
             <button
               type="button"
@@ -143,7 +164,7 @@ function PublishDialog({ value, onClose }: { value: StudioValue; onClose: () => 
               disabled={busy || !valid || available.data?.available === false || problems.length > 0}
               onClick={publish}
             >
-              {busy ? 'Menerbitkan...' : 'Terbitkan'}
+              {busy ? say('Menerbitkan...', 'Publishing...') : say('Terbitkan', 'Publish')}
             </button>
           </div>
         </>
@@ -174,6 +195,8 @@ export function StudioShell() {
     retry: false,
     refetchOnWindowFocus: false,
   })
+  const sayRef = useRef(say)
+  sayRef.current = say
   const [invitation, setInvitation] = useState<Editable | null>(null)
   const [doc, setDoc] = useState<InvitationDoc | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
@@ -201,7 +224,12 @@ export function StudioShell() {
     } catch (error) {
       pending.current = pending.current ?? next
       setSaveState('error')
-      toast(errorMessage(error, 'Gagal menyimpan. Coba lagi sebentar.'))
+      toast(
+        errorMessage(
+          error,
+          sayRef.current('Gagal menyimpan. Coba lagi sebentar.', 'Could not save. Try again in a moment.'),
+        ),
+      )
     }
   }, [id])
 
@@ -275,28 +303,30 @@ export function StudioShell() {
   if (query.isError) {
     return (
       <div className="st-empty-page">
-        <h1>Undangan tidak ditemukan</h1>
+        <h1>{say('Undangan tidak ditemukan', 'Invitation not found')}</h1>
         <p>
-          Mungkin sudah dihapus, atau dibuat di browser lain tanpa akun. Draf tanpa akun hanya bisa dibuka di browser
-          yang membuatnya.
+          {say(
+            'Mungkin sudah dihapus, atau dibuat di browser lain tanpa akun. Draf tanpa akun hanya bisa dibuka di browser yang membuatnya.',
+            'It may have been deleted, or created in another browser without an account. A draft without an account can only be opened in the browser that made it.',
+          )}
         </p>
         <div className="st-row">
           <Link to="/studio" className="st-button">
-            Ke dashboard
+            {say('Ke dashboard', 'Go to dashboard')}
           </Link>
           <Link to="/buat" className="st-button is-dark">
-            Buat undangan
+            {say('Buat undangan', 'Create invitation')}
           </Link>
         </div>
       </div>
     )
   }
-  if (!value) return <div className="st-empty-page">Membuka studio...</div>
+  if (!value) return <div className="st-empty-page">{say('Membuka studio...', 'Opening Studio...')}</div>
 
   const theme = themes.find((item) => item.id === value.doc.theme)
   const current = path.replace(`/studio/${id}`, '').replace(/^\//, '')
   const tab = tabs.find((item) => item.slug === current) ?? tabs[0]
-  const names = `${value.doc.names.bride || 'Wanita'} & ${value.doc.names.groom || 'Pria'}`
+  const names = `${value.doc.names.bride || say('Wanita', 'Bride')} & ${value.doc.names.groom || say('Pria', 'Groom')}`
   const saveLabel = {
     saved: say('Tersimpan', 'Saved'),
     saving: say('Menyimpan…', 'Saving…'),
@@ -353,7 +383,12 @@ export function StudioShell() {
                 </div>
               </>
             ) : (
-              <Link to="/login" search={{ next: `/studio/${id}` }} className="st-avatar is-guest" title="Masuk">
+              <Link
+                to="/login"
+                search={{ next: `/studio/${id}` }}
+                className="st-avatar is-guest"
+                title={say('Masuk', 'Sign in')}
+              >
                 ?
               </Link>
             )}
@@ -369,6 +404,7 @@ export function StudioShell() {
               </p>
             </div>
             <div className="st-header-actions">
+              <StudioLanguage />
               {value.invitation.slug && value.invitation.publishedAt && (
                 <a
                   className="st-button is-small"
@@ -390,7 +426,14 @@ export function StudioShell() {
                 <button
                   type="button"
                   className="st-button is-dark is-small"
-                  onClick={() => requireAccount('Daftar atau masuk untuk menyimpan dan menerbitkan undangan ini.')}
+                  onClick={() =>
+                    requireAccount(
+                      say(
+                        'Daftar atau masuk untuk menyimpan dan menerbitkan undangan ini.',
+                        'Sign up or sign in to save and publish this invitation.',
+                      ),
+                    )
+                  }
                 >
                   <Icon name="send" /> {say('Daftar untuk terbit', 'Sign in to publish')}
                 </button>
@@ -416,7 +459,9 @@ export function StudioShell() {
               <button
                 type="button"
                 className="st-button is-small"
-                onClick={() => requireAccount('Daftar untuk menyimpan undangan ini.')}
+                onClick={() =>
+                  requireAccount(say('Daftar untuk menyimpan undangan ini.', 'Sign up to save this invitation.'))
+                }
               >
                 {say('Daftar / Masuk', 'Sign in or create an account')}
               </button>
@@ -440,5 +485,26 @@ export function StudioShell() {
         {publishing && <PublishDialog value={value} onClose={() => setPublishing(false)} />}
       </div>
     </StudioContext.Provider>
+  )
+}
+
+/** Language of the Studio itself. The invitation's own language is set in Umum. */
+function StudioLanguage() {
+  const { language, setLanguage, say } = useLanguage()
+  return (
+    <fieldset className="st-language">
+      <legend className="sr-only">{say('Bahasa Studio', 'Studio language')}</legend>
+      {(['id', 'en'] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-label={value === 'id' ? 'Bahasa Indonesia' : 'English'}
+          aria-pressed={language === value}
+          onClick={() => setLanguage(value)}
+        >
+          {value.toUpperCase()}
+        </button>
+      ))}
+    </fieldset>
   )
 }

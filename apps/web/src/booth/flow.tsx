@@ -307,20 +307,30 @@ function Landing({
 }
 
 function ClosedCard({ doc }: { doc: GuestData }) {
+  const { say } = useLanguage()
   const day = eventDayLabel(doc.doc)
   return (
     <div className="rounded-[24px] border border-border bg-white p-5 text-center">
-      <p className="font-display font-semibold text-[20px] text-ink">Photobooth belum buka</p>
+      <p className="font-display font-semibold text-[20px] text-ink">
+        {say('Photobooth belum buka', 'The photo booth is not open yet')}
+      </p>
       <p className="mt-1 text-[14px] text-soft">
         {doc.booth.open === 'event' && day
-          ? `Photobooth dibuka di hari acara, ${day}. Simpan link ini dan kembali lagi nanti ya.`
-          : 'Photobooth sedang ditutup. Kamu masih bisa melihat album tamu.'}
+          ? say(
+              `Photobooth dibuka di hari acara, ${day}. Simpan link ini dan kembali lagi nanti ya.`,
+              `The photo booth opens on the event day, ${day}. Save this link and come back then.`,
+            )
+          : say(
+              'Photobooth sedang ditutup. Kamu masih bisa melihat album tamu.',
+              'The photo booth is closed right now. You can still see the guest album.',
+            )}
       </p>
     </div>
   )
 }
 
 function AlbumCard({ slug }: { slug: string }) {
+  const { say } = useLanguage()
   const album = useQuery(orpc.invitations.boothAlbum.queryOptions({ input: { slug } }))
   const strips = album.data ?? []
   return (
@@ -338,10 +348,12 @@ function AlbumCard({ slug }: { slug: string }) {
       </span>
       <span className="min-w-0 flex-1 text-[14px] leading-snug">
         <span className="font-semibold text-ink">
-          {album.isPending ? 'Memuat album' : `${strips.length} foto di album tamu`}
+          {album.isPending
+            ? say('Memuat album', 'Loading album')
+            : say(`${strips.length} foto di album tamu`, `${strips.length} photos in the guest album`)}
         </span>
         <span className="text-soft"> · </span>
-        <span className="font-semibold text-terra">Lihat semua</span>
+        <span className="font-semibold text-terra">{say('Lihat semua', 'See all')}</span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-soft" aria-hidden="true" />
     </Link>
@@ -351,6 +363,7 @@ function AlbumCard({ slug }: { slug: string }) {
 // Layout and frame pickers
 
 function LayoutCard({ layout, selected, onSelect }: { layout: Layout; selected: boolean; onSelect: () => void }) {
+  const { language, say } = useLanguage()
   const box = 96
   const scale = Math.min(box / layout.width, box / layout.height)
   const width = layout.width * scale
@@ -392,11 +405,11 @@ function LayoutCard({ layout, selected, onSelect }: { layout: Layout; selected: 
       </span>
       <span>
         <span className="flex items-center justify-center gap-1.5 font-semibold text-[15px] text-ink">
-          {layout.label}
+          {language === 'en' ? layout.labelEn : layout.label}
           {selected ? <Check className="size-4" aria-hidden="true" /> : null}
         </span>
         <span className="block text-[13px] text-soft">
-          {layout.shots} foto · {layout.size}
+          {layout.shots} {say('foto', 'photos')} · {layout.size}
         </span>
       </span>
     </button>
@@ -452,6 +465,7 @@ function FrameCard({
   selected: boolean
   onSelect: () => void
 }) {
+  const { language } = useLanguage()
   const layout = layoutById(layoutId)
   const url = useStripPreview(layoutId, frame.id, text, shots, layoutId === 'strip' ? 0.32 : 0.2)
   return (
@@ -478,7 +492,9 @@ function FrameCard({
           </span>
         ) : null}
       </span>
-      <span className="truncate px-0.5 font-semibold text-[12px] text-ink">{frame.label}</span>
+      <span className="truncate px-0.5 font-semibold text-[12px] text-ink">
+        {language === 'en' ? frame.labelEn : frame.label}
+      </span>
     </button>
   )
 }
@@ -500,6 +516,7 @@ function CaptureStep({
   onBack: () => void
   onDone: () => void
 }) {
+  const { say } = useLanguage()
   const camera = useCamera('user', true)
   const blocked = camera.status === 'blocked' || camera.status === 'unavailable'
   const live = camera.status === 'live'
@@ -554,7 +571,7 @@ function CaptureStep({
         setFlashKey((value) => value + 1)
         const ok = await grab(index)
         if (!ok) {
-          toast('Kamera belum siap. Coba lagi.')
+          toast(say('Kamera belum siap. Coba lagi.', 'The camera is not ready. Try again.'))
           return
         }
         await wait(650)
@@ -581,7 +598,7 @@ function CaptureStep({
           url: picked.url,
         })
       } catch {
-        toast('Foto ini tidak bisa dibuka. Coba foto lain.')
+        toast(say('Foto ini tidak bisa dibuka. Coba foto lain.', 'This photo cannot be opened. Try another one.'))
       }
     }
   }
@@ -593,12 +610,21 @@ function CaptureStep({
   }
 
   const status = busy
-    ? `Foto ${(active ?? 0) + 1} dari ${layout.shots}. Senyum!`
+    ? say(
+        `Foto ${(active ?? 0) + 1} dari ${layout.shots}. Senyum!`,
+        `Photo ${(active ?? 0) + 1} of ${layout.shots}. Smile!`,
+      )
     : complete
-      ? 'Semua foto siap. Ketuk foto kecil untuk mengulang.'
+      ? say(
+          'Semua foto siap. Ketuk foto kecil untuk mengulang.',
+          'All photos are ready. Tap a small photo to retake it.',
+        )
       : target !== null
-        ? `Pilih foto pengganti untuk foto ${target + 1}.`
-        : `${layout.shots} foto, hitungan mundur 3 detik tiap foto.`
+        ? say(`Pilih foto pengganti untuk foto ${target + 1}.`, `Choose a replacement for photo ${target + 1}.`)
+        : say(
+            `${layout.shots} foto, hitungan mundur 3 detik tiap foto.`,
+            `${layout.shots} photos, with a 3 second countdown for each.`,
+          )
 
   return (
     <GuestPage doodles={false}>
@@ -614,12 +640,12 @@ function CaptureStep({
             className="hb-viewfinder relative mx-auto w-full overflow-hidden rounded-[28px] bg-ink"
             style={{ aspectRatio: aspect, maxWidth: `calc(58dvh * ${aspect})` }}
           >
-            <video ref={camera.videoRef} playsInline muted autoPlay aria-label="Kamera depan" />
+            <video ref={camera.videoRef} playsInline muted autoPlay aria-label={say('Kamera depan', 'Front camera')} />
             {!live ? (
               <div className="absolute inset-0 grid place-items-center text-[14px] text-white/80">
                 <span className="flex flex-col items-center gap-3">
                   <span className="hb-spinner" aria-hidden="true" />
-                  Membuka kamera...
+                  {say('Membuka kamera...', 'Opening the camera...')}
                 </span>
               </div>
             ) : null}
@@ -638,7 +664,7 @@ function CaptureStep({
         </p>
 
         <fieldset className="flex justify-center gap-2">
-          <legend className="sr-only">Foto yang sudah diambil</legend>
+          <legend className="sr-only">{say('Foto yang sudah diambil', 'Photos taken')}</legend>
           {slots.map((index) => {
             const shot = shots[index]
             const highlighted = active === index || target === index
@@ -648,7 +674,11 @@ function CaptureStep({
                 key={index}
                 disabled={busy}
                 onClick={() => onSlot(index)}
-                aria-label={shot ? `Ulangi foto ${index + 1}` : `Foto ${index + 1}, belum diambil`}
+                aria-label={
+                  shot
+                    ? say(`Ulangi foto ${index + 1}`, `Retake photo ${index + 1}`)
+                    : say(`Foto ${index + 1}, belum diambil`, `Photo ${index + 1}, not taken yet`)
+                }
                 className={`relative grid h-[76px] place-items-center overflow-hidden rounded-[12px] border-2 bg-white transition disabled:cursor-default ${
                   highlighted ? 'border-terra' : shot ? 'border-transparent' : 'border-[#d6cebd] border-dashed'
                 } ${focusRing}`}
@@ -672,18 +702,22 @@ function CaptureStep({
       <BottomBar>
         {complete ? (
           <PrimaryButton disabled={busy} onClick={onDone}>
-            Lihat hasil
+            {say('Lihat hasil', 'See result')}
           </PrimaryButton>
         ) : live ? (
           <PrimaryButton disabled={busy} onClick={() => void take(empties)}>
-            {busy ? 'Siap-siap...' : empties.length === layout.shots ? 'Mulai foto' : 'Ambil sisa foto'}
+            {busy
+              ? say('Siap-siap...', 'Get ready...')
+              : empties.length === layout.shots
+                ? say('Mulai foto', 'Start taking photos')
+                : say('Ambil sisa foto', 'Take the rest')}
           </PrimaryButton>
         ) : null}
         {!blocked ? (
           <div className="mt-2 flex justify-center">
             <FileButton multiple onFiles={addFiles} variant="ghost" className="h-10">
               <ImagePlus className="size-4" aria-hidden="true" />
-              Pilih dari galeri
+              {say('Pilih dari galeri', 'Choose from gallery')}
             </FileButton>
           </div>
         ) : null}
@@ -719,12 +753,14 @@ function ResultStep({
   onChangeFrame: () => void
   onAgain: () => void
 }) {
+  const { say } = useLanguage()
   const demo = data.slug === null
   const queryClient = useQueryClient()
   const [result, setResult] = useState<Result | null>(null)
   const [uploaded, setUploaded] = useState(false)
   const fileName = `photobooth-${data.slug ?? 'coba'}-${Date.now().toString(36)}.jpg`
 
+  const composeError = say('Gagal menyusun foto. Coba lagi.', 'Could not put the photo together. Try again.')
   useEffect(() => {
     let active = true
     let url = ''
@@ -735,20 +771,20 @@ function ResultStep({
       url = URL.createObjectURL(blob)
       if (active) setResult({ canvas, blob, url })
       else URL.revokeObjectURL(url)
-    })().catch(() => toast('Gagal menyusun foto. Coba lagi.'))
+    })().catch(() => toast(composeError))
     return () => {
       active = false
       if (url) URL.revokeObjectURL(url)
     }
-  }, [layout.id, frameId, shots, text])
+  }, [layout.id, frameId, shots, text, composeError])
 
   const upload = useMutation({
     mutationFn: async () => {
-      if (!result || !data.slug) throw new Error('Foto belum siap')
+      if (!result || !data.slug) throw new Error(say('Foto belum siap', 'The photo is not ready'))
       const jpeg = jpegUnder(result.canvas, 700_000, 0.82)
       return client.invitations.boothUpload({
         slug: data.slug,
-        name: name.trim() || 'Tamu',
+        name: name.trim() || say('Tamu', 'Guest'),
         layout: layout.id,
         frame: frameId,
         jpeg,
@@ -756,10 +792,10 @@ function ResultStep({
     },
     onSuccess: async () => {
       setUploaded(true)
-      playMoment('camera', 'Fotomu sudah masuk album')
+      playMoment('camera', say('Fotomu sudah masuk album', 'Your photo is in the album'))
       await queryClient.invalidateQueries({ queryKey: orpc.invitations.boothAlbum.key() })
     },
-    onError: (error) => toast(errorMessage(error, 'Gagal mengunggah. Coba lagi.')),
+    onError: (error) => toast(errorMessage(error, say('Gagal mengunggah. Coba lagi.', 'Could not upload. Try again.'))),
   })
 
   const share = async () => {
@@ -768,10 +804,16 @@ function ResultStep({
       const shared = await shareImage(result.blob, fileName, `Photobooth ${names}`)
       if (!shared) {
         downloadBlob(result.blob, fileName)
-        toast('Browser ini belum bisa berbagi foto. Fotonya disimpan, bagikan dari galeri ya.', 4000)
+        toast(
+          say(
+            'Browser ini belum bisa berbagi foto. Fotonya disimpan, bagikan dari galeri ya.',
+            'This browser cannot share photos. The photo was saved, so share it from your gallery.',
+          ),
+          4000,
+        )
       }
     } catch {
-      toast('Gagal membagikan. Coba simpan dulu.')
+      toast(say('Gagal membagikan. Coba simpan dulu.', 'Could not share. Try saving it first.'))
     }
   }
 
@@ -783,24 +825,27 @@ function ResultStep({
           {result ? (
             <img
               src={result.url}
-              alt={`Foto ${layout.label.toLowerCase()} dengan frame untuk ${names}`}
+              alt={say(
+                `Foto ${layout.label.toLowerCase()} dengan frame untuk ${names}`,
+                `${layout.labelEn} photo with a frame for ${names}`,
+              )}
               className="hb-print h-auto max-h-[60dvh] w-auto max-w-full rounded-[3px]"
             />
           ) : (
             <div className="flex flex-col items-center gap-3 text-[14px] text-soft" role="status">
               <span className="hb-spinner" aria-hidden="true" />
-              Menyusun fotomu...
+              {say('Menyusun fotomu...', 'Putting your photo together...')}
             </div>
           )}
         </div>
         <div className="grid grid-cols-2 gap-2">
           <SoftButton disabled={!result} onClick={() => result && downloadBlob(result.blob, fileName)}>
             <Download className="size-4" aria-hidden="true" />
-            Simpan
+            {say('Simpan', 'Save')}
           </SoftButton>
           <SoftButton disabled={!result} onClick={() => void share()}>
             <Share2 className="size-4" aria-hidden="true" />
-            Bagikan
+            {say('Bagikan', 'Share')}
           </SoftButton>
         </div>
         <div className="flex justify-center gap-6">
@@ -809,39 +854,42 @@ function ResultStep({
             onClick={onChangeFrame}
             className={`py-1 font-semibold text-[14px] text-ink underline underline-offset-4 ${focusRing}`}
           >
-            Ganti frame
+            {say('Ganti frame', 'Change frame')}
           </button>
           <button
             type="button"
             onClick={onAgain}
             className={`py-1 font-semibold text-[14px] text-ink underline underline-offset-4 ${focusRing}`}
           >
-            Foto lagi
+            {say('Foto lagi', 'Take again')}
           </button>
         </div>
       </div>
       <BottomBar>
         {demo ? (
           <p className="rounded-[18px] bg-sand px-4 py-3 text-center text-[14px] text-soft">
-            Mode coba: foto tidak dimasukkan ke album. Di undangan asli, tamu bisa menitipkan fotonya di album.
+            {say(
+              'Mode coba: foto tidak dimasukkan ke album. Di undangan asli, tamu bisa menitipkan fotonya di album.',
+              'Demo mode: photos are not added to the album. On a real invitation, guests can leave their photo in the album.',
+            )}
           </p>
         ) : uploaded ? (
           <div className="flex flex-col items-center gap-2">
             <PrimaryButton disabled className="disabled:opacity-100">
               <Check className="size-5" aria-hidden="true" />
-              Sudah masuk album
+              {say('Sudah masuk album', 'Added to the album')}
             </PrimaryButton>
             <Link
               to="/u/$slug/album"
               params={{ slug: data.slug as string }}
               className={`py-1 font-semibold text-[14px] text-terra underline underline-offset-4 ${focusRing}`}
             >
-              Lihat album tamu
+              {say('Lihat album tamu', 'See the guest album')}
             </Link>
           </div>
         ) : (
           <PrimaryButton disabled={!result || upload.isPending} onClick={() => upload.mutate()}>
-            {upload.isPending ? 'Mengunggah...' : 'Masukkan ke album'}
+            {upload.isPending ? say('Mengunggah...', 'Uploading...') : say('Masukkan ke album', 'Add to the album')}
           </PrimaryButton>
         )}
       </BottomBar>

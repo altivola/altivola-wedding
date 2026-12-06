@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { useLanguage } from '@/lib/language'
 import { useStudio } from './context'
 
 /** Tabs that need an account, and for some, a published invitation. */
@@ -13,19 +14,23 @@ export function Gate({
   what: string
 }) {
   const { owned, invitation, requireAccount } = useStudio()
+  const { say } = useLanguage()
   if (!owned) {
     return (
       <div className="st-locked">
-        <h2>Masuk untuk membuka {what}</h2>
+        <h2>{say(`Masuk untuk membuka ${what}`, `Sign in to open ${what}`)}</h2>
         <p className="st-muted">
-          Draf ini belum tersimpan di akun. Setelah masuk, semua yang sudah kamu isi tetap ada.
+          {say(
+            'Draf ini belum tersimpan di akun. Setelah masuk, semua yang sudah kamu isi tetap ada.',
+            'This draft is not saved to an account yet. After you sign in, everything you filled in stays.',
+          )}
         </p>
         <button
           type="button"
           className="st-button is-dark"
-          onClick={() => requireAccount(`Masuk untuk membuka ${what}.`)}
+          onClick={() => requireAccount(say(`Masuk untuk membuka ${what}.`, `Sign in to open ${what}.`))}
         >
-          Daftar / Masuk
+          {say('Daftar / Masuk', 'Sign up / Sign in')}
         </button>
       </div>
     )
@@ -33,12 +38,15 @@ export function Gate({
   if (needsPublish && !invitation.slug) {
     return (
       <div className="st-locked">
-        <h2>Terbitkan undangan dulu</h2>
+        <h2>{say('Terbitkan undangan dulu', 'Publish your invitation first')}</h2>
         <p className="st-muted">
-          {what} memakai alamat undanganmu. Pilih alamatnya lewat tombol Terbitkan di kanan atas.
+          {say(
+            `${what} memakai alamat undanganmu. Pilih alamatnya lewat tombol Terbitkan di kanan atas.`,
+            `${what} uses your invitation address. Choose the address with the Publish button at the top right.`,
+          )}
         </p>
         <Link to="/studio/$id" params={{ id: invitation.id }} className="st-button">
-          Kembali ke builder
+          {say('Kembali ke builder', 'Back to the builder')}
         </Link>
       </div>
     )

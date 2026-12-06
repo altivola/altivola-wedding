@@ -547,6 +547,7 @@ textarea.st-input {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   width: 100%;
   min-height: 48px;
   padding: 8px 10px;
@@ -1858,4 +1859,32 @@ button.st-section {
   border: 2px solid var(--hb-ink);
   border-radius: 18px;
   background: var(--hb-sand);
+}
+
+/* Studio language switch, in the header next to the main actions. */
+.st-language {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 2px solid var(--hb-ink);
+  border-radius: 99px;
+  background: #fff;
+}
+.st-language button {
+  min-width: 34px;
+  height: 30px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--hb-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.st-language button[aria-pressed="true"] {
+  background: var(--hb-ink);
+  color: #fff;
 }

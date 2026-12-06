@@ -11,6 +11,7 @@ export type Rect = { x: number; y: number; w: number; h: number }
 export type Layout = {
   id: LayoutId
   label: string
+  labelEn: string
   shots: number
   size: string
   width: number
@@ -26,6 +27,7 @@ export const layouts: Layout[] = [
   {
     id: 'strip',
     label: 'Strip',
+    labelEn: 'Strip',
     shots: 3,
     size: '2x6',
     width: 600,
@@ -39,6 +41,7 @@ export const layouts: Layout[] = [
   {
     id: 'grid',
     label: 'Grid',
+    labelEn: 'Grid',
     shots: 4,
     size: '4x6',
     width: 1200,
@@ -52,6 +55,7 @@ export const layouts: Layout[] = [
   {
     id: 'portrait',
     label: 'Potret',
+    labelEn: 'Portrait',
     shots: 1,
     size: '4x6',
     width: 1200,
@@ -65,6 +69,7 @@ export const layouts: Layout[] = [
   {
     id: 'double',
     label: 'Dobel',
+    labelEn: 'Double',
     shots: 2,
     size: '4x6',
     width: 1200,
@@ -78,6 +83,7 @@ export const layouts: Layout[] = [
   {
     id: 'wide',
     label: 'Lebar',
+    labelEn: 'Wide',
     shots: 1,
     size: '6x4',
     width: 1800,
@@ -110,11 +116,11 @@ export const slotAspect = (layout: Layout) => {
   return slot.w / slot.h
 }
 
-export type FrameDef = { id: FrameId; label: string }
+export type FrameDef = { id: FrameId; label: string; labelEn: string }
 
 export const frames: FrameDef[] = [
-  ...themes.map((theme) => ({ id: theme.id as FrameId, label: theme.name as string })),
-  { id: 'polos', label: 'Polos' },
+  ...themes.map((theme) => ({ id: theme.id as FrameId, label: theme.name as string, labelEn: theme.name as string })),
+  { id: 'polos', label: 'Polos', labelEn: 'Plain' },
 ]
 
 export const isFrameId = (value: string): value is FrameId => frames.some((frame) => frame.id === value)

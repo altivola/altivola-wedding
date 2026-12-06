@@ -55,8 +55,9 @@ function writeRoll(slug: string | null, roll: Roll | null) {
 const demoShots = 3
 
 export function CameraFlow({ data }: { data: GuestData }) {
+  const { say } = useLanguage()
   const demo = data.slug === null
-  const names = coupleNames(data.doc)
+  const names = coupleNames(data.doc, say('Mempelai', 'Couple'))
   const [name, setName] = useGuestName()
   const [roll, setRollState] = useState<Roll | null>(() => readRoll(data.slug))
   const [stage, setStage] = useState<Stage>(() => {
@@ -66,9 +67,10 @@ export function CameraFlow({ data }: { data: GuestData }) {
   const [demoFilm, setDemoFilm] = useState<FilmId>(isFilmId(data.camera.film) ? data.camera.film : 'senja')
   const [developed, setDeveloped] = useState<string[]>([])
 
+  const pageTitle = say('Kamera sekali pakai', 'Disposable camera')
   useEffect(() => {
-    document.title = `Kamera sekali pakai · ${names}`
-  }, [names])
+    document.title = `${pageTitle} · ${names}`
+  }, [names, pageTitle])
 
   useEffect(() => {
     if (stage) window.scrollTo({ top: 0 })
@@ -91,7 +93,7 @@ export function CameraFlow({ data }: { data: GuestData }) {
       if (status === 404) {
         setRoll(null)
         setStage('landing')
-        toast('Rol ini sudah tidak ada. Ambil rol baru ya.', 4000)
+        toast(say('Rol ini sudah tidak ada. Ambil rol baru ya.', 'This roll no longer exists. Get a new roll.'), 4000)
       } else if (status === 403) {
         setRollState((current) => updateLeft(data.slug, current, 0))
         toast(message, 4000)
@@ -103,15 +105,16 @@ export function CameraFlow({ data }: { data: GuestData }) {
   // In demo mode the count drops right away. Live, it is the server count minus shots still on the way.
   const left = roll ? Math.max(0, demo ? roll.left : roll.left - queue.pending) : 0
 
+  const finished = say('Satu rol penuh, semua fotonya sudah masuk album', 'Roll finished, every photo is in the album')
   useEffect(() => {
     if (stage === 'shoot' && roll && left <= 0) {
       const timer = window.setTimeout(() => {
         setStage('done')
-        if (!demo) playMoment('camera', 'Satu rol penuh, semua fotonya sudah masuk album')
+        if (!demo) playMoment('camera', finished)
       }, 700)
       return () => window.clearTimeout(timer)
     }
-  }, [stage, roll, left, demo])
+  }, [stage, roll, left, demo, finished])
 
   const start = useMutation({
     mutationFn: async () => {
@@ -123,7 +126,8 @@ export function CameraFlow({ data }: { data: GuestData }) {
       setRoll({ rollId: result.rollId, film: result.film, left: result.left, name: name.trim() })
       setStage('shoot')
     },
-    onError: (error) => toast(errorMessage(error, 'Rol belum bisa diambil. Coba lagi.')),
+    onError: (error) =>
+      toast(errorMessage(error, say('Rol belum bisa diambil. Coba lagi.', 'Could not get a roll. Try again.'))),
   })
 
   if (stage === 'landing') {
@@ -276,18 +280,31 @@ function Landing({
         )}
         {!open ? (
           <div className="rounded-[24px] border border-border bg-white p-5 text-center">
-            <p className="font-display font-semibold text-[20px] text-ink">Kamera belum buka</p>
+            <p className="font-display font-semibold text-[20px] text-ink">
+              {say('Kamera belum buka', 'The camera is not open yet')}
+            </p>
             <p className="mt-1 text-[14px] text-soft">
               {data.camera.open === 'event' && eventDayLabel(data.doc)
-                ? `Kamera dibuka di hari acara, ${eventDayLabel(data.doc)}. Simpan link ini dan kembali lagi nanti ya.`
-                : 'Kamera sedang ditutup. Kamu masih bisa melihat album tamu.'}
+                ? say(
+                    `Kamera dibuka di hari acara, ${eventDayLabel(data.doc)}. Simpan link ini dan kembali lagi nanti ya.`,
+                    `The camera opens on the event day, ${eventDayLabel(data.doc)}. Save this link and come back then.`,
+                  )
+                : say(
+                    'Kamera sedang ditutup. Kamu masih bisa melihat album tamu.',
+                    'The camera is closed right now. You can still see the guest album.',
+                  )}
             </p>
           </div>
         ) : resume ? (
           <div className="rounded-[24px] border border-border bg-white p-5">
-            <p className="font-semibold text-[15px] text-ink">Rolmu masih ada sisa {roll.left} jepretan</p>
+            <p className="font-semibold text-[15px] text-ink">
+              {say(`Rolmu masih ada sisa ${roll.left} jepretan`, `Your roll still has ${roll.left} shots left`)}
+            </p>
             <p className="mt-1 text-[14px] text-soft">
-              Rol milik {roll.name || 'kamu'} dengan film {filmOf(roll.film).name}.
+              {say(
+                `Rol milik ${roll.name || 'kamu'} dengan film ${filmOf(roll.film).name}.`,
+                `${roll.name ? `${roll.name}'s` : 'Your'} roll with ${filmOf(roll.film).name} film.`,
+              )}
             </p>
           </div>
         ) : (
@@ -311,12 +328,16 @@ function Landing({
 }
 
 function CameraAlbumCard({ slug }: { slug: string }) {
+  const { say } = useLanguage()
   const album = useQuery(orpc.invitations.cameraAlbum.queryOptions({ input: { slug } }))
   const label = !album.data
-    ? 'Memuat album'
+    ? say('Memuat album', 'Loading album')
     : album.data.revealed
-      ? `${album.data.count} foto di album`
-      : `${album.data.count} foto dari ${album.data.rolls} rol`
+      ? say(`${album.data.count} foto di album`, `${album.data.count} photos in the album`)
+      : say(
+          `${album.data.count} foto dari ${album.data.rolls} rol`,
+          `${album.data.count} photos from ${album.data.rolls} rolls`,
+        )
   return (
     <Link
       to="/u/$slug/album"
@@ -333,7 +354,9 @@ function CameraAlbumCard({ slug }: { slug: string }) {
       <span className="min-w-0 flex-1 text-[14px] leading-snug">
         <span className="block font-semibold text-ink">{label}</span>
         <span className="block text-soft">
-          {album.data && !album.data.revealed ? 'Album dibuka setelah acara' : 'Lihat album tamu'}
+          {album.data && !album.data.revealed
+            ? say('Album dibuka setelah acara', 'The album opens after the event')
+            : say('Lihat album tamu', 'See the guest album')}
         </span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-soft" aria-hidden="true" />
@@ -344,13 +367,14 @@ function CameraAlbumCard({ slug }: { slug: string }) {
 // Film
 
 function DarkHeader({ title, names, onBack }: { title: string; names: string; onBack?: () => void }) {
+  const { say } = useLanguage()
   return (
     <header className="grid grid-cols-[44px_1fr_44px] items-center py-2">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
-          aria-label="Kembali"
+          aria-label={say('Kembali', 'Back')}
           className="grid size-11 place-items-center rounded-full text-white outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-[var(--hb-kunyit)]"
         >
           <ChevronLeft className="size-6" />
@@ -415,7 +439,7 @@ function FilmStage({
   onBack: () => void
   onStart: () => void
 }) {
-  const { say } = useLanguage()
+  const { language, say } = useLanguage()
   const info = filmOf(film)
   return (
     <div className="cam-screen">
@@ -460,7 +484,9 @@ function FilmStage({
                     <span className="flex items-start justify-between gap-3 px-1">
                       <span>
                         <span className="block font-mono font-medium text-[15px]">{item.name}</span>
-                        <span className="block text-[13px] text-white/65">{item.line}</span>
+                        <span className="block text-[13px] text-white/65">
+                          {language === 'en' ? item.lineEn : item.line}
+                        </span>
                       </span>
                       {selected ? (
                         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--hb-kunyit)] text-ink">
@@ -477,7 +503,7 @@ function FilmStage({
               <FilmStrip film={film} />
               <div className="px-1 pt-2">
                 <p className="font-mono font-medium text-[20px]">{info.name}</p>
-                <p className="text-[15px] text-white/70">{info.line}</p>
+                <p className="text-[15px] text-white/70">{language === 'en' ? info.lineEn : info.line}</p>
               </div>
             </div>
           )}
@@ -500,6 +526,7 @@ function FilmStage({
 // Shooting
 
 function Counter({ value }: { value: number }) {
+  const { say } = useLanguage()
   const digits = String(Math.max(0, value)).padStart(2, '0').split('')
   return (
     <div className="flex flex-col items-center gap-1">
@@ -511,15 +538,16 @@ function Counter({ value }: { value: number }) {
           </span>
         ))}
       </div>
-      <span className="font-mono text-[9px] text-white/45 uppercase tracking-[0.2em]">Sisa</span>
+      <span className="font-mono text-[9px] text-white/45 uppercase tracking-[0.2em]">{say('Sisa', 'Left')}</span>
       <span className="sr-only" aria-live="polite">
-        Sisa {value} jepretan
+        {say(`Sisa ${value} jepretan`, `${value} shots left`)}
       </span>
     </div>
   )
 }
 
 function Pending({ count, retrying }: { count: number; retrying: boolean }) {
+  const { say } = useLanguage()
   if (!count) return null
   return (
     <span
@@ -527,7 +555,9 @@ function Pending({ count, retrying }: { count: number; retrying: boolean }) {
       role="status"
     >
       <span className="cam-dot" aria-hidden="true" />
-      {retrying ? `Menunggu sinyal, ${count} foto` : `Mengirim ${count} foto`}
+      {retrying
+        ? say(`Menunggu sinyal, ${count} foto`, `Waiting for signal, ${count} photos`)
+        : say(`Mengirim ${count} foto`, `Sending ${count} photos`)}
     </span>
   )
 }
@@ -561,6 +591,7 @@ function ShootStage({
   onBack: () => void
   onShot: (raw: HTMLCanvasElement, flash: boolean) => void
 }) {
+  const { say } = useLanguage()
   const [facing, setFacing] = useState<'user' | 'environment'>('environment')
   const camera = useCamera(facing, true)
   const blocked = camera.status === 'blocked' || camera.status === 'unavailable'
@@ -581,7 +612,7 @@ function ShootStage({
     if (winding || left <= 0) return
     const video = camera.videoRef.current
     if (!video?.videoWidth) {
-      toast('Kamera belum siap. Tunggu sebentar.')
+      toast(say('Kamera belum siap. Tunggu sebentar.', 'The camera is not ready. Wait a moment.'))
       return
     }
     setWinding(true)
@@ -594,7 +625,7 @@ function ShootStage({
       onShot(raw, flash)
     } catch {
       setWinding(false)
-      toast('Gagal memotret. Coba lagi.')
+      toast(say('Gagal memotret. Coba lagi.', 'Could not take the photo. Try again.'))
     }
   }
 
@@ -608,16 +639,18 @@ function ShootStage({
       wind()
       onShot(raw, flash)
     } catch {
-      toast('Foto ini tidak bisa dibuka. Coba lagi.')
+      toast(say('Foto ini tidak bisa dibuka. Coba lagi.', 'This photo cannot be opened. Try again.'))
     }
   }
 
   return (
     <div className="cam-screen">
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-6">
-        <DarkHeader title="Kamera sekali pakai" names={names} onBack={onBack} />
+        <DarkHeader title={say('Kamera sekali pakai', 'Disposable camera')} names={names} onBack={onBack} />
         <div className="flex min-h-7 items-center justify-between gap-3 pt-1 pb-3 text-[13px] text-white/65">
-          <span className="truncate">Rol milik {roll.name || 'kamu'}</span>
+          <span className="truncate">
+            {roll.name ? say(`Rol milik ${roll.name}`, `${roll.name}'s roll`) : say('Rol milik kamu', 'Your roll')}
+          </span>
           <Pending count={pending} retrying={retrying} />
         </div>
 
@@ -628,7 +661,9 @@ function ShootStage({
                 <p className="font-mono font-medium text-[15px] text-[#f4f1ea] tracking-[0.12em]">
                   {film.name.toUpperCase()}
                 </p>
-                <p className="text-[11px] text-white/45">{left > 0 ? 'Siap jepret' : 'Rol habis'}</p>
+                <p className="text-[11px] text-white/45">
+                  {left > 0 ? say('Siap jepret', 'Ready to shoot') : say('Rol habis', 'Roll finished')}
+                </p>
               </div>
               <Counter value={left} />
             </div>
@@ -654,7 +689,7 @@ function ShootStage({
                     playsInline
                     muted
                     autoPlay
-                    aria-label="Jendela bidik"
+                    aria-label={say('Jendela bidik', 'Viewfinder')}
                     onLoadedMetadata={(event) => {
                       const video = event.currentTarget
                       if (video.videoWidth) setAspect(video.videoWidth >= video.videoHeight ? 3 / 2 : 2 / 3)
@@ -662,7 +697,7 @@ function ShootStage({
                   />
                   {!live ? (
                     <div className="absolute inset-0 grid place-items-center text-[12px] text-white/60">
-                      Membuka kamera...
+                      {say('Membuka kamera...', 'Opening the camera...')}
                     </div>
                   ) : null}
                 </div>
@@ -677,7 +712,7 @@ function ShootStage({
                   type="button"
                   className="cam-round"
                   aria-pressed={flash}
-                  aria-label="Lampu kilat"
+                  aria-label={say('Lampu kilat', 'Flash')}
                   onClick={() => setFlash((value) => !value)}
                 >
                   {flash ? <Zap className="size-5" /> : <ZapOff className="size-5" />}
@@ -686,7 +721,9 @@ function ShootStage({
               <button
                 type="button"
                 className="cam-shutter"
-                aria-label={left > 0 ? `Jepret, sisa ${left}` : 'Rol habis'}
+                aria-label={
+                  left > 0 ? say(`Jepret, sisa ${left}`, `Shoot, ${left} left`) : say('Rol habis', 'Roll finished')
+                }
                 disabled={!live || winding || left <= 0}
                 onClick={() => void shoot()}
               />
@@ -694,7 +731,7 @@ function ShootStage({
                 <button
                   type="button"
                   className="cam-round"
-                  aria-label="Ganti kamera depan atau belakang"
+                  aria-label={say('Ganti kamera depan atau belakang', 'Switch between front and back camera')}
                   disabled={blocked}
                   onClick={() => setFacing((value) => (value === 'environment' ? 'user' : 'environment'))}
                 >
@@ -705,7 +742,10 @@ function ShootStage({
           </div>
 
           <p className="mt-5 text-center text-[13px] text-white/55">
-            Tanpa preview. Fotonya dicuci dan muncul di album setelah dibuka pengantin.
+            {say(
+              'Tanpa preview. Fotonya dicuci dan muncul di album setelah dibuka pengantin.',
+              'No preview. Your photos are developed and show up in the album once the couple opens it.',
+            )}
           </p>
         </div>
       </div>
@@ -735,35 +775,46 @@ function DoneStage({
   expected: number
   onAgain: () => void
 }) {
+  const { say } = useLanguage()
   const demo = data.slug === null
   const slots = useMemo(() => Array.from({ length: expected }, (_, index) => index), [expected])
   return (
     <div className="cam-screen">
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-8">
-        <DarkHeader title="Kamera sekali pakai" names={names} />
+        <DarkHeader title={say('Kamera sekali pakai', 'Disposable camera')} names={names} />
         <div className="flex flex-1 flex-col items-center gap-5 pt-10 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-white/10">
             <Check className="size-7" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="font-display font-semibold text-[26px] leading-tight">Rolmu sudah habis.</h1>
+            <h1 className="font-display font-semibold text-[26px] leading-tight">
+              {say('Rolmu sudah habis.', 'Your roll is finished.')}
+            </h1>
             <p className="mx-auto mt-2 max-w-[320px] text-[15px] text-white/70">
               {demo
-                ? 'Di undangan asli, fotonya baru muncul di album setelah pengantin membukanya. Ini hasil cuci rol cobamu:'
-                : 'Fotonya akan muncul di album setelah dibuka.'}
+                ? say(
+                    'Di undangan asli, fotonya baru muncul di album setelah pengantin membukanya. Ini hasil cuci rol cobamu:',
+                    'On a real invitation, photos only show up in the album after the couple opens it. Here is your demo roll, developed:',
+                  )
+                : say(
+                    'Fotonya akan muncul di album setelah dibuka.',
+                    'Your photos will show up in the album once it opens.',
+                  )}
             </p>
           </div>
           {pending ? (
             <div className="flex flex-col items-center gap-2" role="status">
               <Pending count={pending} retrying={retrying} />
-              <p className="text-[13px] text-white/55">Jangan tutup halaman ini dulu ya.</p>
+              <p className="text-[13px] text-white/55">
+                {say('Jangan tutup halaman ini dulu ya.', 'Keep this page open for now.')}
+              </p>
               {retrying ? (
                 <button
                   type="button"
                   onClick={onRetry}
                   className="font-semibold text-[13px] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--hb-kunyit)]"
                 >
-                  Kirim ulang sekarang
+                  {say('Kirim ulang sekarang', 'Send again now')}
                 </button>
               ) : null}
             </div>
@@ -771,7 +822,7 @@ function DoneStage({
           {demo ? (
             <div className="w-full">
               <p className="mb-3 text-left font-mono text-[12px] text-white/55 uppercase tracking-[0.2em]">
-                Hasil cuci
+                {say('Hasil cuci', 'Developed photos')}
               </p>
               <div className="grid grid-cols-3 items-start gap-2">
                 {slots.map((index) => (
@@ -779,7 +830,7 @@ function DoneStage({
                     {developed[index] ? (
                       <img
                         src={developed[index]}
-                        alt={`Hasil cuci foto ${index + 1}`}
+                        alt={say(`Hasil cuci foto ${index + 1}`, `Developed photo ${index + 1}`)}
                         className="h-auto w-full rounded-[2px]"
                       />
                     ) : (
@@ -794,12 +845,12 @@ function DoneStage({
         <div className="flex flex-col gap-3 pt-6">
           {demo ? (
             <>
-              <DarkButton onClick={onAgain}>Coba rol lagi</DarkButton>
+              <DarkButton onClick={onAgain}>{say('Coba rol lagi', 'Try another roll')}</DarkButton>
               <Link
                 to="/buat"
                 className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 font-semibold text-[14px] text-white outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--hb-kunyit)]"
               >
-                Buat undanganmu
+                {say('Buat undanganmu', 'Start your invitation')}
               </Link>
             </>
           ) : (
@@ -808,7 +859,7 @@ function DoneStage({
               params={{ slug: data.slug as string }}
               className="inline-flex h-13 items-center justify-center rounded-full bg-[#f4f1ea] font-semibold text-[15px] text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--hb-kunyit)]"
             >
-              Lihat album tamu
+              {say('Lihat album tamu', 'See the guest album')}
             </Link>
           )}
         </div>

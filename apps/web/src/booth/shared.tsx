@@ -34,8 +34,8 @@ export function useGuestData(slug: string | undefined) {
   })
 }
 
-export function coupleNames(doc: Pick<InvitationDoc, 'names'>) {
-  return `${doc.names.bride.trim() || 'Mempelai'} & ${doc.names.groom.trim() || 'Mempelai'}`
+export function coupleNames(doc: Pick<InvitationDoc, 'names'>, fallback = 'Mempelai') {
+  return `${doc.names.bride.trim() || fallback} & ${doc.names.groom.trim() || fallback}`
 }
 
 /** Same rule as the API: `event` opens only on the date of an event, in the event's time zone. */
@@ -372,6 +372,7 @@ export function CameraBlocked({
   dark?: boolean
   multiple?: boolean
 }) {
+  const { say } = useLanguage()
   const card = dark ? 'border-white/10 bg-white/5 text-white' : 'border-border bg-white text-ink'
   const soft = dark ? 'text-white/70' : 'text-soft'
   return (
@@ -382,34 +383,43 @@ export function CameraBlocked({
         </span>
         <div>
           <p className="font-semibold text-[15px]">
-            {status === 'blocked' ? 'Kamera diblokir.' : 'Kamera tidak bisa dibuka di sini.'}
+            {status === 'blocked'
+              ? say('Kamera diblokir.', 'Camera is blocked.')
+              : say('Kamera tidak bisa dibuka di sini.', 'The camera cannot open here.')}
           </p>
           <p className={`text-[14px] ${soft}`}>
-            Kamu tetap bisa ambil atau pilih foto. Kalau kamu membuka link ini dari WhatsApp atau Instagram, coba buka
-            di Chrome atau Safari.
+            {say(
+              'Kamu tetap bisa ambil atau pilih foto. Kalau kamu membuka link ini dari WhatsApp atau Instagram, coba buka di Chrome atau Safari.',
+              'You can still take or choose photos. If you opened this link from WhatsApp or Instagram, try opening it in Chrome or Safari.',
+            )}
           </p>
         </div>
       </div>
       <div className={`grid grid-cols-1 gap-2 ${multiple ? 'min-[380px]:grid-cols-2' : ''}`}>
         <FileButton capture={facing} onFiles={onFiles} variant={dark ? 'dark' : 'primary'}>
           <Smartphone className="size-4" aria-hidden="true" />
-          Pakai kamera HP
+          {say('Pakai kamera HP', 'Use phone camera')}
         </FileButton>
         {multiple ? (
           <FileButton multiple onFiles={onFiles} variant={dark ? 'dark' : 'soft'}>
             <ImagePlus className="size-4" aria-hidden="true" />
-            Pilih dari galeri
+            {say('Pilih dari galeri', 'Choose from gallery')}
           </FileButton>
         ) : null}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         <button
           type="button"
-          onClick={() => void copyText(window.location.href, 'Link disalin. Tempel di Chrome atau Safari.')}
+          onClick={() =>
+            void copyText(
+              window.location.href,
+              say('Link disalin. Tempel di Chrome atau Safari.', 'Link copied. Paste it in Chrome or Safari.'),
+            )
+          }
           className={`inline-flex items-center gap-1.5 py-1 font-semibold text-[13px] underline-offset-4 hover:underline ${focusRing}`}
         >
           <Link2 className="size-4" aria-hidden="true" />
-          Salin link untuk dibuka di browser
+          {say('Salin link untuk dibuka di browser', 'Copy link to open in a browser')}
         </button>
         <button
           type="button"
@@ -417,7 +427,7 @@ export function CameraBlocked({
           className={`inline-flex items-center gap-1.5 py-1 font-semibold text-[13px] underline-offset-4 hover:underline ${focusRing}`}
         >
           <RefreshCw className="size-4" aria-hidden="true" />
-          Coba kamera lagi
+          {say('Coba kamera lagi', 'Try the camera again')}
         </button>
       </div>
     </div>
@@ -435,6 +445,7 @@ export function Flash({ flashKey }: { flashKey: number }) {
 export type LightboxItem = { src: string; alt: string; title: string; meta?: string; fileName: string }
 
 export function Lightbox({ item, onClose }: { item: LightboxItem | null; onClose: () => void }) {
+  const { say } = useLanguage()
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!item) return
@@ -458,7 +469,7 @@ export function Lightbox({ item, onClose }: { item: LightboxItem | null; onClose
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label="Tutup"
+        aria-label={say('Tutup', 'Close')}
         onClick={onClose}
         tabIndex={-1}
       />
@@ -476,13 +487,13 @@ export function Lightbox({ item, onClose }: { item: LightboxItem | null; onClose
               className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-[14px] text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-white/60"
             >
               <Download className="size-4" aria-hidden="true" />
-              Unduh
+              {say('Unduh', 'Download')}
             </a>
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
-              aria-label="Tutup"
+              aria-label={say('Tutup', 'Close')}
               className="grid size-11 place-items-center rounded-full bg-white/15 text-white outline-none focus-visible:ring-[3px] focus-visible:ring-white/60"
             >
               <X className="size-5" />

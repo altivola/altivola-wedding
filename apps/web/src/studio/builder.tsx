@@ -29,6 +29,8 @@ import { SampleArt } from '@/invite/samples'
 import { compressPhoto, fileToBase64, mediaUrl } from '@/lib/image'
 import { client, errorMessage } from '@/lib/orpc'
 import { toast } from '@/lib/toast'
+import { IsoLoop } from '@/site/iso/iso-scene'
+import { playMoment } from '@/site/iso/player'
 import { ThemeThumb } from '@/site/theme-thumb'
 import { useStudio } from './context'
 import { Icon } from './icons'
@@ -294,7 +296,9 @@ function PhotoInput({
   return (
     <div className="st-photo">
       <div className="st-photo-thumb">
-        {value ? (
+        {busy ? (
+          <IsoLoop id="photo" className="st-upload-loop" />
+        ) : value ? (
           <img src={mediaUrl(value)} alt="" />
         ) : sample ? (
           <SampleArt name={sample} palette={palette} />
@@ -314,7 +318,9 @@ function PhotoInput({
               event.target.value = ''
               if (!file) return
               const id = await upload(file)
-              if (id) onChange(id)
+              if (!id) return
+              onChange(id)
+              playMoment('photo', 'Fotonya udah masuk undangan')
             }}
           />
         </label>
@@ -591,7 +597,7 @@ function GalleryEditor() {
         ))}
         {doc.gallery.length < maxGallery && (
           <label className={cn('st-gallery-add', busy && 'is-busy')}>
-            <Icon name="plus" />
+            {busy ? <IsoLoop id="photo" className="st-upload-loop" /> : <Icon name="plus" />}
             <span>{busy ? 'Mengunggah...' : 'Tambah foto'}</span>
             <input
               type="file"
@@ -601,10 +607,15 @@ function GalleryEditor() {
               onChange={async (event) => {
                 const files = [...(event.target.files ?? [])].slice(0, maxGallery - doc.gallery.length)
                 event.target.value = ''
+                let added = 0
                 for (const file of files) {
                   const id = await upload(file)
-                  if (id) update((current) => ({ ...current, gallery: [...current.gallery, id].slice(0, maxGallery) }))
+                  if (!id) continue
+                  added += 1
+                  update((current) => ({ ...current, gallery: [...current.gallery, id].slice(0, maxGallery) }))
                 }
+                if (added)
+                  playMoment('photo', added === 1 ? 'Fotonya udah masuk galeri' : `${added} foto udah masuk galeri`)
               }}
             />
           </label>
@@ -769,6 +780,7 @@ function MusicPicker() {
             <strong>{busy ?? (music.mode === 'upload' ? music.title : 'Unggah lagu sendiri')}</strong>
             <small>MP3 atau M4A sampai 8 MB</small>
           </span>
+          {busy !== null && <IsoLoop id="song" className="st-upload-loop is-song" />}
           <input
             type="file"
             accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
@@ -786,6 +798,7 @@ function MusicPicker() {
                 )
                 const title = file.name.replace(/\.(mp3|m4a)$/i, '').slice(0, 120)
                 update((current) => ({ ...current, music: { mode: 'upload', mediaId, title, start: 0 } }))
+                playMoment('song', 'Lagunya siap diputar di undangan')
               } catch (error) {
                 toast(errorMessage(error, 'Lagu gagal diunggah'))
               } finally {

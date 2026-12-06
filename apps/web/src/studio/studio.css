@@ -876,7 +876,27 @@ button.st-section {
   cursor: pointer;
 }
 .st-gallery-add.is-busy {
-  opacity: 0.6;
+  border-style: solid;
+  border-color: var(--hb-ink);
+  background: #efebfa;
+  cursor: progress;
+}
+/* Busy state of an upload: the phone-to-album scene loops until the file is in. */
+.st-upload-loop {
+  width: 78%;
+  flex: none;
+}
+.st-photo-thumb:has(.st-upload-loop) {
+  background: #efebfa;
+}
+.st-photo-thumb .st-upload-loop {
+  width: 100%;
+}
+.st-upload-loop.is-song {
+  width: 52px;
+  margin-left: auto;
+  border-radius: 10px;
+  background: #efebfa;
 }
 .st-mini-list {
   margin: 0 0 10px;

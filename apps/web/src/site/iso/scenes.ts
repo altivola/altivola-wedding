@@ -17,7 +17,7 @@ import {
   v,
 } from './engine'
 
-export type SceneId = 'envelope' | 'scanner' | 'camera' | 'reply'
+export type SceneId = 'envelope' | 'scanner' | 'camera' | 'reply' | 'photo' | 'song'
 
 /** Draws one frame at loop time t. win is the open shutter in seconds, ppu screen px per viewBox unit. */
 export type Render = (t: number, win: number, ppu: number) => void
@@ -643,4 +643,134 @@ const reply: Scene = {
   },
 }
 
-export const scenes: Record<SceneId, Scene> = { envelope, scanner, camera, reply }
+/** A flat shape on a top face at height z, given in x/y. */
+function onTop(P: Projector, z: number, pts: [number, number][], parent: Element, cls: string) {
+  return el('path', { d: pathOf(pts.map(([x, y]) => P([x, y, z]))), class: cls }, parent)
+}
+
+const photoMarks: CardLook['marks'] = [
+  {
+    pts: [
+      [-17, 22],
+      [17, 22],
+      [17, -10],
+      [-17, -10],
+    ],
+    close: true,
+    cls: 'k photo',
+  },
+  { pts: circle(8, 14, 3.5), close: true, cls: 'k paper' },
+  {
+    pts: [
+      [-17, -10],
+      [-7, 5],
+      [-1, -2],
+      [6, 7],
+      [17, -10],
+    ],
+    cls: 'd',
+  },
+  {
+    pts: [
+      [-12, -17],
+      [12, -17],
+    ],
+    cls: 'd',
+  },
+]
+
+const songMarks: CardLook['marks'] = [
+  { pts: circle(-5, -6, 5.5), close: true, cls: 'k ink' },
+  {
+    pts: [
+      [0.5, -6],
+      [0.5, 15],
+      [10, 9],
+    ],
+    cls: 'd',
+  },
+  {
+    pts: [
+      [-12, -17],
+      [12, -17],
+    ],
+    cls: 'd',
+  },
+]
+
+/** An upload: the card comes out of a phone lying on the table and lands in the invitation's box. */
+function uploadScene(kind: 'photo' | 'song'): Scene {
+  const scene: Scene = {
+    loop: 2.4,
+    still: 1.1,
+    view: [10, 92, 250],
+    build(svg) {
+      const P = projector([40, 236])
+      const look: CardLook = { w: 44, t: 2.5, h: 52, marks: kind === 'photo' ? photoMarks : songMarks }
+      const hop: Hop = {
+        from: [24, 40, 8],
+        to: [150, 34, 30],
+        lift: 46,
+        spin: 'yaw',
+        rise: [0.06, 0.3],
+        fly: [0.3, 0.7],
+        fall: [0.7, 0.86],
+      }
+      let landed: (n: number) => void = () => {}
+      let glow: SVGPathElement | null = null
+      const render = hopScene(svg, P, look, hop, scene.loop, (g) => {
+        // Phone lying flat, screen up, the card rising out of the screen.
+        shadow(P, 0, 0, 48, 82, g)
+        block(P, [0, 0, 0, 48, 82, 8], g, 'paper')
+        glow = onTop(
+          P,
+          8,
+          [
+            [5, 7],
+            [43, 7],
+            [43, 75],
+            [5, 75],
+          ],
+          g,
+          'o g1 screen',
+        )
+        slot(P, 6, 38, 42, 42, 8, g)
+        // The invitation's box, with a heart (photos) or a note (songs) on the front.
+        shadow(P, 114, 4, 186, 64, g)
+        block(P, [114, 4, 0, 186, 64, 30], g, 'paper')
+        if (kind === 'photo') onFront(P, 4, heart(150, 15, 7), g, 'k ink')
+        else {
+          onFront(P, 4, circle(147, 11, 4), g, 'k ink')
+          onFront(
+            P,
+            4,
+            [
+              [151, 11],
+              [151, 24],
+              [157, 20],
+            ],
+            g,
+            'd',
+            false,
+          )
+        }
+        slot(P, 125, 32, 175, 36, 30, g)
+        landed = burst(g, P([150, 34, 64]), 26)
+      })
+      return render((p) => {
+        landed(Math.max(0, 1 - Math.abs(p - 0.88) / 0.08))
+        glow?.classList.toggle('is-sending', p > 0.04 && p < 0.34)
+      })
+    },
+  }
+  return scene
+}
+
+export const scenes: Record<SceneId, Scene> = {
+  envelope,
+  scanner,
+  camera,
+  reply,
+  photo: uploadScene('photo'),
+  song: uploadScene('song'),
+}

@@ -88,3 +88,22 @@ export function IsoOnce({ id, label, className }: { id: SceneId; label: string; 
     </figure>
   )
 }
+
+/** Loops a scene while it is on screen, with no input: the busy state of an upload. */
+export function IsoLoop({ id, className }: { id: SceneId; className?: string }) {
+  const figure = useRef<HTMLElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const host = figure.current
+    const svg = svgRef.current
+    if (!host || !svg) return
+    const player = mountScene(host, svg, id)
+    player.replay()
+    return () => player.destroy()
+  }, [id])
+  return (
+    <figure ref={figure} className={`iso-panel ${className ?? ''}`} aria-hidden="true">
+      <svg ref={svgRef} viewBox="0 0 380 380" />
+    </figure>
+  )
+}

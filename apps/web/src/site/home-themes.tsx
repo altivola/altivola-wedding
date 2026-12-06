@@ -58,11 +58,35 @@ export function HomeThemeCarousel() {
       if (focused) track.children[canonical]?.querySelector('button')?.focus({ preventScroll: true })
     }
     align()
+    // Cards lean into a fast swipe and settle back, like the motion blur in the isometric scenes.
+    let lean = 0
+    let lastLeft = track.scrollLeft
+    let lastTime = performance.now()
+    let frame = 0
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const settle = () => {
+      lean *= 0.82
+      if (Math.abs(lean) < 0.05) lean = 0
+      track.style.setProperty('--lean', `${lean.toFixed(2)}deg`)
+      frame = lean ? requestAnimationFrame(settle) : 0
+    }
+    const onScroll = () => {
+      const now = performance.now()
+      const speed = (track.scrollLeft - lastLeft) / Math.max(8, now - lastTime)
+      lastLeft = track.scrollLeft
+      lastTime = now
+      if (still || Math.abs(speed) > 20) return
+      lean = Math.max(-7, Math.min(7, lean * 0.5 - speed * 2.2))
+      if (!frame) frame = requestAnimationFrame(settle)
+    }
+    track.addEventListener('scroll', onScroll, { passive: true })
     const resize = new ResizeObserver(align)
     resize.observe(track)
     track.addEventListener('scrollend', loop)
     return () => {
       resize.disconnect()
+      cancelAnimationFrame(frame)
+      track.removeEventListener('scroll', onScroll)
       track.removeEventListener('scrollend', loop)
     }
   }, [])
@@ -145,7 +169,7 @@ export function HomeThemeCarousel() {
               <div className="premiere-carousel-slide" key={key}>
                 <button
                   type="button"
-                  className="premiere-carousel-card"
+                  className={`premiere-carousel-card${active === index ? ' is-active' : ''}`}
                   tabIndex={active === index ? 0 : -1}
                   aria-label={`${say('Lihat desain', 'Preview design')} ${theme.name}`}
                   style={{ '--distance': Math.min(4, Math.abs(active - index)) } as CSSProperties}
@@ -158,7 +182,16 @@ export function HomeThemeCarousel() {
               </div>
             ))}
           </section>
-          <div className="premiere-carousel-frame" aria-hidden="true" />
+          {/* Remounted on every new design so its hop and the ticks above it play again. */}
+          <div className="premiere-carousel-frame" key={active % ordered.length} aria-hidden="true">
+            <span className="premiere-carousel-burst">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
         </div>
         <p className="premiere-carousel-caption" aria-live="polite">
           <strong>{slides[active]?.theme.name}</strong>

@@ -26,6 +26,7 @@ import { weddingBrand } from '@/lib/brand'
 import { mediaUrl } from '@/lib/image'
 import { client, errorMessage } from '@/lib/orpc'
 import { copyText, toast } from '@/lib/toast'
+import { IsoOnce } from '@/site/iso/iso-scene'
 import { calendarUrl, eventStart, formatDate, mapsUrl, timeRange, youtubeId } from './format'
 import { type Palette, palettes } from './palette'
 import { SampleArt, sampleGallery } from './samples'
@@ -628,6 +629,7 @@ function Wishes({ wishes, untuk }: { wishes: InviteWish[]; untuk?: string }) {
   const [message, setMessage] = useState('')
   const [page, setPage] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false)
   useEffect(() => {
     if (wishes.length) setList(wishes)
   }, [wishes])
@@ -643,6 +645,7 @@ function Wishes({ wishes, untuk }: { wishes: InviteWish[]; untuk?: string }) {
       const saved = await client.invitations.rsvp({ slug, code: guest.code, attending, party: attending ? party : 0 })
       setReply(saved)
       setEditing(false)
+      setSent(attending)
     } catch (error) {
       toast(errorMessage(error))
     } finally {
@@ -671,6 +674,9 @@ function Wishes({ wishes, untuk }: { wishes: InviteWish[]; untuk?: string }) {
       <div className="inv-panel inv-rsvp">
         {guest && reply?.attending !== null && reply && !editing ? (
           <>
+            {sent && reply.attending && (
+              <IsoOnce id="reply" className="inv-reply-scene" label={t.rsvpYes(reply.party)} />
+            )}
             <p className="inv-lead">{reply.attending ? t.rsvpYes(reply.party) : t.rsvpNo}</p>
             {reply.attending && slug && (
               <>

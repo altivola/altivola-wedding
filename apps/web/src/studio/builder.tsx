@@ -22,7 +22,7 @@ import {
   weddingSongs,
 } from '@app/api/invitation-model'
 import { cn } from 'cn'
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { palettes } from '@/invite/palette'
 import { Invitation } from '@/invite/render'
 import { SampleArt } from '@/invite/samples'
@@ -91,9 +91,49 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
   const list: SectionId[] = ['cover', ...order]
   const totalMissing = list.filter((id) => isSectionOn(doc, id) && missingFields(doc, id) > 0).length
   const [dragging, setDragging] = useState<SectionId | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  // Row tops before a reorder, so the rows can hop from where they were (FLIP).
+  const before = useRef<Map<string, number> | null>(null)
+  const orderKey = order.join()
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs after each reorder, keyed by the order
+  useLayoutEffect(() => {
+    const tops = before.current
+    before.current = null
+    if (!tops || !listRef.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (const row of listRef.current.querySelectorAll<HTMLElement>('[data-sec]')) {
+      const was = tops.get(row.dataset.sec ?? '')
+      const delta = was === undefined ? 0 : was - row.getBoundingClientRect().top
+      if (Math.abs(delta) < 1 || row.classList.contains('is-dragging')) continue
+      // A small hop on the way, like the cards in the isometric scenes.
+      row.animate(
+        [
+          { transform: `translateY(${delta}px)` },
+          { transform: `translate(-2px, ${delta / 2 - 6}px)`, boxShadow: '3px 3px 0 var(--hb-ink)', offset: 0.5 },
+          { transform: 'none' },
+        ],
+        { duration: 280, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)' },
+      )
+    }
+  }, [orderKey])
+
+  const land = (id: SectionId) => {
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`)
+    if (!row || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    row.animate(
+      [
+        { transform: 'translate(-4px, -4px)', boxShadow: '4px 4px 0 var(--hb-ink)' },
+        { transform: 'translate(1px, 1px)', boxShadow: '0 0 0 var(--hb-ink)', offset: 0.7 },
+        { transform: 'none', boxShadow: '0 0 0 var(--hb-ink)' },
+      ],
+      { duration: 260, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' },
+    )
+  }
 
   const move = (id: SectionId, to: SectionId) => {
     if (id === to || !movableSections.includes(to)) return
+    const rows = listRef.current?.querySelectorAll<HTMLElement>('[data-sec]') ?? []
+    before.current = new Map([...rows].map((row) => [row.dataset.sec ?? '', row.getBoundingClientRect().top]))
     update((current) => {
       const ids = sectionOrder(current).filter((item) => movableSections.includes(item))
       const from = ids.indexOf(id)
@@ -111,7 +151,7 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
   }
 
   return (
-    <div className="st-sections">
+    <div className="st-sections" ref={listRef}>
       <div className="st-sections-head">
         <strong>Bagian</strong>
         <span>{totalMissing ? `${totalMissing} perlu detailmu` : 'Semua lengkap'}</span>
@@ -163,7 +203,10 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
                     ?.closest<HTMLElement>('[data-sec]')?.dataset.sec as SectionId | undefined
                   if (over && over !== id) move(id, over)
                 }}
-                onPointerUp={() => setDragging(null)}
+                onPointerUp={() => {
+                  setDragging(null)
+                  land(id)
+                }}
                 onPointerCancel={() => setDragging(null)}
               >
                 <Icon name="grip" size={16} />

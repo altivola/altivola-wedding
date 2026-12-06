@@ -17,7 +17,7 @@ import {
   v,
 } from './engine'
 
-export type SceneId = 'envelope' | 'scanner' | 'camera'
+export type SceneId = 'envelope' | 'scanner' | 'camera' | 'reply'
 
 /** Draws one frame at loop time t. win is the open shutter in seconds, ppu screen px per viewBox unit. */
 export type Render = (t: number, win: number, ppu: number) => void
@@ -549,4 +549,96 @@ const camera: Scene = {
   },
 }
 
-export const scenes: Record<SceneId, Scene> = { envelope, scanner, camera }
+/** A guest's reply: the card rises out of the envelope, then flies off like sent mail, and the seal turns into a check. */
+const reply: Scene = {
+  loop: 2.2,
+  still: 2.19,
+  view: [71, 137, 220],
+  build(svg) {
+    const P = projector([92, 236])
+    const look: CardLook = {
+      w: 74,
+      t: 3,
+      h: 56,
+      marks: [
+        { pts: heart(0, 10, 9), close: true, cls: 'k ink' },
+        {
+          pts: [
+            [-22, -10],
+            [22, -10],
+          ],
+          cls: 'd',
+        },
+        {
+          pts: [
+            [-14, -17],
+            [14, -17],
+          ],
+          cls: 'd',
+        },
+      ],
+    }
+    const slotZ = 30
+    const centre: [number, number] = [65, 40]
+    const pose = (p: number): CardPose => {
+      const below = slotZ - look.h / 2 - 2
+      const clear = slotZ + look.h / 2 + 4
+      if (p < 0.42) {
+        const k = ease.out3(span(p, 0.04, 0.3))
+        return { c: [centre[0], centre[1], lerp(below, clear, k)], axis: [0, 0, 1], angle: 0, clip: slotZ }
+      }
+      // The launch accelerates, so it reads as being sent rather than fading away.
+      const k = ease.in2(span(p, 0.42, 0.72))
+      return {
+        c: [centre[0] + 70 * k, centre[1] - 30 * k, clear + 300 * k],
+        axis: [0, 0, 1],
+        angle: tau * 0.75 * k,
+        clip: slotZ,
+      }
+    }
+    const back = el('g', {}, svg)
+    shadow(P, 0, 0, 130, 80, back)
+    block(P, [0, 0, 0, 130, 80, slotZ], back, 'paper')
+    onFront(
+      P,
+      0,
+      [
+        [0, 30],
+        [65, 8],
+        [130, 30],
+      ],
+      back,
+      'd',
+      false,
+    )
+    const seal = onFront(P, 0, circle(65, 9, 7.5), back, 'k seal')
+    const check = onFront(
+      P,
+      -0.2,
+      [
+        [61, 9],
+        [64, 6],
+        [70, 13],
+      ],
+      back,
+      'reply-check',
+      false,
+    )
+    slot(P, 22, 36, 108, 44, slotZ, back)
+    const hero = el('g', {}, svg)
+    const { fx, draw, corners } = card(P, look, hero)
+    return (time, win, ppu) => {
+      const at = (t: number) => pose(Math.min(1, Math.max(0, t / reply.loop)))
+      const a = corners(at(time - win / 2)).map(P)
+      const b = corners(at(time + win / 2)).map(P)
+      fx.paint((L, u) => draw(L, at(time + u * win)), win ? travel(a, b, ppu) : 0)
+      const done = span(time / reply.loop, 0.74, 0.84)
+      check.style.opacity = String(done)
+      seal.style.transform = `scale(${1 + 0.25 * Math.sin(done * Math.PI)})`
+      seal.style.transformBox = 'fill-box'
+      seal.style.transformOrigin = 'center'
+    }
+  },
+}
+
+export const scenes: Record<SceneId, Scene> = { envelope, scanner, camera, reply }

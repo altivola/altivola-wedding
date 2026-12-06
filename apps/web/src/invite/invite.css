@@ -878,6 +878,10 @@
   align-items: center;
   gap: 12px;
 }
+.inv-reply-scene {
+  width: min(180px, 60%);
+  margin: -8px auto -34px;
+}
 .inv-stepper {
   display: flex;
   align-items: center;

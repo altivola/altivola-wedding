@@ -576,8 +576,18 @@ button.st-section {
   text-decoration: line-through;
 }
 .st-section.is-dragging {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--hb-ink);
   background: #fff;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.14);
+  /* Lifted like an isometric slab: a lilac edge and an ink shadow. */
+  box-shadow:
+    1px 1px 0 #d9d0f3,
+    2px 2px 0 #d9d0f3,
+    3px 3px 0 #d9d0f3,
+    5px 5px 0 var(--hb-ink);
+  transform: translate(-4px, -4px);
+  cursor: grabbing;
 }
 .st-section-text {
   display: flex;

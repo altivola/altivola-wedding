@@ -70,3 +70,21 @@ export function IsoScene({ id, label }: { id: SceneId; label: string }) {
     </figure>
   )
 }
+
+/** Plays a scene once and keeps its last frame, for a moment inside a page (a sent RSVP). */
+export function IsoOnce({ id, label, className }: { id: SceneId; label: string; className?: string }) {
+  const figure = useRef<HTMLElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const host = figure.current
+    const svg = svgRef.current
+    if (!host || !svg) return
+    const player = mountScene(host, svg, id, { once: true })
+    return () => player.destroy()
+  }, [id])
+  return (
+    <figure ref={figure} className={`iso-panel ${className ?? ''}`}>
+      <svg ref={svgRef} viewBox="0 0 380 380" role="img" aria-label={label} />
+    </figure>
+  )
+}

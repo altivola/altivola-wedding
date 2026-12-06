@@ -137,3 +137,19 @@
     transform: translate(-50%, 24px) scale(0.92);
   }
 }
+
+.iso-panel .reply-check {
+  fill: none;
+  stroke: var(--iso-ink);
+  stroke-width: calc(2.5px * var(--k));
+  opacity: 0;
+}
+
+/* Inside an invitation the scenes take the theme's own colours. */
+.inv .iso-panel {
+  --iso-ink: var(--p-ink);
+  --iso-paper: var(--p-paper);
+  --iso-g1: color-mix(in srgb, var(--p-surface, var(--p-paper)) 82%, var(--p-accent));
+  --iso-g2: color-mix(in srgb, var(--p-surface, var(--p-paper)) 58%, var(--p-accent));
+  --iso-card: var(--p-accent);
+}

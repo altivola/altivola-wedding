@@ -139,7 +139,6 @@ export function SiteFooter() {
         <div>
           <h3>Altivola</h3>
           <a href="https://www.altivola.workers.dev">{say('Produk lain', 'Other products')}</a>
-          <a href="https://github.com/altivola/altivola-wedding">{say('Kode sumber', 'Source code')}</a>
         </div>
       </div>
       <div className="site-wrap site-footer-bottom">

@@ -1,7 +1,14 @@
 // Cloudflare Workers entry. Everything Cloudflare specific stays in this folder.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { Buffer } from 'node:buffer'
-import { removeExpiredAlbums, removeExpiredDrafts, type WeddingMedia } from '@app/api'
+import {
+  invitationShareMeta,
+  readPublic,
+  removeExpiredAlbums,
+  removeExpiredDrafts,
+  shareMetaTags,
+  type WeddingMedia,
+} from '@app/api'
 import { createAuth } from '@app/auth'
 import { createSql, type Sql } from '@app/db'
 import { createApp } from '../app.ts'
@@ -10,6 +17,7 @@ import { createMailer } from '../mailer.ts'
 import { createQueueJobs, type JobMessage, runQueueBatch } from './queues.ts'
 
 type Bindings = {
+  ASSETS: Fetcher
   HYPERDRIVE: Hyperdrive
   JOBS: Queue<JobMessage>
   WEDDING_MEDIA: D1Database
@@ -130,8 +138,52 @@ function withRequestSql<T>(bindings: Bindings, ctx: ExecutionContext, fn: () => 
   })
 }
 
+const invitationPath = /^\/u\/([a-z0-9](?:-?[a-z0-9]){2,39})\/?$/
+
+/**
+ * index.html for an invitation link, with the couple's names, date and picture in the meta tags
+ * so WhatsApp and other apps show a real preview. Falls back to the plain page on any problem.
+ */
+async function invitationPage(request: Request, bindings: Bindings, slug: string) {
+  const url = new URL(request.url)
+  const page = await bindings.ASSETS.fetch(new Request(new URL('/', url), request))
+  try {
+    const invitation = await readPublic(sql, slug)
+    if (!invitation) return page
+    const meta = invitationShareMeta(invitation.doc, {
+      origin: url.origin,
+      slug,
+      guest: url.searchParams.get('untuk'),
+    })
+    const remove = {
+      element: (el: Element) => {
+        el.remove()
+      },
+    }
+    return new HTMLRewriter()
+      .on('title', remove)
+      .on('meta[name="description"]', remove)
+      .on('meta[property^="og:"]', remove)
+      .on('head', {
+        element: (el) => {
+          el.append(shareMetaTags(meta), { html: true })
+        },
+      })
+      .transform(page)
+  } catch (error) {
+    console.error(error)
+    return page
+  }
+}
+
 export default {
   fetch(request, bindings, ctx) {
+    const { pathname } = new URL(request.url)
+    if (pathname.startsWith('/u/')) {
+      const slug = request.method === 'GET' ? invitationPath.exec(pathname)?.[1] : undefined
+      if (!slug) return bindings.ASSETS.fetch(request)
+      return withRequestSql(bindings, ctx, () => invitationPage(request, bindings, slug))
+    }
     return withRequestSql(bindings, ctx, async () => (await getApp(bindings)).fetch(request))
   },
 

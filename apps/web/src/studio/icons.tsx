@@ -32,6 +32,7 @@ import {
   Upload,
   Users,
   X,
+  Zap,
 } from 'lucide-react'
 
 const icons = {
@@ -68,6 +69,7 @@ const icons = {
   up: ArrowUp,
   down: ArrowDown,
   logout: LogOut,
+  zap: Zap,
 } as const
 
 export type IconName = keyof typeof icons

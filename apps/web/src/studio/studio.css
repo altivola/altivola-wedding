@@ -1888,3 +1888,98 @@ button.st-section {
   background: var(--hb-ink);
   color: #fff;
 }
+
+/* Quick fill: the key details on one screen, at the top of the section list. */
+.st-sections-missing {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b4581a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+button.st-section.st-quick-row {
+  position: relative;
+  margin-bottom: 4px;
+  border: 2px solid var(--hb-ink);
+  background: #fff;
+  box-shadow: -3px 3px 0 var(--hb-ink);
+}
+button.st-section.st-quick-row.is-on {
+  background: var(--hb-sand);
+}
+.st-quick-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--hb-ink);
+  border-radius: 50%;
+  background: #ffe17a;
+  color: var(--hb-ink);
+  transform: translateY(-50%);
+}
+.st-quick-progress {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.st-quick-progress p {
+  margin: 0;
+  color: var(--hb-soft);
+  font-size: 14px;
+}
+.st-quick-progress small {
+  color: var(--hb-faint);
+  font-size: 12px;
+}
+.st-quick-meter {
+  height: 10px;
+  overflow: hidden;
+  border: 2px solid var(--hb-ink);
+  border-radius: 99px;
+  background: #fff;
+}
+.st-quick-meter span {
+  display: block;
+  height: 100%;
+  background: #ffe17a;
+  transition: width 0.3s ease;
+}
+.st-quick-group {
+  display: grid;
+  gap: 10px;
+}
+.st-quick-person {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.st-quick-person strong {
+  font-size: 13px;
+}
+.st-quick-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 8px;
+}
+.st-quick-same {
+  justify-self: start;
+}
+.st-quick-done {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-top: 4px;
+}
+.st-quick-done small {
+  color: var(--hb-faint);
+  font-size: 12px;
+}

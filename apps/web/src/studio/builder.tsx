@@ -36,8 +36,9 @@ import { playMoment } from '@/site/iso/player'
 import { ThemeThumb } from '@/site/theme-thumb'
 import { useStudio } from './context'
 import { Icon } from './icons'
+import { looksEmpty, QuickFillForm, quickProgress } from './quick-fill'
 
-type Selection = SectionId | 'general'
+type Selection = SectionId | 'general' | 'quick'
 
 function useT() {
   const { language, say } = useLanguage()
@@ -103,6 +104,7 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
   const order = sectionOrder(doc)
   const list: SectionId[] = ['cover', ...order]
   const totalMissing = list.filter((id) => isSectionOn(doc, id) && missingFields(doc, id) > 0).length
+  const quick = quickProgress(doc)
   const [dragging, setDragging] = useState<SectionId | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   // Row tops before a reorder, so the rows can hop from where they were (FLIP).
@@ -167,12 +169,30 @@ function SectionList({ selected, onSelect }: { selected: Selection; onSelect: (v
     <div className="st-sections" ref={listRef}>
       <div className="st-sections-head">
         <strong>{say('Bagian', 'Sections')}</strong>
-        <span>
-          {totalMissing
-            ? say(`${totalMissing} perlu detailmu`, `${totalMissing} need your details`)
-            : say('Semua lengkap', 'All done')}
-        </span>
+        {totalMissing ? (
+          <button type="button" className="st-sections-missing" onClick={() => onSelect('quick')}>
+            {say(`${totalMissing} perlu detailmu`, `${totalMissing} need your details`)}
+          </button>
+        ) : (
+          <span>{say('Semua lengkap', 'All done')}</span>
+        )}
       </div>
+      <button
+        type="button"
+        className={cn('st-section st-quick-row', selected === 'quick' && 'is-on')}
+        onClick={() => onSelect('quick')}
+      >
+        <span className="st-quick-icon" aria-hidden="true">
+          <Icon name="zap" size={14} />
+        </span>
+        <span className="st-section-name">{say('Isi cepat', 'Quick fill')}</span>
+        <span className="st-section-sub">
+          {say(
+            `Data inti di satu layar · ${quick.done}/${quick.total}`,
+            `Key details on one screen · ${quick.done}/${quick.total}`,
+          )}
+        </span>
+      </button>
       <button
         type="button"
         className={cn('st-section', selected === 'general' && 'is-on')}
@@ -1204,7 +1224,7 @@ function Preview({ selected, onPick }: { selected: Selection; onPick: (value: Se
       autoplay={false}
       opened={selected !== 'cover'}
       onPick={(section) => onPick(section)}
-      scrollTo={selected === 'general' ? null : selected}
+      scrollTo={selected === 'general' || selected === 'quick' ? null : selected}
       slug={invitation.slug}
     />
   )
@@ -1257,15 +1277,46 @@ function Preview({ selected, onPick }: { selected: Selection; onPick: (value: Se
   )
 }
 
+const quickSeenKey = (id: string) => `hb-quick-fill-${id}`
+
+function quickSeen(id: string) {
+  try {
+    return localStorage.getItem(quickSeenKey(id)) === '1'
+  } catch {
+    return true
+  }
+}
+
 export function BuilderPage() {
   const { say, label } = useT()
-  const [selected, setSelected] = useState<Selection>('general')
-  const [mobileView, setMobileView] = useState<'list' | 'form' | 'preview'>('list')
+  const { doc, invitation } = useStudio()
+  // A new, empty invitation opens on quick fill once; after that the builder opens on General.
+  const [firstVisit] = useState(() => looksEmpty(doc) && !quickSeen(invitation.id))
+  const [selected, setSelected] = useState<Selection>(firstVisit ? 'quick' : 'general')
+  const [mobileView, setMobileView] = useState<'list' | 'form' | 'preview'>(firstVisit ? 'form' : 'list')
+  const [quickFocus, setQuickFocus] = useState<SectionId | null>(null)
+  useEffect(() => {
+    if (selected !== 'quick') return
+    try {
+      localStorage.setItem(quickSeenKey(invitation.id), '1')
+    } catch {
+      // Quick fill may open again on the next visit, which is harmless.
+    }
+  }, [selected, invitation.id])
   const select = (value: Selection) => {
     setSelected(value)
     setMobileView('form')
   }
-  const title = selected === 'general' ? say('Umum', 'General') : label(sectionById[selected].label)
+  const nextMissing = () => {
+    const next = sectionOrder(doc).find((id) => isSectionOn(doc, id) && missingFields(doc, id) > 0)
+    select(next ?? 'general')
+  }
+  const title =
+    selected === 'general'
+      ? say('Umum', 'General')
+      : selected === 'quick'
+        ? say('Isi cepat', 'Quick fill')
+        : label(sectionById[selected].label)
   return (
     <div className={cn('st-builder', `show-${mobileView}`)}>
       <SectionList selected={selected} onSelect={select} />
@@ -1281,10 +1332,16 @@ export function BuilderPage() {
           </button>
           <h2>{title}</h2>
         </div>
-        {selected === 'general' ? <GeneralForm onSelect={select} /> : <SectionForm key={selected} section={selected} />}
+        {selected === 'general' ? (
+          <GeneralForm onSelect={select} />
+        ) : selected === 'quick' ? (
+          <QuickFillForm onFocusSection={setQuickFocus} onDone={nextMissing} />
+        ) : (
+          <SectionForm key={selected} section={selected} />
+        )}
       </section>
       <Preview
-        selected={selected}
+        selected={selected === 'quick' ? (quickFocus ?? 'general') : selected}
         onPick={(value) => {
           setSelected(value)
         }}

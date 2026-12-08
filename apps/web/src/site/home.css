@@ -503,9 +503,6 @@
       .premiere-switch button,
       .premiere-film,
       .premiere-film img,
-      .premiere-carousel-card,
-      .premiere-carousel-frame,
-      .premiere-carousel-burst i,
       .premiere-theme-phones .mini-phone
     ) {
     animation: none;
@@ -553,6 +550,9 @@
 
 .premiere-carousel-track[data-dragging] {
   scroll-snap-type: none;
+}
+
+.premiere-carousel-track[data-dragging=""] {
   cursor: grabbing;
 }
 
@@ -572,35 +572,55 @@
   /* Solid ink shadow down and to the left, like every block in the isometric scenes. */
   box-shadow: -7px 8px 0 var(--hb-ink);
   opacity: calc(1 - var(--distance) * 0.13);
-  transform: skewX(var(--lean, 0deg)) scaleY(calc(1 - var(--distance) * 0.075));
+  transform: scaleY(calc(1 - var(--distance) * 0.075));
   transition:
-    opacity 180ms ease,
-    transform 220ms ease,
-    box-shadow 220ms ease;
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
   cursor: inherit;
 }
 
-/* The design in the frame rises like a card out of its slot. */
 .premiere-carousel-card.is-active {
-  box-shadow: -9px 13px 0 var(--hb-ink);
-  transform: translateY(-8px) skewX(var(--lean, 0deg));
-  animation: premiere-card-hop 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  transform: translateY(-8px);
 }
 
-@keyframes premiere-card-hop {
-  0% {
-    box-shadow: -7px 8px 0 var(--hb-ink);
-    transform: none;
+@supports (view-timeline: --design-card inline) and (animation-timeline: --design-card) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Use the slide's untransformed position so the card moves with the swipe. */
+    .premiere-carousel-slide {
+      view-timeline: --design-card inline;
+    }
+
+    .premiere-carousel-card {
+      transition: none;
+      animation: premiere-card-pass auto ease-in-out both;
+      animation-timeline: --design-card;
+    }
   }
-  55% {
-    box-shadow: -12px 19px 0 var(--hb-ink);
-    transform: translateY(-17px) rotate(-1.2deg);
+}
+
+@keyframes premiere-card-pass {
+  0%,
+  100% {
+    opacity: 0.56;
+    transform: translateY(0) scaleY(0.76);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-8px) scaleY(1);
   }
 }
 
 .premiere-carousel-card .thumb {
   min-height: 0;
   height: 100%;
+}
+
+/* The carousel cards are still previews. Live covers keep their own motion. */
+#desain .premiere-carousel-card :is(.thumb, .thumb *),
+#desain .premiere-carousel-card :is(.thumb, .thumb *)::before,
+#desain .premiere-carousel-card :is(.thumb, .thumb *)::after {
+  animation: none;
+  transition: none;
 }
 
 .premiere-carousel-card .thumb-hero {
@@ -630,17 +650,7 @@
   border: 5px solid var(--hb-ink);
   border-radius: 1.4rem;
   transform: translate(-50%, -8px);
-  animation: premiere-frame-hop 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
   pointer-events: none;
-}
-
-@keyframes premiere-frame-hop {
-  0% {
-    transform: translate(-50%, 0);
-  }
-  55% {
-    transform: translate(-50%, -17px) rotate(-1.2deg);
-  }
 }
 
 /* Ticks that pop above the frame when a design lands, like the sparkle over the envelope. */
@@ -659,7 +669,7 @@
   background: var(--hb-ink);
   opacity: 0;
   transform-origin: 50% 34px;
-  animation: premiere-tick 520ms 160ms ease-out;
+  animation: premiere-tick 300ms ease-out;
 }
 .premiere-carousel-burst i:nth-child(1) {
   rotate: -64deg;
@@ -686,6 +696,13 @@
   100% {
     opacity: 0;
     translate: 0 -14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premiere-site :is(.premiere-carousel-card, .premiere-carousel-burst i) {
+    animation: none;
+    transition: none;
   }
 }
 

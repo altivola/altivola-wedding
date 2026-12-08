@@ -27,6 +27,16 @@ function canonicalIndex(index: number) {
   return (index % ordered.length) + ordered.length
 }
 
+function recenter(track: HTMLElement, index: number) {
+  const canonical = canonicalIndex(index)
+  if (index !== canonical) {
+    const focused = track.contains(document.activeElement)
+    track.scrollTo({ left: offsetFor(track, canonical), behavior: 'instant' })
+    if (focused) track.children[canonical]?.querySelector('button')?.focus({ preventScroll: true })
+  }
+  return canonical
+}
+
 export function HomeThemeCarousel() {
   const { language, say } = useLanguage()
   const trackRef = useRef<HTMLElement>(null)
@@ -46,48 +56,29 @@ export function HomeThemeCarousel() {
     const track = trackRef.current
     if (!track) return
     const align = () => track.scrollTo({ left: offsetFor(track, position.current), behavior: 'instant' })
-    const loop = () => {
-      if (drag.current) return
-      const index = nearestIndex(track)
-      const canonical = canonicalIndex(index)
-      position.current = canonical
-      setActive(canonical)
-      if (index === canonical) return
-      const focused = track.contains(document.activeElement)
-      track.scrollTo({ left: offsetFor(track, canonical), behavior: 'instant' })
-      if (focused) track.children[canonical]?.querySelector('button')?.focus({ preventScroll: true })
+    const settle = () => {
+      if (track.dataset.dragging === '') return
+      track.removeAttribute('data-dragging')
+      const index = recenter(track, nearestIndex(track))
+      position.current = index
+      setActive(index)
+    }
+    let settleTimer: number | undefined
+    const queueSettle = () => {
+      window.clearTimeout(settleTimer)
+      settleTimer = window.setTimeout(settle, 160)
     }
     align()
-    // Cards lean into a fast swipe and settle back, like the motion blur in the isometric scenes.
-    let lean = 0
-    let lastLeft = track.scrollLeft
-    let lastTime = performance.now()
-    let frame = 0
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const settle = () => {
-      lean *= 0.82
-      if (Math.abs(lean) < 0.05) lean = 0
-      track.style.setProperty('--lean', `${lean.toFixed(2)}deg`)
-      frame = lean ? requestAnimationFrame(settle) : 0
-    }
-    const onScroll = () => {
-      const now = performance.now()
-      const speed = (track.scrollLeft - lastLeft) / Math.max(8, now - lastTime)
-      lastLeft = track.scrollLeft
-      lastTime = now
-      if (still || Math.abs(speed) > 20) return
-      lean = Math.max(-7, Math.min(7, lean * 0.5 - speed * 2.2))
-      if (!frame) frame = requestAnimationFrame(settle)
-    }
-    track.addEventListener('scroll', onScroll, { passive: true })
     const resize = new ResizeObserver(align)
     resize.observe(track)
-    track.addEventListener('scrollend', loop)
+    const supportsScrollEnd = typeof track.onscrollend !== 'undefined'
+    if (supportsScrollEnd) track.addEventListener('scrollend', settle)
+    else track.addEventListener('scroll', queueSettle, { passive: true })
     return () => {
       resize.disconnect()
-      cancelAnimationFrame(frame)
-      track.removeEventListener('scroll', onScroll)
-      track.removeEventListener('scrollend', loop)
+      window.clearTimeout(settleTimer)
+      track.removeEventListener('scroll', queueSettle)
+      track.removeEventListener('scrollend', settle)
     }
   }, [])
 
@@ -104,15 +95,22 @@ export function HomeThemeCarousel() {
     const track = event.currentTarget
     const delta = event.clientX - state.start
     let index = nearestIndex(track)
-    if (index === state.index && Math.abs(delta) > 42 && event.type !== 'pointercancel') {
+    if (index === state.index && Math.abs(delta) > 42 && event.type === 'pointerup') {
       index = Math.max(0, Math.min(slides.length - 1, index + (delta < 0 ? 1 : -1)))
     }
-    track.removeAttribute('data-dragging')
     if (track.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
+    const left = offsetFor(track, index)
+    if (Math.abs(track.scrollLeft - left) < 1) {
+      track.removeAttribute('data-dragging')
+      setPosition(recenter(track, index))
+      return
+    }
+    // Restoring scroll snap here would jump to a card before smooth scrolling starts.
+    track.dataset.dragging = 'settling'
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    track.scrollTo({ left: offsetFor(track, index), behavior })
+    track.scrollTo({ left, behavior })
   }
 
   return (
@@ -123,10 +121,6 @@ export function HomeThemeCarousel() {
             className="premiere-carousel-track"
             ref={trackRef}
             aria-label={say('Geser untuk melihat desain undangan', 'Swipe to browse invitation designs')}
-            onScroll={(event) => {
-              const index = nearestIndex(event.currentTarget)
-              if (index !== position.current) setPosition(index)
-            }}
             onKeyDown={(event) => {
               if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
               event.preventDefault()
@@ -142,7 +136,7 @@ export function HomeThemeCarousel() {
                 id: event.pointerId,
                 start: event.clientX,
                 left: event.currentTarget.scrollLeft,
-                index: position.current,
+                index: nearestIndex(event.currentTarget),
               }
             }}
             onPointerMove={(event) => {
@@ -160,6 +154,7 @@ export function HomeThemeCarousel() {
             }}
             onPointerUp={finishDrag}
             onPointerCancel={finishDrag}
+            onLostPointerCapture={finishDrag}
             onPointerLeave={() => {
               if (!dragged.current) drag.current = null
             }}
@@ -177,14 +172,13 @@ export function HomeThemeCarousel() {
                     if (!dragged.current || event.detail === 0) setPreview(theme)
                   }}
                 >
-                  {Math.abs(active - index) <= 4 && <ThemeThumb theme={theme.id} language={language} openingOnly />}
+                  <ThemeThumb theme={theme.id} language={language} openingOnly />
                 </button>
               </div>
             ))}
           </section>
-          {/* Remounted on every new design so its hop and the ticks above it play again. */}
-          <div className="premiere-carousel-frame" key={active % ordered.length} aria-hidden="true">
-            <span className="premiere-carousel-burst">
+          <div className="premiere-carousel-frame" aria-hidden="true">
+            <span className="premiere-carousel-burst" key={active % ordered.length}>
               <i />
               <i />
               <i />

@@ -1,27 +1,31 @@
-# Hari Bersama (altivola-wedding)
+# Titip Undang (altivola-wedding)
 
-Hari Bersama is a wedding invitation builder. Anyone can pick a theme and build an invitation without an account. An account is needed to keep the draft longer than 3 days and to publish it.
+Titip Undang is a wedding invitation builder, live at https://wedding.altivola.workers.dev. Anyone can pick a theme and build an invitation without an account. An account is needed to keep the draft longer than 3 days and to publish it. The product was called Hari Bersama until 29 Nov 2026, which is why some storage keys still start with `hb-`.
 
 - **Builder:** 17 sections (cover, opening, couple, story, little things, events, countdown, gallery, RSVP and wishes, dress code, gift, film, live stream, photobooth, camera, notes, thank you). Each field can be hidden. Sections can be turned off and dragged into a new order. A live phone and desktop preview shows the theme's samples until the couple fills in their own details.
-- **Themes:** six themes with their own envelope, illustrations, photo frames and photobooth frame: Kawung Senja, Sawah Pagi, Kartu Pos, Pasar Malam, Untai Melati, Kertas Warna. The opening scenes use painted WebP artwork in `apps/web/public/wedding/themes/`. The envelopes, ornaments and fallback scenery are SVGs in `apps/web/src/invite/themes/`.
+- **Themes:** themes in five collections (Sinematik, Klasik, Ilustrasi, Ceria, Nusantara), each with its own cover, opening, photo frames and photobooth frame. `pickableThemes` in `packages/api/src/invitation-model.ts` is the list the pickers show. Near duplicate themes are in `retiredThemeIds`: they stay out of the pickers but still render for invitations that use them. Theme code is in `apps/web/src/invite/themes/` and the artwork is in `apps/web/public/wedding/`.
 - **Guests:** personal links with the guest's name on the cover, up to three events with a per guest choice of which events they see, CSV import and export, WhatsApp messages from a template, and share links for group chats.
 - **Replies:** RSVP with party size, a check-in QR for guests who say yes, and wishes that the couple can hide.
 - **Check-in:** QR scanning in the browser, name search, walk-ins, and a queue that keeps scans while the venue has no signal.
 - **Photobooth:** guests pick a layout and a theme frame, take three shots on their own phone, and add the strip to a shared album.
 - **Disposable camera:** each guest gets a roll of 24 shots with no preview. Five film looks. The couple decides when the album opens.
+- **Albums:** a free account keeps 50 guest photos across all its weddings. Album Plus (Rp 49.000 once per wedding, 500 guest photos) is requested in the Studio and paid by QRIS, and the owner confirms the payment by hand for now (see Common tasks). Guest photos are removed 90 days after the last event, and the Studio has a ZIP download.
+- **Languages:** the site and every Studio screen switch between Indonesian and English with one switch (`wedding-language` in `localStorage`). The invitation follows its own language setting, so a couple can work in English and still send an Indonesian invitation.
+- **Quick fill:** an empty invitation opens one screen with the key details (names, parents, events, place, story, gifts) next to a live preview.
+- **Pages:** link previews for shared invitations, and privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
 
 ## What's inside
 
-| Part     | Stack                                                                          |
-| -------- | ------------------------------------------------------------------------------ |
-| API      | Hono + oRPC, runs on Node or Cloudflare Workers                                |
-| Database | Postgres, raw SQL with postgres.js, migrations as plain `.sql` files (dbmate)  |
-| Auth     | Better Auth from the starter, optional for the invitation flow                 |
-| Jobs     | One `jobs.enqueue()` API: pg-boss on Node, Cloudflare Queues on Workers        |
-| API docs | Generated from the code, Scalar UI at `/api`                                   |
-| Web      | Vite + React + TanStack Router/Query, Tailwind v4 + shadcn/ui, installable PWA |
-| Email    | Mailpit locally, Resend in production                                          |
-| Tooling  | pnpm + Turborepo, Biome, Vitest + testcontainers, GitHub Actions, Renovate     |
+| Part     | Stack                                                                           |
+| -------- | ------------------------------------------------------------------------------- |
+| API      | Hono + oRPC, runs on Node or Cloudflare Workers                                 |
+| Database | Postgres, raw SQL with postgres.js, migrations as plain `.sql` files (dbmate)   |
+| Auth     | Better Auth from the starter, optional for the invitation flow                  |
+| Jobs     | One `jobs.enqueue()` API: pg-boss on Node, Cloudflare Queues on Workers         |
+| API docs | Generated from the code, Scalar UI at `/api`                                    |
+| Web      | Vite + React + TanStack Router/Query, Tailwind v4 + shadcn/ui, installable PWA  |
+| Email    | Mailpit locally, Resend with `MAIL_PROVIDER=resend` (off in production for now) |
+| Tooling  | pnpm + Turborepo, Biome, Vitest + testcontainers, GitHub Actions, Renovate      |
 
 ## Quick start
 
@@ -42,10 +46,6 @@ If port 5432 is already taken, set `DB_PORT` in `.env` and use the same port in 
 ## Invitation music
 
 New invitations play Akad by Payung Teduh. The Studio offers ten wedding songs (Indonesian and English, played from their official YouTube uploads in a hidden player), any other YouTube link, an MP3 or M4A upload of up to 8 MB with a loop start and end, or no music. Older invitations that used the built-in recordings now play the first wedding song. Guests start the music by opening the envelope and can pause it.
-
-- _Gymnopédie No. 1_ by Erik Satie, [recording by Teknopazzo](https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1..ogg), CC0.
-- _Can't Take Our Love Away_ by [Josh Woodward](https://freemusicarchive.org/music/Josh_Woodward/Crawford_Street/JoshWoodward-CrawfordStreet-03-CantTakeOurLoveAway/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- _Thinking of You_ by [Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100637), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Studio sign-in
 
@@ -157,4 +157,4 @@ Sign in stays passwordless (magic link or OAuth) because the free Workers plan a
 
 ## Brand
 
-Black, yellow `#FAFB03`, and white. Yellow is only used as a fill behind black text (`highlight` class, primary buttons in dark mode), never as text on white. Tokens live in `packages/ui/tokens.css`.
+The shadcn components use the Altivola tokens in `packages/ui/tokens.css`: black, yellow `#FAFB03`, and white. Yellow is only a fill behind black text, never text on white. The Titip Undang site, onboarding and Studio have their own look on top of that: white with lilac (`#efebfa`) as the second color, a warm yellow (`#ffe17a`) with a hard shadow for the main action of a screen, and the DynaPuff and Nunito fonts. That code is in `apps/web/src/site/` and `apps/web/src/studio/studio.css`.

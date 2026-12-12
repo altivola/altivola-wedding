@@ -16,7 +16,7 @@ export type Deps = Omit<Context, 'headers'> & {
   reportError?: (error: unknown) => void
 }
 
-export const openapiInfo = { title: 'Hari Bersama API', version: '0.2.0' }
+export const openapiInfo = { title: 'Titip Undang API', version: '0.2.0' }
 
 function unsatisfiable(size: number, headers: Headers) {
   headers.set('Content-Range', `bytes */${size}`)

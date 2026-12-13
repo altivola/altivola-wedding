@@ -21,7 +21,8 @@ export const loginRoute = createRoute({
   component: LoginPage,
 })
 
-const socialProviders = ['google', 'github'] as const
+// Couples rarely have a GitHub account, so this product offers Google only (and email once a mail provider is set up).
+const socialProviders = ['google'] as const
 const providerLabels = { google: 'Google', github: 'GitHub' } as const
 
 function LoginPage() {

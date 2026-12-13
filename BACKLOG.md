@@ -22,6 +22,7 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 16. **Album Plus by QRIS (taken out on 13 Dec 2026).** Rp 49.000 once per wedding for 500 guest photos, paid by the Charming Store QRIS and confirmed by hand. It is switched off until it is worth running. The last version that has it is commit `b105ecb`. The `album_upgrades` table and the bigger album stay, so the owner can still give one wedding more room.
 17. **Site pages.** Privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
 18. **Owner alerts for contact messages.** A new message on /kontak sends a short alert to an ntfy topic (`OWNER_ALERT_URL`). The alert names the topic only, never what the sender wrote.
+19. **Google only sign-in.** GitHub is no longer offered, because couples rarely have an account there. The privacy page names Google only.
 
 ## First release
 
@@ -30,15 +31,15 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 ## Found in the 12 Dec 2026 review (not started)
 
 1. **Site basics.** The app answers 200 with the home page for every unknown path, including `/robots.txt`, `/sitemap.xml` and `/favicon.ico`. Add a real robots.txt and sitemap.xml, return 404 for unknown paths, and replace the bare English "Not Found" page with a styled one (the invalid invitation page already has one).
-2. **Sign-in choices.** Login offers Google and GitHub only, and couples rarely have a GitHub account. Consider dropping GitHub for this product, and add the email link once a mail provider is set up. The privacy page already mentions email links, so fix that line until then.
 
 ## Follow-up releases
 
-1. **Preview link for family.** A link that expires after 1 to 7 days and cannot RSVP or send wishes. [Reference](https://temuya.com/en/coba-tanpa-daftar)
-2. **Add-ons.** Extra album strips and camera rolls on top of a plan. [Reference](https://temuya.com/en/pricing?for=photobooth)
-3. **More event types.** Birthday and office events reuse the builder with their own sections and themes. [Reference](https://temuya.com/editor/onboarding)
-4. **Hijab and no alcohol variants.** Themes that draw people get a hijab option and a variant without wine glasses. [Reference](https://temuya.com/en/themes)
-5. **Usher accounts.** Let a helper scan at the door without the couple's login. [Reference](https://temuya.com/en/buku-tamu-digital)
-6. **Notifications for the couple.** Tell the couple about new RSVPs and wishes.
-7. **Song search.** Bring back the CC0 Openverse search, and look for Indonesian wedding songs with a license that allows reuse.
-8. **Set it up for me.** A request form for couples who want help filling in the invitation. [Reference](https://temuya.com/en/pricing)
+1. **Email sign-in link.** Add it once a mail provider is set up (Resend needs a domain, planned for January 2027), and mention it on the privacy page again.
+2. **Preview link for family.** A link that expires after 1 to 7 days and cannot RSVP or send wishes. [Reference](https://temuya.com/en/coba-tanpa-daftar)
+3. **Add-ons.** Extra album strips and camera rolls on top of a plan. [Reference](https://temuya.com/en/pricing?for=photobooth)
+4. **More event types.** Birthday and office events reuse the builder with their own sections and themes. [Reference](https://temuya.com/editor/onboarding)
+5. **Hijab and no alcohol variants.** Themes that draw people get a hijab option and a variant without wine glasses. [Reference](https://temuya.com/en/themes)
+6. **Usher accounts.** Let a helper scan at the door without the couple's login. [Reference](https://temuya.com/en/buku-tamu-digital)
+7. **Notifications for the couple.** Tell the couple about new RSVPs and wishes.
+8. **Song search.** Bring back the CC0 Openverse search, and look for Indonesian wedding songs with a license that allows reuse.
+9. **Set it up for me.** A request form for couples who want help filling in the invitation. [Reference](https://temuya.com/en/pricing)

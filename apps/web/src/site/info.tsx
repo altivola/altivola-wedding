@@ -54,8 +54,8 @@ export function PrivacyPage() {
         <ul>
           <li>
             {say(
-              'Akun: nama dan email dari Google, GitHub, atau link masuk lewat email.',
-              'Your account: name and email from Google, GitHub or an email sign-in link.',
+              'Akun: nama dan email dari akun Google yang kamu pakai untuk masuk.',
+              'Your account: the name and email of the Google account you sign in with.',
             )}
           </li>
           <li>

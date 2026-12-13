@@ -24,7 +24,7 @@ export const router = {
 }
 
 export type Router = typeof router
-export { createOwnerNotifier, type NotifyOwner, type OwnerAlert } from './alerts.ts'
+export { createOwnerNotifier, type NotifyOwner, type OwnerAlert, type OwnerAlertConfig } from './alerts.ts'
 export type { AuthProvider, Context } from './context.ts'
 export { mediaKeys, readMedia, readPublic, removeExpiredAlbums, removeExpiredDrafts } from './invitations.ts'
 export * from './jobs.ts'

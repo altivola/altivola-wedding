@@ -21,7 +21,7 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 15. **Album limits.** One account keeps 50 guest photos across its weddings, and guest photos are removed 90 days after the last event. The Studio has a ZIP download. When the album is short, the Studio links to the contact page (topic photos), and the owner gives that wedding a bigger album by hand (see the README).
 16. **Album Plus by QRIS (taken out on 13 Dec 2026).** Rp 49.000 once per wedding for 500 guest photos, paid by the Charming Store QRIS and confirmed by hand. It is switched off until it is worth running. The last version that has it is commit `b105ecb`. The `album_upgrades` table and the bigger album stay, so the owner can still give one wedding more room.
 17. **Site pages.** Privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
-18. **Owner alerts for contact messages.** A new message on /kontak sends a short alert to an ntfy topic (`OWNER_ALERT_URL`). The alert names the topic only, never what the sender wrote.
+18. **Owner alerts for contact messages.** A new message on /kontak is emailed to the owner through Resend (`OWNER_ALERT_EMAIL`), with the sender, the topic and the text. Reply goes to the sender when they left an email, and a phone number gets a WhatsApp link.
 19. **Google only sign-in.** GitHub is no longer offered, because couples rarely have an account there. The privacy page names Google only.
 
 ## First release

@@ -4,7 +4,7 @@ import type { NotifyOwner, OwnerAlert } from './alerts.ts'
 // Every background job, by name, with its payload type. Add new jobs here.
 export type JobPayloads = {
   'note.created': { noteId: string; userId: string }
-  /** A note for the owner, for example that a contact message arrived. See `OwnerAlert`. */
+  /** An email to the owner, for example that a contact message arrived. See `OwnerAlert`. */
   'owner.alert': OwnerAlert
 }
 
@@ -16,7 +16,7 @@ export type Jobs = {
 
 export type JobContext = {
   sql: Sql
-  /** Delivers owner alerts. Missing when no alert URL is set, and then alerts are skipped. */
+  /** Delivers owner alerts. Missing when no Resend key or owner address is set, and then alerts are skipped. */
   notifyOwner?: NotifyOwner
 }
 

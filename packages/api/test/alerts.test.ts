@@ -6,44 +6,69 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const alert = {
+  subject: 'Titip Undang: pesan baru',
+  text: 'Halo dari tes.',
+  replyTo: 'nadia@example.com',
+  key: 'contact-1',
+}
+
+function stubResend(status = 200) {
+  const fetchMock = vi.fn(async () => new Response('{"id":"abc"}', { status }))
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
 describe('owner alerts', () => {
-  it('does nothing without a URL', () => {
-    expect(createOwnerNotifier(undefined)).toBeUndefined()
+  it('does nothing without a key or an address', () => {
+    expect(createOwnerNotifier({})).toBeUndefined()
+    expect(createOwnerNotifier({ apiKey: 're_key' })).toBeUndefined()
+    expect(createOwnerNotifier({ to: 'owner@example.com' })).toBeUndefined()
   })
 
-  it('needs a topic in the URL', () => {
-    expect(() => createOwnerNotifier('https://ntfy.sh/')).toThrow(/topic/)
-  })
-
-  it('posts the alert as JSON to the server root with the topic from the URL', async () => {
-    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }))
-    vi.stubGlobal('fetch', fetchMock)
-    const notify = createOwnerNotifier('https://ntfy.sh/altivola-test-topic')
-    await notify?.({ title: 'Titip Undang', message: 'Pesan baru di halaman kontak: lainnya.' })
+  it('emails the alert through Resend with Reply-To and an idempotency key', async () => {
+    const fetchMock = stubResend()
+    await createOwnerNotifier({ apiKey: 're_key', to: 'owner@example.com' })?.(alert)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://ntfy.sh')
+    expect(url).toBe('https://api.resend.com/emails')
     expect(init.method).toBe('POST')
+    expect(init.headers).toMatchObject({ authorization: 'Bearer re_key', 'idempotency-key': 'contact-1' })
     expect(JSON.parse(init.body as string)).toEqual({
-      topic: 'altivola-test-topic',
-      title: 'Titip Undang',
-      message: 'Pesan baru di halaman kontak: lainnya.',
-      tags: ['bell'],
+      from: 'Titip Undang <onboarding@resend.dev>',
+      to: ['owner@example.com'],
+      subject: alert.subject,
+      text: alert.text,
+      reply_to: ['nadia@example.com'],
     })
   })
 
-  it('throws when the service refuses, so the queue retries the alert', async () => {
+  it('leaves out Reply-To and the idempotency key when there are none, and uses a custom sender when set', async () => {
+    const fetchMock = stubResend()
+    await createOwnerNotifier({ apiKey: 're_key', to: 'owner@example.com', from: 'Alerts <alerts@titip.id>' })?.({
+      subject: 'Tes',
+      text: 'Tanpa balasan.',
+    })
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(Object.keys(init.headers as object)).not.toContain('idempotency-key')
+    const body = JSON.parse(init.body as string)
+    expect(body.from).toBe('Alerts <alerts@titip.id>')
+    expect(body).not.toHaveProperty('reply_to')
+  })
+
+  it('throws with the status only when Resend refuses, so the queue retries', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('slow down', { status: 429 })),
+      vi.fn(async () => new Response('Isi pesan rahasia ikut di body error', { status: 429 })),
     )
-    const notify = createOwnerNotifier('https://ntfy.sh/altivola-test-topic')
-    await expect(notify?.({ title: 'Titip Undang', message: 'hi' })).rejects.toThrow(/429/)
+    const notify = createOwnerNotifier({ apiKey: 're_key', to: 'owner@example.com' })
+    const failure = await notify?.(alert).catch((error: Error) => error)
+    expect(failure).toBeInstanceOf(Error)
+    expect((failure as Error).message).toBe('Owner alert failed with status 429')
   })
 
   it('the owner.alert job hands the alert to the notifier, and skips it when there is none', async () => {
     const notifyOwner = vi.fn(async () => {})
-    const alert = { title: 'Titip Undang', message: 'Pesan baru.' }
     // The job never touches the database, so the context only needs the notifier.
     await jobHandlers['owner.alert'](alert, { sql: undefined as never, notifyOwner })
     expect(notifyOwner).toHaveBeenCalledWith(alert)

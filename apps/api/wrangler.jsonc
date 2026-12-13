@@ -46,7 +46,7 @@
     "consumers": [{ "queue": "altivola-wedding-jobs", "max_retries": 3 }]
   },
 
-  // Non secret settings. Secrets (BETTER_AUTH_SECRET, RESEND_API_KEY, OWNER_ALERT_URL, OAuth keys) go in
+  // Non secret settings. Secrets (BETTER_AUTH_SECRET, RESEND_API_KEY, OWNER_ALERT_EMAIL, OAuth keys) go in
   // `wrangler secret put <NAME>`, and in .dev.vars for `wrangler dev`.
   "vars": {
     "BETTER_AUTH_URL": "https://wedding.altivola.workers.dev",

@@ -121,8 +121,8 @@ export function PrivacyPage() {
         <h2>{say('Di mana disimpan', 'Where it is stored')}</h2>
         <p>
           {say(
-            'Aplikasi dan file berjalan di Cloudflare. Database ada di Neon (Singapura). Lagu dari YouTube diputar lewat pemutar YouTube tanpa cookie (youtube-nocookie.com), yang tunduk pada aturan privasi YouTube.',
-            'The app and files run on Cloudflare. The database is hosted by Neon (Singapore). YouTube songs play through YouTube’s no-cookie player (youtube-nocookie.com), which follows YouTube’s privacy policy.',
+            'Aplikasi dan file berjalan di Cloudflare. Database ada di Neon (Singapura). Pesan yang kamu kirim lewat halaman kontak diteruskan ke email pemilik lewat Resend. Lagu dari YouTube diputar lewat pemutar YouTube tanpa cookie (youtube-nocookie.com), yang tunduk pada aturan privasi YouTube.',
+            'The app and files run on Cloudflare. The database is hosted by Neon (Singapore). Messages you send on the contact page are forwarded to the owner’s email through Resend. YouTube songs play through YouTube’s no-cookie player (youtube-nocookie.com), which follows YouTube’s privacy policy.',
           )}
         </p>
       </section>

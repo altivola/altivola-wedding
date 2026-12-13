@@ -16,16 +16,16 @@ Titip Undang is a wedding invitation builder, live at https://wedding.altivola.w
 
 ## What's inside
 
-| Part     | Stack                                                                           |
-| -------- | ------------------------------------------------------------------------------- |
-| API      | Hono + oRPC, runs on Node or Cloudflare Workers                                 |
-| Database | Postgres, raw SQL with postgres.js, migrations as plain `.sql` files (dbmate)   |
-| Auth     | Better Auth from the starter, optional for the invitation flow                  |
-| Jobs     | One `jobs.enqueue()` API: pg-boss on Node, Cloudflare Queues on Workers         |
-| API docs | Generated from the code, Scalar UI at `/api`                                    |
-| Web      | Vite + React + TanStack Router/Query, Tailwind v4 + shadcn/ui, installable PWA  |
-| Email    | Mailpit locally, Resend with `MAIL_PROVIDER=resend` (off in production for now) |
-| Tooling  | pnpm + Turborepo, Biome, Vitest + testcontainers, GitHub Actions, Renovate      |
+| Part     | Stack                                                                                                                 |
+| -------- | --------------------------------------------------------------------------------------------------------------------- |
+| API      | Hono + oRPC, runs on Node or Cloudflare Workers                                                                       |
+| Database | Postgres, raw SQL with postgres.js, migrations as plain `.sql` files (dbmate)                                         |
+| Auth     | Better Auth from the starter, optional for the invitation flow                                                        |
+| Jobs     | One `jobs.enqueue()` API: pg-boss on Node, Cloudflare Queues on Workers                                               |
+| API docs | Generated from the code, Scalar UI at `/api`                                                                          |
+| Web      | Vite + React + TanStack Router/Query, Tailwind v4 + shadcn/ui, installable PWA                                        |
+| Email    | Mailpit locally, Resend with `MAIL_PROVIDER=resend` (off in production for now). Owner alerts use Resend on their own |
+| Tooling  | pnpm + Turborepo, Biome, Vitest + testcontainers, GitHub Actions, Renovate                                            |
 
 ## Quick start
 
@@ -112,7 +112,7 @@ The web app and the API always share one origin: the Vite proxy in dev, nginx in
 
 **Add a UI component.** `cd apps/web && pnpm dlx shadcn@latest add <component>`.
 
-**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, photos, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`. When `OWNER_ALERT_URL` is set (an ntfy topic URL, kept in `prod.env` in the secrets repo), each new message also sends a short alert to the ntfy app: the topic only, never what was written. Subscribe to the topic in the ntfy app on your phone to get them.
+**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, photos, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`. When `RESEND_API_KEY` and `OWNER_ALERT_EMAIL` are set (both in `prod.env` in the secrets repo), each new message is also emailed to that address: the topic, the sender's name and contact, and the text, with the sender's email as Reply-To or a WhatsApp link for a phone number. At most 20 alert emails go out per hour, and a failed alert never fails the sender. With Resend's test sender (`onboarding@resend.dev`) the address must be the email of the Resend account.
 
 **Give a wedding a bigger album.** Someone who needs more than 50 guest photos writes on /kontak with the topic "photos". Reply to them, then give that wedding its own album: `insert into album_upgrades (invitation_id, status, photos, price, paid_at) values ('<invitation id>', 'paid', 500, 0, now())`. Its photos stop counting against the account's 50 and the Studio shows the new limit. Set `price` to what was paid if you charge for it.
 

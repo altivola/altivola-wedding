@@ -24,7 +24,11 @@ const auth = createAuth({
 })
 const { jobs, stop: stopJobs } = await createPgBossJobs(env.DATABASE_URL, {
   sql,
-  notifyOwner: createOwnerNotifier(env.OWNER_ALERT_URL),
+  notifyOwner: createOwnerNotifier({
+    apiKey: env.RESEND_API_KEY,
+    to: env.OWNER_ALERT_EMAIL,
+    from: env.OWNER_ALERT_FROM,
+  }),
 })
 
 const mediaDirectory = resolve(process.env.WEDDING_MEDIA_DIR ?? '.wedding-media')

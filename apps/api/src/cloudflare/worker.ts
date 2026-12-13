@@ -193,9 +193,15 @@ export default {
   },
 
   queue(batch, bindings, ctx) {
-    return withRequestSql(bindings, ctx, () =>
-      runQueueBatch(batch, { sql, notifyOwner: createOwnerNotifier(envFrom(bindings).OWNER_ALERT_URL) }),
-    )
+    return withRequestSql(bindings, ctx, () => {
+      const env = envFrom(bindings)
+      const notifyOwner = createOwnerNotifier({
+        apiKey: env.RESEND_API_KEY,
+        to: env.OWNER_ALERT_EMAIL,
+        from: env.OWNER_ALERT_FROM,
+      })
+      return runQueueBatch(batch, { sql, notifyOwner })
+    })
   },
 
   // Daily cleanup (see triggers in wrangler.jsonc). 5 rounds of 400 files is about 25 D1 queries,

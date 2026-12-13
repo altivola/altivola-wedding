@@ -13,7 +13,18 @@ import './info.css'
 
 const updated = { id: '13 Desember 2026', en: '13 December 2026' }
 
-function InfoShell({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
+function InfoShell({
+  title,
+  intro,
+  children,
+  dated = true,
+}: {
+  title: string
+  intro: ReactNode
+  children: ReactNode
+  /** Show the last updated date. Policies have one, a not found page does not. */
+  dated?: boolean
+}) {
   const { language, say } = useLanguage()
   useEffect(() => {
     document.title = `${title} · ${weddingBrand}`
@@ -27,9 +38,11 @@ function InfoShell({ title, intro, children }: { title: string; intro: ReactNode
             <p className="premiere-kicker">{weddingBrand}</p>
             <h1 className="display-2">{title}</h1>
             <p>{intro}</p>
-            <small>
-              {say('Terakhir diubah', 'Last updated')} {updated[language]}
-            </small>
+            {dated && (
+              <small>
+                {say('Terakhir diubah', 'Last updated')} {updated[language]}
+              </small>
+            )}
           </header>
           <div className="info-body">{children}</div>
         </div>
@@ -302,6 +315,37 @@ export function ContactPage() {
           )}
         </form>
       )}
+    </InfoShell>
+  )
+}
+
+/** Shown for any address the app does not know. The server answers these with a 404 status as well. */
+export function NotFoundPage() {
+  const { say } = useLanguage()
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex'
+    document.head.append(meta)
+    return () => meta.remove()
+  }, [])
+  return (
+    <InfoShell
+      dated={false}
+      title={say('Halaman tidak ditemukan', 'Page not found')}
+      intro={say(
+        'Linknya mungkin salah ketik, atau halamannya sudah pindah. Mulai lagi dari beranda ya.',
+        'The link may be mistyped, or the page has moved. Start again from the home page.',
+      )}
+    >
+      <div className="premiere-actions">
+        <Link to="/" className="premiere-pill is-accent">
+          {say('Ke beranda', 'Back to home')}
+        </Link>
+        <Link to="/tema" className="premiere-pill is-outline">
+          {say('Lihat desain undangan', 'Browse designs')}
+        </Link>
+      </div>
     </InfoShell>
   )
 }

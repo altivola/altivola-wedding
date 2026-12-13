@@ -1,0 +1,13 @@
+# Titip Undang. Invitations are for the guests who got the link, so they stay out of search.
+User-agent: *
+Allow: /
+Disallow: /u/
+Disallow: /studio
+Disallow: /pratinjau/
+Disallow: /buat
+Disallow: /login
+Disallow: /notes
+Disallow: /api
+Disallow: /rpc/
+
+Sitemap: https://wedding.altivola.workers.dev/sitemap.xml

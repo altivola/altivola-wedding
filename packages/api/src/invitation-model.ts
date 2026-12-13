@@ -1,9 +1,9 @@
 // The invitation document shared by the API and the web app.
 // Keep this file free of server-only imports: the web app imports it at runtime.
 import { z } from 'zod'
-import { collectionThemes } from './collection-themes'
+import { collectionThemes } from './collection-themes.ts'
 
-export { type CollectionTheme, collectionThemes, getCollectionTheme } from './collection-themes'
+export { type CollectionTheme, collectionThemes, getCollectionTheme } from './collection-themes.ts'
 
 export const langs = ['id', 'en'] as const
 export type Lang = (typeof langs)[number]

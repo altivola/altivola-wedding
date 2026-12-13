@@ -112,7 +112,7 @@ The web app and the API always share one origin: the Vite proxy in dev, nginx in
 
 **Add a UI component.** `cd apps/web && pnpm dlx shadcn@latest add <component>`.
 
-**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, photos, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`.
+**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, photos, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`. When `OWNER_ALERT_URL` is set (an ntfy topic URL, kept in `prod.env` in the secrets repo), each new message also sends a short alert to the ntfy app: the topic only, never what was written. Subscribe to the topic in the ntfy app on your phone to get them.
 
 **Give a wedding a bigger album.** Someone who needs more than 50 guest photos writes on /kontak with the topic "photos". Reply to them, then give that wedding its own album: `insert into album_upgrades (invitation_id, status, photos, price, paid_at) values ('<invitation id>', 'paid', 500, 0, now())`. Its photos stop counting against the account's 50 and the Studio shows the new limit. Set `price` to what was paid if you charge for it.
 

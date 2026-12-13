@@ -1,10 +1,19 @@
 import type { Sql } from '@app/db'
 import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
-import { contactTopics } from './contact-topics.ts'
+import { type ContactTopic, contactTopics } from './contact-topics.ts'
 import { pub } from './context.ts'
+import type { Jobs } from './jobs.ts'
 
 export { contactTopics }
+
+/** How an owner alert names a topic. Alerts leave the app, so they carry the topic only, never what was written. */
+export const contactTopicLabels: Record<ContactTopic, string> = {
+  help: 'butuh bantuan',
+  photos: 'butuh lebih banyak foto',
+  'delete-data': 'hapus akun atau data',
+  other: 'lainnya',
+}
 
 export const contactInput = z.object({
   topic: z.enum(contactTopics),
@@ -34,6 +43,23 @@ export async function saveContactMessage(sql: Sql, input: Omit<ContactInput, 'we
   return true
 }
 
+/**
+ * Saves a message and tells the owner it is there. Returns false when the sender is over the hourly limit.
+ * A failed alert never fails the sender: the message is saved and can still be read in the table.
+ */
+export async function receiveContactMessage(sql: Sql, jobs: Jobs, input: Omit<ContactInput, 'website'>) {
+  if (!(await saveContactMessage(sql, input))) return false
+  try {
+    await jobs.enqueue('owner.alert', {
+      title: 'Titip Undang',
+      message: `Pesan baru di halaman kontak: ${contactTopicLabels[input.topic]}.`,
+    })
+  } catch (error) {
+    console.error('owner alert not queued', error)
+  }
+  return true
+}
+
 export const contact = {
   send: pub
     .route({ method: 'POST', path: '/contact', summary: 'Send a message to the Titip Undang team', tags: ['contact'] })
@@ -43,7 +69,7 @@ export const contact = {
       const { website, ...message } = input
       // Pretend it worked so bots learn nothing.
       if (website) return { ok: true }
-      if (!(await saveContactMessage(context.sql, message))) {
+      if (!(await receiveContactMessage(context.sql, context.jobs, message))) {
         throw new ORPCError('TOO_MANY_REQUESTS', { message: 'Terlalu banyak pesan. Coba lagi sejam lagi ya.' })
       }
       return { ok: true }

@@ -23,6 +23,8 @@ export const Env = z.object({
   ALTIVOLA_AUTH_ISSUER: optional.pipe(z.url().optional()),
   ALTIVOLA_AUTH_CLIENT_ID: optional,
   ALTIVOLA_AUTH_CLIENT_SECRET: optional,
+  // An ntfy topic URL (https://ntfy.sh/<topic>) that gets a short alert for new contact messages.
+  OWNER_ALERT_URL: optional.pipe(z.url().optional()),
   SENTRY_DSN: optional,
 })
 

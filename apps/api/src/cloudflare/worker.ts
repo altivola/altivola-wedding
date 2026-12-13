@@ -2,6 +2,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { Buffer } from 'node:buffer'
 import {
+  createOwnerNotifier,
   invitationShareMeta,
   readPublic,
   removeExpiredAlbums,
@@ -98,13 +99,17 @@ function d1Media(db: D1Database): WeddingMedia {
   }
 }
 
-async function getApp(bindings: Bindings) {
-  if (app) return app
+function envFrom(bindings: Bindings) {
   const vars = Object.fromEntries(Object.entries(bindings).filter(([, v]) => typeof v === 'string')) as Record<
     string,
     string
   >
-  const env = parseEnv({ ...vars, DATABASE_URL: bindings.HYPERDRIVE.connectionString })
+  return parseEnv({ ...vars, DATABASE_URL: bindings.HYPERDRIVE.connectionString })
+}
+
+async function getApp(bindings: Bindings) {
+  if (app) return app
+  const env = envFrom(bindings)
   const auth = createAuth({
     sql,
     secret: env.BETTER_AUTH_SECRET,
@@ -188,7 +193,9 @@ export default {
   },
 
   queue(batch, bindings, ctx) {
-    return withRequestSql(bindings, ctx, () => runQueueBatch(batch, { sql }))
+    return withRequestSql(bindings, ctx, () =>
+      runQueueBatch(batch, { sql, notifyOwner: createOwnerNotifier(envFrom(bindings).OWNER_ALERT_URL) }),
+    )
   },
 
   // Daily cleanup (see triggers in wrangler.jsonc). 5 rounds of 400 files is about 25 D1 queries,

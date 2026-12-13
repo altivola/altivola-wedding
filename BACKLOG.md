@@ -21,6 +21,7 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 15. **Album limits.** One account keeps 50 guest photos across its weddings, and guest photos are removed 90 days after the last event. The Studio has a ZIP download. When the album is short, the Studio links to the contact page (topic photos), and the owner gives that wedding a bigger album by hand (see the README).
 16. **Album Plus by QRIS (taken out on 13 Dec 2026).** Rp 49.000 once per wedding for 500 guest photos, paid by the Charming Store QRIS and confirmed by hand. It is switched off until it is worth running. The last version that has it is commit `b105ecb`. The `album_upgrades` table and the bigger album stay, so the owner can still give one wedding more room.
 17. **Site pages.** Privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
+18. **Owner alerts for contact messages.** A new message on /kontak sends a short alert to an ntfy topic (`OWNER_ALERT_URL`). The alert names the topic only, never what the sender wrote.
 
 ## First release
 
@@ -28,9 +29,8 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 
 ## Found in the 12 Dec 2026 review (not started)
 
-1. **Alerts for the owner.** Contact messages are only readable in the database. Send the owner a message when one arrives, for example through a Telegram bot or an email. The www forms (ideas and subscribers) have the same gap.
-2. **Site basics.** The app answers 200 with the home page for every unknown path, including `/robots.txt`, `/sitemap.xml` and `/favicon.ico`. Add a real robots.txt and sitemap.xml, return 404 for unknown paths, and replace the bare English "Not Found" page with a styled one (the invalid invitation page already has one).
-3. **Sign-in choices.** Login offers Google and GitHub only, and couples rarely have a GitHub account. Consider dropping GitHub for this product, and add the email link once a mail provider is set up. The privacy page already mentions email links, so fix that line until then.
+1. **Site basics.** The app answers 200 with the home page for every unknown path, including `/robots.txt`, `/sitemap.xml` and `/favicon.ico`. Add a real robots.txt and sitemap.xml, return 404 for unknown paths, and replace the bare English "Not Found" page with a styled one (the invalid invitation page already has one).
+2. **Sign-in choices.** Login offers Google and GitHub only, and couples rarely have a GitHub account. Consider dropping GitHub for this product, and add the email link once a mail provider is set up. The privacy page already mentions email links, so fix that line until then.
 
 ## Follow-up releases
 

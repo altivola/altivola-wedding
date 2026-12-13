@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { removeExpiredAlbums, type WeddingMedia } from '@app/api'
+import { createOwnerNotifier, removeExpiredAlbums, type WeddingMedia } from '@app/api'
 import { createAuth } from '@app/auth'
 import { createSql } from '@app/db'
 import { serve } from '@hono/node-server'
@@ -22,7 +22,10 @@ const auth = createAuth({
   sendEmail: createMailer(env),
   ...oauthProviders(env),
 })
-const { jobs, stop: stopJobs } = await createPgBossJobs(env.DATABASE_URL, { sql })
+const { jobs, stop: stopJobs } = await createPgBossJobs(env.DATABASE_URL, {
+  sql,
+  notifyOwner: createOwnerNotifier(env.OWNER_ALERT_URL),
+})
 
 const mediaDirectory = resolve(process.env.WEDDING_MEDIA_DIR ?? '.wedding-media')
 const media: WeddingMedia = {

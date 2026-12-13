@@ -19,7 +19,8 @@ export async function runQueueBatch(batch: MessageBatch<JobMessage>, ctx: JobCon
       message.ack()
     } catch (error) {
       console.error(`job ${message.body.name} failed`, error)
-      message.retry()
+      // Wait a little longer each time, so a service that is briefly busy can recover.
+      message.retry({ delaySeconds: 60 * message.attempts })
     }
   }
 }

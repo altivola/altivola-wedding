@@ -1,4 +1,4 @@
-import { albumPlusPhotos, albumPlusPrice, freeAlbumPhotos, rupiah } from '@app/api/invitation-model'
+import { freeAlbumPhotos } from '@app/api/invitation-model'
 import { Link } from '@tanstack/react-router'
 import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, CircleCheck, Heart, ScanLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -212,8 +212,8 @@ export function HomePage() {
     [
       say('Berapa biaya undangannya?', 'How much does it cost?'),
       say(
-        `Membuat dan menerbitkan undangan gratis. Akun gratis memuat ${freeAlbumPhotos} foto tamu (photobooth dan kamera) untuk semua undanganmu. Butuh lebih? Album Plus ${rupiah(albumPlusPrice)} sekali bayar per undangan, muat ${albumPlusPhotos} foto tamu.`,
-        `Creating and publishing an invitation is free. A free account holds ${freeAlbumPhotos} guest photos (photobooth and camera) across all your invitations. Need more? Album Plus is ${rupiah(albumPlusPrice)} once per invitation and holds ${albumPlusPhotos} guest photos.`,
+        `Gratis. Membuat, menerbitkan, dan membagikan undangan tidak dipungut biaya. Satu akun memuat ${freeAlbumPhotos} foto tamu (photobooth dan kamera) untuk semua undanganmu. Butuh lebih banyak? Tulis lewat halaman Kontak di bagian bawah.`,
+        `Free. Creating, publishing and sharing an invitation costs nothing. One account holds ${freeAlbumPhotos} guest photos (photobooth and camera) across all your invitations. Need more? Write on the Contact page at the bottom.`,
       ),
     ],
   ]
@@ -245,12 +245,7 @@ export function HomePage() {
               <ul className="premiere-trust">
                 <li>{say('Gratis bikin dan sebar', 'Free to make and share')}</li>
                 <li>{say('Coba tanpa akun', 'Try it without an account')}</li>
-                <li>
-                  {say(
-                    `Album Plus ${rupiah(albumPlusPrice)} kalau butuh`,
-                    `Album Plus ${rupiah(albumPlusPrice)} if you need it`,
-                  )}
-                </li>
+                <li>{say(`${freeAlbumPhotos} foto tamu gratis`, `${freeAlbumPhotos} free guest photos`)}</li>
               </ul>
             </div>
             <div className="premiere-hero-art" aria-hidden="true">

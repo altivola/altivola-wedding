@@ -1,4 +1,5 @@
-import { albumKeepDays, albumPlusPhotos, albumPlusPrice, freeAlbumPhotos, rupiah } from '@app/api/invitation-model'
+import type { ContactTopic } from '@app/api/contact-topics'
+import { albumKeepDays, freeAlbumPhotos } from '@app/api/invitation-model'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useSearch } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
@@ -10,7 +11,7 @@ import './premiere.css'
 import './home.css'
 import './info.css'
 
-const updated = { id: '6 Desember 2026', en: '6 December 2026' }
+const updated = { id: '13 Desember 2026', en: '13 December 2026' }
 
 function InfoShell({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   const { language, say } = useLanguage()
@@ -134,15 +135,6 @@ export function PrivacyPage() {
           )}
         </p>
       </section>
-      <section>
-        <h2>{say('Pembayaran', 'Payments')}</h2>
-        <p>
-          {say(
-            'Album Plus dibayar lewat QRIS. Titip Undang tidak pernah menyimpan data kartu atau rekeningmu, hanya catatan undangan mana yang sudah dibayar.',
-            'Album Plus is paid with QRIS. Titip Undang never stores your card or bank details, only a record of which invitation has been paid for.',
-          )}
-        </p>
-      </section>
     </InfoShell>
   )
 }
@@ -161,8 +153,8 @@ export function TermsPage() {
         <h2>{say('Layanan', 'The service')}</h2>
         <p>
           {say(
-            `Membuat, menerbitkan, dan membagikan undangan gratis. Akun gratis memuat ${freeAlbumPhotos} foto tamu untuk semua undanganmu. Album Plus ${rupiah(albumPlusPrice)} sekali bayar per undangan, untuk album sendiri sampai ${albumPlusPhotos} foto tamu.`,
-            `Making, publishing and sharing invitations is free. A free account holds ${freeAlbumPhotos} guest photos across all your invitations. Album Plus is ${rupiah(albumPlusPrice)} once per invitation, for its own album of up to ${albumPlusPhotos} guest photos.`,
+            `Membuat, menerbitkan, dan membagikan undangan gratis. Satu akun memuat ${freeAlbumPhotos} foto tamu untuk semua undanganmu. Butuh lebih banyak? Tulis lewat halaman kontak.`,
+            `Making, publishing and sharing invitations is free. One account holds ${freeAlbumPhotos} guest photos across all your invitations. Need more? Write on the contact page.`,
           )}
         </p>
       </section>
@@ -190,22 +182,6 @@ export function TermsPage() {
         </ul>
       </section>
       <section>
-        <h2>{say('Album Plus', 'Album Plus')}</h2>
-        <p>
-          {say(
-            'Album Plus aktif setelah pembayaran dicek, paling lama 1x24 jam. Kalau ada masalah dengan pembayaran, hubungi lewat ',
-            'Album Plus turns on once the payment is checked, within 24 hours. If something goes wrong with a payment, reach out on the ',
-          )}
-          <Link to="/kontak" search={{ topik: 'album-plus' }}>
-            {say('halaman kontak', 'contact page')}
-          </Link>
-          {say(
-            ' dan uangmu dikembalikan kalau Album Plus belum bisa aktif.',
-            ' and you get a refund if Album Plus cannot be turned on.',
-          )}
-        </p>
-      </section>
-      <section>
         <h2>{say('Ketersediaan', 'Availability')}</h2>
         <p>
           {say(
@@ -227,8 +203,6 @@ export function TermsPage() {
   )
 }
 
-export type ContactTopic = 'help' | 'album-plus' | 'delete-data' | 'other'
-
 export function ContactPage() {
   const { say } = useLanguage()
   const { topik } = useSearch({ from: '/kontak' })
@@ -236,7 +210,7 @@ export function ContactPage() {
   const send = useMutation(orpc.contact.send.mutationOptions())
   const topics: [ContactTopic, string][] = [
     ['help', say('Butuh bantuan', 'I need help')],
-    ['album-plus', say('Pembayaran Album Plus', 'Album Plus payment')],
+    ['photos', say('Butuh lebih banyak foto', 'I need more guest photos')],
     ['delete-data', say('Hapus akun atau data', 'Delete my account or data')],
     ['other', say('Lainnya', 'Something else')],
   ]
@@ -253,9 +227,9 @@ export function ContactPage() {
 
   const hint: Record<ContactTopic, string> = {
     help: say('Ceritakan apa yang terjadi dan di halaman mana.', 'Tell what happened and on which page.'),
-    'album-plus': say(
-      'Tulis link undangannya dan jam kamu bayar. Album Plus aktif paling lama 1x24 jam.',
-      'Include the invitation link and the time you paid. Album Plus turns on within 24 hours.',
+    photos: say(
+      'Tulis link undangannya dan kira-kira berapa foto tamu yang kamu butuhkan.',
+      'Include the invitation link and roughly how many guest photos you need.',
     ),
     'delete-data': say(
       'Tulis email akunmu. Semua undangan, foto, dan data tamunya ikut dihapus.',
@@ -268,8 +242,8 @@ export function ContactPage() {
     <InfoShell
       title={say('Kontak', 'Contact')}
       intro={say(
-        'Ada kendala, sudah bayar Album Plus, atau mau datamu dihapus? Tulis di sini, balasan dikirim ke WhatsApp atau email yang kamu isi.',
-        'Stuck, paid for Album Plus, or want your data deleted? Write here and the reply goes to the WhatsApp number or email you leave.',
+        'Ada kendala, butuh lebih banyak foto tamu, atau mau datamu dihapus? Tulis di sini, balasan dikirim ke WhatsApp atau email yang kamu isi.',
+        'Stuck, need more guest photos, or want your data deleted? Write here and the reply goes to the WhatsApp number or email you leave.',
       )}
     >
       {send.isSuccess ? (

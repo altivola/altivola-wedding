@@ -18,17 +18,17 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 12. **Quick fill.** The key details on one screen with a live preview. It opens by itself for an empty invitation.
 13. **Link previews.** A shared invitation link shows the couple, the date and the cover photo in WhatsApp.
 14. **Songs.** Ten wedding songs from official YouTube uploads, any YouTube link, or an MP3 or M4A upload.
-15. **Album limits.** A free account keeps 50 guest photos across its weddings, and guest photos are removed 90 days after the last event. The Studio has a ZIP download.
-16. **Album Plus by QRIS.** Rp 49.000 once per wedding for 500 guest photos. The Studio shows the Charming Store QRIS and asks the couple to confirm on /kontak (topic album-plus, saved in `contact_messages`). The owner confirms the payment by hand for now.
+15. **Album limits.** One account keeps 50 guest photos across its weddings, and guest photos are removed 90 days after the last event. The Studio has a ZIP download. When the album is short, the Studio links to the contact page (topic photos), and the owner gives that wedding a bigger album by hand (see the README).
+16. **Album Plus by QRIS (taken out on 13 Dec 2026).** Rp 49.000 once per wedding for 500 guest photos, paid by the Charming Store QRIS and confirmed by hand. It is switched off until it is worth running. The last version that has it is commit `b105ecb`. The `album_upgrades` table and the bigger album stay, so the owner can still give one wedding more room.
 17. **Site pages.** Privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
 
 ## First release
 
-1. **Payment gateway for Album Plus.** Turn Album Plus on by itself after payment (today `album_upgrades.status = 'paid'` is set by hand), and move guest photos to R2 once sales pay for it. [Reference](https://temuya.com/en/pricing)
+1. **Bring Album Plus back with a payment gateway.** Turn a bigger album on by itself after payment (today `album_upgrades.status = 'paid'` is set by hand), and move guest photos to R2 once sales pay for it. [Reference](https://temuya.com/en/pricing)
 
 ## Found in the 12 Dec 2026 review (not started)
 
-1. **Alerts for the owner.** Contact messages and Album Plus requests are only readable in the database, and the terms promise Album Plus within 24 hours of a checked payment. Send the owner a message when one arrives, for example through a Telegram bot or an email. The www forms (ideas and subscribers) have the same gap.
+1. **Alerts for the owner.** Contact messages are only readable in the database. Send the owner a message when one arrives, for example through a Telegram bot or an email. The www forms (ideas and subscribers) have the same gap.
 2. **Site basics.** The app answers 200 with the home page for every unknown path, including `/robots.txt`, `/sitemap.xml` and `/favicon.ico`. Add a real robots.txt and sitemap.xml, return 404 for unknown paths, and replace the bare English "Not Found" page with a styled one (the invalid invitation page already has one).
 3. **Sign-in choices.** Login offers Google and GitHub only, and couples rarely have a GitHub account. Consider dropping GitHub for this product, and add the email link once a mail provider is set up. The privacy page already mentions email links, so fix that line until then.
 

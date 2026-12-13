@@ -1,17 +1,9 @@
-import {
-  albumExpiresOn,
-  albumKeepDays,
-  albumPlusPhotos,
-  albumPlusPrice,
-  type InvitationDoc,
-  rupiah,
-} from '@app/api/invitation-model'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { albumExpiresOn, albumKeepDays, type InvitationDoc } from '@app/api/invitation-model'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { zipSync } from 'fflate'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
-import { QrisCard, qrisMerchant } from '@/components/qris-card'
 import { formatDate } from '@/invite/format'
 import { mediaUrl } from '@/lib/image'
 import { useLanguage } from '@/lib/language'
@@ -61,18 +53,7 @@ export function AlbumKeep({
     ...shots.map((shot) => ({ mediaId: shot.mediaId, name: `kamera/${shot.guestName}-${shot.id.slice(0, 6)}` })),
   ]
   const expired = expires !== null && expires <= today()
-  const queryClient = useQueryClient()
-  const planKey = orpc.invitations.albumPlan.queryOptions({ input: { id } })
-  const plan = useQuery(planKey)
-  const ask = useMutation(
-    orpc.invitations.requestAlbumPlus.mutationOptions({
-      onSuccess: (next) => {
-        queryClient.setQueryData(planKey.queryKey, next)
-        toast(say('Tinggal bayar lewat QRIS di bawah', 'Just pay with the QRIS below'))
-      },
-      onError: () => toast(say('Permintaan belum terkirim. Coba lagi.', 'Your request was not sent. Try again.')),
-    }),
-  )
+  const plan = useQuery(orpc.invitations.albumPlan.queryOptions({ input: { id } }))
   const used = plan.data?.used ?? strips.length + shots.length
   const limit = plan.data?.limit ?? 0
   const full = limit > 0 && used >= limit
@@ -151,7 +132,7 @@ export function AlbumKeep({
         <div className="st-keep-count">
           <span>
             <b>{Math.min(used, limit)}</b> / {limit} {say('foto tamu', 'guest photos')}
-            {plus ? ' · Album Plus' : ''}
+            {plus ? say(' · album diperbesar', ' · larger album') : ''}
           </span>
           <span className="st-keep-bar" aria-hidden="true">
             <span style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} />
@@ -167,58 +148,23 @@ export function AlbumKeep({
         </div>
       )}
       {plan.data && !plus && (
-        <div className={full ? 'st-plus is-full' : 'st-plus'}>
+        <div className={full ? 'st-more is-full' : 'st-more'}>
           <div>
-            <strong>{say('Versi gratis memang sedikit', 'The free plan is small')}</strong>
+            <strong>{say('Butuh lebih banyak foto?', 'Need more photos?')}</strong>
             <p>
               {say(
-                `Akun gratis memuat ${limit} foto tamu untuk semua undanganmu, photobooth dan kamera digabung. Undangan ini sudah memakai ${plan.data.here}. Mau lebih banyak? Album Plus ${rupiah(albumPlusPrice)} sekali bayar per undangan: album sendiri sampai ${albumPlusPhotos} foto tamu, tetap disimpan ${albumKeepDays} hari setelah acara.`,
-                `A free account holds ${limit} guest photos across all your invitations, photo booth and camera combined. This invitation has used ${plan.data.here}. Want more? Album Plus is ${rupiah(albumPlusPrice)}, paid once per invitation: its own album with up to ${albumPlusPhotos} guest photos, kept for ${albumKeepDays} days after the event.`,
+                `Satu akun memuat ${limit} foto tamu untuk semua undanganmu, photobooth dan kamera digabung. Undangan ini sudah memakai ${plan.data.here}. Kalau kurang, tulis lewat halaman kontak dan nanti dibantu tambah.`,
+                `One account holds ${limit} guest photos across all your invitations, photo booth and camera combined. This invitation has used ${plan.data.here}. If that is not enough, write on the contact page and it will be raised for you.`,
               )}
             </p>
           </div>
-          {plan.data.requested ? (
-            <div className="st-plus-pay">
-              <QrisCard
-                amount={rupiah(albumPlusPrice)}
-                note={say('Album Plus untuk undangan ini', 'Album Plus for this invitation')}
-              />
-              <ol>
-                <li>
-                  {say(
-                    `Scan QR ini dari aplikasi bank atau e-wallet, atau tekan Simpan QR lalu buka dari galeri. Pastikan namanya ${qrisMerchant}.`,
-                    `Scan this QR from your bank or e-wallet app, or tap Save QR and open it from your gallery. Make sure the name is ${qrisMerchant}.`,
-                  )}
-                </li>
-                <li>{say(`Bayar ${rupiah(albumPlusPrice)}.`, `Pay ${rupiah(albumPlusPrice)}.`)}</li>
-                <li>
-                  {say('Kabari lewat', 'Send a note on the')}{' '}
-                  <Link to="/kontak" search={{ topik: 'album-plus' }}>
-                    {say('halaman kontak', 'contact page')}
-                  </Link>{' '}
-                  {say('dengan link undangan ini', 'with this invitation link')}
-                  {slug ? ` (/u/${slug})` : ''} {say('dan jam bayarnya.', 'and the time you paid.')}
-                </li>
-              </ol>
-              <p className="st-plus-sent">
-                {say(
-                  'Album Plus aktif paling lama 1x24 jam setelah pembayaran dicek.',
-                  'Album Plus turns on within 24 hours after the payment is checked.',
-                )}
-              </p>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className={full ? 'st-button is-small is-dark' : 'st-button is-small'}
-              disabled={ask.isPending}
-              onClick={() => ask.mutate({ id })}
-            >
-              {ask.isPending
-                ? say('Menyiapkan...', 'Getting ready...')
-                : say(`Ambil Album Plus · ${rupiah(albumPlusPrice)}`, `Get Album Plus · ${rupiah(albumPlusPrice)}`)}
-            </button>
-          )}
+          <Link
+            to="/kontak"
+            search={{ topik: 'photos' }}
+            className={full ? 'st-button is-small is-dark' : 'st-button is-small'}
+          >
+            {say('Tulis di halaman kontak', 'Write on the contact page')}
+          </Link>
         </div>
       )}
       {files.length > 0 && (

@@ -9,7 +9,7 @@ Titip Undang is a wedding invitation builder, live at https://wedding.altivola.w
 - **Check-in:** QR scanning in the browser, name search, walk-ins, and a queue that keeps scans while the venue has no signal.
 - **Photobooth:** guests pick a layout and a theme frame, take three shots on their own phone, and add the strip to a shared album.
 - **Disposable camera:** each guest gets a roll of 24 shots with no preview. Five film looks. The couple decides when the album opens.
-- **Albums:** a free account keeps 50 guest photos across all its weddings. Album Plus (Rp 49.000 once per wedding, 500 guest photos) is requested in the Studio and paid by QRIS, and the owner confirms the payment by hand for now (see Common tasks). Guest photos are removed 90 days after the last event, and the Studio has a ZIP download.
+- **Albums:** one account keeps 50 guest photos across all its weddings, and guest photos are removed 90 days after the last event. The Studio has a ZIP download and, when the album is short, a link to the contact page. Album Plus (a paid, bigger album per wedding) is switched off for now; see Common tasks for giving a wedding a bigger album by hand.
 - **Languages:** the site and every Studio screen switch between Indonesian and English with one switch (`wedding-language` in `localStorage`). The invitation follows its own language setting, so a couple can work in English and still send an Indonesian invitation.
 - **Quick fill:** an empty invitation opens one screen with the key details (names, parents, events, place, story, gifts) next to a live preview.
 - **Pages:** link previews for shared invitations, and privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
@@ -112,7 +112,9 @@ The web app and the API always share one origin: the Vite proxy in dev, nginx in
 
 **Add a UI component.** `cd apps/web && pnpm dlx shadcn@latest add <component>`.
 
-**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, album-plus, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`. Album Plus payments land there too; confirm one with `update album_upgrades set status = 'paid', paid_at = now() where invitation_id = ...`.
+**Read contact messages.** The /kontak form saves to `contact_messages` (topics help, photos, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`.
+
+**Give a wedding a bigger album.** Someone who needs more than 50 guest photos writes on /kontak with the topic "photos". Reply to them, then give that wedding its own album: `insert into album_upgrades (invitation_id, status, photos, price, paid_at) values ('<invitation id>', 'paid', 500, 0, now())`. Its photos stop counting against the account's 50 and the Studio shows the new limit. Set `price` to what was paid if you charge for it.
 
 **Link previews.** On Cloudflare, `/u/<slug>` goes through the Worker, which rewrites the meta tags of `index.html` with the couple's names, the first dated event and the cover photo (or `public/og/<theme>.jpg`), so WhatsApp shows a real preview. A new theme needs its `og/<theme>.jpg` (1200x630).
 

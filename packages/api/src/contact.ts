@@ -1,9 +1,10 @@
 import type { Sql } from '@app/db'
 import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
+import { contactTopics } from './contact-topics.ts'
 import { pub } from './context.ts'
 
-export const contactTopics = ['help', 'album-plus', 'delete-data', 'other'] as const
+export { contactTopics }
 
 export const contactInput = z.object({
   topic: z.enum(contactTopics),

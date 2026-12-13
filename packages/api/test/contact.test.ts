@@ -3,6 +3,7 @@ import { applyMigrations } from '@app/db/testing'
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { contactHourlyLimit, saveContactMessage } from '../src/contact.ts'
+import { contactTopics } from '../src/contact-topics.ts'
 
 let container: StartedPostgreSqlContainer
 let sql: Sql
@@ -21,14 +22,14 @@ afterAll(async () => {
 describe('contact messages', () => {
   it('saves a message with an empty name as null', async () => {
     const ok = await saveContactMessage(sql, {
-      topic: 'album-plus',
+      topic: 'photos',
       name: '',
       contact: '0812000111',
-      message: 'Sudah bayar Album Plus buat undangan kami.',
+      message: 'Foto tamu kami hampir penuh, bisa ditambah?',
     })
     expect(ok).toBe(true)
     const rows = await sql`select topic, name, contact from contact_messages`
-    expect(rows).toEqual([{ topic: 'album-plus', name: null, contact: '0812000111' }])
+    expect(rows).toEqual([{ topic: 'photos', name: null, contact: '0812000111' }])
   })
 
   it('stops one contact after the hourly limit but not others', async () => {
@@ -42,6 +43,15 @@ describe('contact messages', () => {
   it('rejects an unknown topic at the database level', async () => {
     await expect(
       sql`insert into contact_messages (topic, contact, message) values ('spam', 'x@y.z', 'hello')`,
+    ).rejects.toThrow()
+  })
+
+  it('accepts every topic the app offers and no longer the old album-plus one', async () => {
+    for (const topic of contactTopics) {
+      await sql`insert into contact_messages (topic, contact, message) values (${topic}, 'topics@example.com', 'hello there')`
+    }
+    await expect(
+      sql`insert into contact_messages (topic, contact, message) values ('album-plus', 'x@y.z', 'hello')`,
     ).rejects.toThrow()
   })
 })

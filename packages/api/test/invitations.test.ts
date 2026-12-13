@@ -4,7 +4,6 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import {
   albumExpiresOn,
-  albumPlusPhotos,
   collectionThemes,
   freeAlbumPhotos,
   invitationDoc,
@@ -40,7 +39,6 @@ import {
   removeExpiredAlbums,
   removeExpiredDrafts,
   removeGuests,
-  requestAlbumPlus,
   saveInvitationDraft,
   saveRsvp,
   setGuestEvents,
@@ -314,27 +312,22 @@ it('shares the free album across every wedding of one account', async () => {
     used: freeAlbumPhotos,
     limit: freeAlbumPhotos,
     here: 0,
-    requested: false,
   })
   await expect(addStrip(sql, media, 'pool-two', { name: 'X', layout: 'strip', frame: 'a', jpeg })).rejects.toThrow(
     /penuh/,
   )
 
-  // A request alone changes nothing until payment is confirmed.
-  expect((await requestAlbumPlus(sql, second, owner)).requested).toBe(true)
+  // Album Plus is switched off. The owner gives one wedding a bigger album by hand, after a message on the
+  // contact page. A row that is not paid yet changes nothing.
+  const biggerAlbum = 500
+  await sql`insert into album_upgrades (invitation_id, photos, price) values (${second}, ${biggerAlbum}, 0)`
   await expect(addStrip(sql, media, 'pool-two', { name: 'X', layout: 'strip', frame: 'a', jpeg })).rejects.toThrow(
     /penuh/,
   )
 
   await sql`update album_upgrades set status = 'paid', paid_at = now() where invitation_id = ${second}`
   await addStrip(sql, media, 'pool-two', { name: 'X', layout: 'strip', frame: 'a', jpeg })
-  expect(await albumPlan(sql, second)).toEqual({
-    plan: 'plus',
-    used: 1,
-    limit: albumPlusPhotos,
-    here: 1,
-    requested: false,
-  })
+  expect(await albumPlan(sql, second)).toEqual({ plan: 'plus', used: 1, limit: biggerAlbum, here: 1 })
   // The paid wedding's photos no longer count against the free pool.
   expect((await albumPlan(sql, first)).used).toBe(freeAlbumPhotos)
 })

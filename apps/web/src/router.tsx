@@ -1,3 +1,4 @@
+import { contactTopics } from '@app/api/contact-topics'
 import { isThemeId } from '@app/api/invitation-model'
 import { createRoute, lazyRouteComponent, notFound } from '@tanstack/react-router'
 import { z } from 'zod'
@@ -42,7 +43,7 @@ const termsRoute = createRoute({
 const contactRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/kontak',
-  validateSearch: z.object({ topik: z.enum(['help', 'album-plus', 'delete-data', 'other']).optional() }),
+  validateSearch: z.object({ topik: z.enum(contactTopics).optional() }),
   component: lazyRouteComponent(() => import('./site/info'), 'ContactPage'),
 })
 

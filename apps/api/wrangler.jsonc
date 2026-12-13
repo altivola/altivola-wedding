@@ -9,14 +9,32 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
 
-  // The built web app. Only /api, /rpc and /u reach the Worker code; every other path is a
-  // file from here, and unknown paths get index.html so client side routing works.
-  // /u/<slug> goes through the Worker so a shared invitation link gets its own preview.
+  // The built web app. Files are served straight from here. The Worker runs first for the API, for
+  // /u/<slug> (a shared invitation link gets its own preview), and for the pages of the web app, which
+  // it answers with index.html so client side routing works. Any other path is a real 404 that serves
+  // 404.html, a copy of index.html, so the app still shows its own not found page.
+  // Keep the page patterns in step with appSections in packages/api/src/app-routes.ts.
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api", "/api/*", "/rpc/*", "/u/*"]
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/rpc/*",
+      "/u/*",
+      "/",
+      "/tema*",
+      "/coba*",
+      "/privasi*",
+      "/ketentuan*",
+      "/kontak*",
+      "/buat*",
+      "/login*",
+      "/studio*",
+      "/pratinjau*",
+      "/notes*"
+    ]
   },
 
   "hyperdrive": [

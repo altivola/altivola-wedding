@@ -23,14 +23,11 @@ The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27
 17. **Site pages.** Privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
 18. **Owner alerts for contact messages.** A new message on /kontak is emailed to the owner through Resend (`OWNER_ALERT_EMAIL`), with the sender, the topic and the text. Reply goes to the sender when they left an email, and a phone number gets a WhatsApp link.
 19. **Google only sign-in.** GitHub is no longer offered, because couples rarely have an account there. The privacy page names Google only.
+20. **Site basics.** A `robots.txt`, a `sitemap.xml` built from the themes, a styled 404 page, and real 404 answers for unknown paths. Invitation pages carry `noindex` so search engines skip them.
 
 ## First release
 
 1. **Bring Album Plus back with a payment gateway.** Turn a bigger album on by itself after payment (today `album_upgrades.status = 'paid'` is set by hand), and move guest photos to R2 once sales pay for it. [Reference](https://temuya.com/en/pricing)
-
-## Found in the 12 Dec 2026 review (not started)
-
-1. **Site basics.** The app answers 200 with the home page for every unknown path, including `/robots.txt`, `/sitemap.xml` and `/favicon.ico`. Add a real robots.txt and sitemap.xml, return 404 for unknown paths, and replace the bare English "Not Found" page with a styled one (the invalid invitation page already has one).
 
 ## Follow-up releases
 

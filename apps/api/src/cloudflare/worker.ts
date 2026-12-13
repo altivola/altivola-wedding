@@ -4,6 +4,7 @@ import { Buffer } from 'node:buffer'
 import {
   createOwnerNotifier,
   invitationShareMeta,
+  isAppPath,
   readPublic,
   removeExpiredAlbums,
   removeExpiredDrafts,
@@ -144,6 +145,19 @@ function withRequestSql<T>(bindings: Bindings, ctx: ExecutionContext, fn: () => 
 }
 
 const invitationPath = /^\/u\/([a-z0-9](?:-?[a-z0-9]){2,39})\/?$/
+// The photobooth, camera and album pages of an invitation. They are app pages, so they need no database here.
+const invitationSubpage = /^\/u\/[a-z0-9](?:-?[a-z0-9]){2,39}\/(booth|kamera|album)\/?$/
+
+/** The built index.html, which is the app shell every page of the web app starts from. */
+function appShell(request: Request, bindings: Bindings) {
+  return bindings.ASSETS.fetch(new Request(new URL('/', request.url), request))
+}
+
+/** Invitations are for the guests who got the link, so search engines are asked to leave them out. */
+function withHeaders(response: Response) {
+  response.headers.set('x-robots-tag', 'noindex, nofollow')
+  return response
+}
 
 /**
  * index.html for an invitation link, with the couple's names, date and picture in the meta tags
@@ -151,10 +165,11 @@ const invitationPath = /^\/u\/([a-z0-9](?:-?[a-z0-9]){2,39})\/?$/
  */
 async function invitationPage(request: Request, bindings: Bindings, slug: string) {
   const url = new URL(request.url)
-  const page = await bindings.ASSETS.fetch(new Request(new URL('/', url), request))
+  const page = await appShell(request, bindings)
   try {
     const invitation = await readPublic(sql, slug)
-    if (!invitation) return page
+    // The app shell still loads, so the page can say the invitation was not found, with the status to match.
+    if (!invitation) return withHeaders(new Response(page.body, { status: 404, headers: page.headers }))
     const meta = invitationShareMeta(invitation.doc, {
       origin: url.origin,
       slug,
@@ -165,7 +180,7 @@ async function invitationPage(request: Request, bindings: Bindings, slug: string
         el.remove()
       },
     }
-    return new HTMLRewriter()
+    const rewritten = new HTMLRewriter()
       .on('title', remove)
       .on('meta[name="description"]', remove)
       .on('meta[property^="og:"]', remove)
@@ -175,6 +190,7 @@ async function invitationPage(request: Request, bindings: Bindings, slug: string
         },
       })
       .transform(page)
+    return withHeaders(new Response(rewritten.body, rewritten))
   } catch (error) {
     console.error(error)
     return page
@@ -185,10 +201,17 @@ export default {
   fetch(request, bindings, ctx) {
     const { pathname } = new URL(request.url)
     if (pathname.startsWith('/u/')) {
+      if (request.method === 'GET' && invitationSubpage.test(pathname)) return appShell(request, bindings)
       const slug = request.method === 'GET' ? invitationPath.exec(pathname)?.[1] : undefined
       if (!slug) return bindings.ASSETS.fetch(request)
       return withRequestSql(bindings, ctx, () => invitationPage(request, bindings, slug))
     }
+    // A page of the web app: the app shell, with no database needed. Any other path that gets here is a
+    // static file, or a 404 (see not_found_handling in wrangler.jsonc).
+    if (isAppPath(pathname) && (request.method === 'GET' || request.method === 'HEAD')) {
+      return appShell(request, bindings)
+    }
+    if (!/^\/(api|rpc)(\/|$)/.test(pathname)) return bindings.ASSETS.fetch(request)
     return withRequestSql(bindings, ctx, async () => (await getApp(bindings)).fetch(request))
   },
 

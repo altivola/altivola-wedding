@@ -12,7 +12,7 @@ Titip Undang is a wedding invitation builder, live at https://wedding.altivola.w
 - **Albums:** one account keeps 50 guest photos across all its weddings, and guest photos are removed 90 days after the last event. The Studio has a ZIP download and, when the album is short, a link to the contact page. Album Plus (a paid, bigger album per wedding) is switched off for now; see Common tasks for giving a wedding a bigger album by hand.
 - **Languages:** the site and every Studio screen switch between Indonesian and English with one switch (`wedding-language` in `localStorage`). The invitation follows its own language setting, so a couple can work in English and still send an Indonesian invitation.
 - **Quick fill:** an empty invitation opens one screen with the key details (names, parents, events, place, story, gifts) next to a live preview.
-- **Pages:** link previews for shared invitations, and privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`).
+- **Pages:** link previews for shared invitations (which search engines are asked to skip), privacy, terms and contact pages (`/privasi`, `/ketentuan`, `/kontak`), a `robots.txt`, a `sitemap.xml` built from the themes, and a styled 404 page that the server also answers with a 404 status.
 
 ## What's inside
 
@@ -115,6 +115,8 @@ The web app and the API always share one origin: the Vite proxy in dev, nginx in
 **Read contact messages.** The /kontak form saves to `contact_messages` (topics help, photos, delete-data, other). There is no inbox UI yet: `select created_at, topic, contact, message from contact_messages order by created_at desc`. When `RESEND_API_KEY` and `OWNER_ALERT_EMAIL` are set (both in `prod.env` in the secrets repo), each new message is also emailed to that address: the topic, the sender's name and contact, and the text, with the sender's email as Reply-To or a WhatsApp link for a phone number. At most 20 alert emails go out per hour, and a failed alert never fails the sender. With Resend's test sender (`onboarding@resend.dev`) the address must be the email of the Resend account.
 
 **Give a wedding a bigger album.** Someone who needs more than 50 guest photos writes on /kontak with the topic "photos". Reply to them, then give that wedding its own album: `insert into album_upgrades (invitation_id, status, photos, price, paid_at) values ('<invitation id>', 'paid', 500, 0, now())`. Its photos stop counting against the account's 50 and the Studio shows the new limit. Set `price` to what was paid if you charge for it.
+
+**Add a top level page.** The Worker serves the app shell only for known sections and answers every other path with a real 404 (`404.html` is a copy of `index.html`, so the app still shows its own not found page). A new top level route needs its section in `appSections` (`packages/api/src/app-routes.ts`) and a `/<section>*` pattern in `run_worker_first` (`apps/api/wrangler.jsonc`). A test fails if either is missing. Pages that should be found by search engines also belong in `sitemap()` in `apps/web/vite.config.ts`.
 
 **Link previews.** On Cloudflare, `/u/<slug>` goes through the Worker, which rewrites the meta tags of `index.html` with the couple's names, the first dated event and the cover photo (or `public/og/<theme>.jpg`), so WhatsApp shows a real preview. A new theme needs its `og/<theme>.jpg` (1200x630).
 

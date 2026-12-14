@@ -5,7 +5,7 @@
   "name": "wedding",
   "main": "src/cloudflare/worker.ts",
   "compatibility_date": "2026-11-01",
-  // Altivola Auth is a separate Worker on the same workers.dev zone.
+  // Pinguin Charming Auth is a separate Worker on the same workers.dev zone.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
 

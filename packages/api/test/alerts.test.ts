@@ -7,7 +7,7 @@ afterEach(() => {
 })
 
 const alert = {
-  subject: 'Titip Undang: pesan baru',
+  subject: 'Pichy Wedding: pesan baru',
   text: 'Halo dari tes.',
   replyTo: 'nadia@example.com',
   key: 'contact-1',
@@ -35,7 +35,7 @@ describe('owner alerts', () => {
     expect(init.method).toBe('POST')
     expect(init.headers).toMatchObject({ authorization: 'Bearer re_key', 'idempotency-key': 'contact-1' })
     expect(JSON.parse(init.body as string)).toEqual({
-      from: 'Titip Undang <onboarding@resend.dev>',
+      from: 'Pichy Wedding <onboarding@resend.dev>',
       to: ['owner@example.com'],
       subject: alert.subject,
       text: alert.text,

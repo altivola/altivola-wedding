@@ -64,7 +64,7 @@ export function shareMetaTags(meta: ShareMeta) {
     `<title>${t}</title>`,
     `<meta name="description" content="${d}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Titip Undang" />`,
+    `<meta property="og:site_name" content="Pichy Wedding" />`,
     `<meta property="og:title" content="${t}" />`,
     `<meta property="og:description" content="${d}" />`,
     `<meta property="og:image" content="${i}" />`,

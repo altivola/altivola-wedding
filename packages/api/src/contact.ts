@@ -62,9 +62,9 @@ export function contactAlert(id: string, input: Omit<ContactInput, 'website'>): 
   const topic = contactTopicLabels[input.topic]
   const whatsapp = whatsappLink(input.contact)
   return {
-    subject: `Titip Undang: pesan baru (${topic})`,
+    subject: `Pichy Wedding: pesan baru (${topic})`,
     text: [
-      'Pesan baru di halaman kontak Titip Undang.',
+      'Pesan baru di halaman kontak Pichy Wedding.',
       '',
       `Topik: ${topic}`,
       `Nama: ${input.name || '-'}`,
@@ -98,7 +98,7 @@ export async function receiveContactMessage(sql: Sql, jobs: Jobs, input: Omit<Co
 
 export const contact = {
   send: pub
-    .route({ method: 'POST', path: '/contact', summary: 'Send a message to the Titip Undang team', tags: ['contact'] })
+    .route({ method: 'POST', path: '/contact', summary: 'Send a message to the Pichy Wedding team', tags: ['contact'] })
     .input(contactInput)
     .output(z.object({ ok: z.boolean() }))
     .handler(async ({ input, context }) => {

@@ -21,7 +21,7 @@ export type OwnerAlertConfig = {
 
 /** Emails alerts to the owner through Resend. Without a key and an address there are no alerts. */
 export function createOwnerNotifier(config: OwnerAlertConfig): NotifyOwner | undefined {
-  const { apiKey, to, from = 'Titip Undang <onboarding@resend.dev>' } = config
+  const { apiKey, to, from = 'Pichy Wedding <onboarding@resend.dev>' } = config
   if (!apiKey || !to) return undefined
   return async ({ subject, text, replyTo, key }) => {
     const response = await fetch('https://api.resend.com/emails', {

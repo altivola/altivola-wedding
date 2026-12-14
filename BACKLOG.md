@@ -1,6 +1,6 @@
-# Titip Undang feature backlog
+# Pichy Wedding feature backlog
 
-The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27: its home page, theme previews, the no sign-up builder, the photobooth and camera demos, and the pricing and FAQ pages. Titip Undang (called Hari Bersama until 29 Nov 2026) uses its own themes, art and copy. The earlier backlog came from the kondangan.app dashboard review and is covered by the items below.
+The redesign follows a review of [temuya.com](https://temuya.com/) on 2026-11-27: its home page, theme previews, the no sign-up builder, the photobooth and camera demos, and the pricing and FAQ pages. Pichy Wedding (called Titip Undang until Dec 2026, and Hari Bersama until 29 Nov 2026) uses its own themes, art and copy. The earlier backlog came from the kondangan.app dashboard review and is covered by the items below.
 
 ## Done
 

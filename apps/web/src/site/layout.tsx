@@ -143,13 +143,15 @@ export function SiteFooter() {
           <Link to="/ketentuan">{say('Ketentuan', 'Terms')}</Link>
         </div>
         <div>
-          <h3>Altivola</h3>
+          <h3>Pinguin Charming</h3>
           <a href="https://www.altivola.workers.dev">{say('Produk lain', 'Other products')}</a>
-          <a href="https://www.altivola.workers.dev/dukung">{say('Dukung Altivola', 'Support Altivola')}</a>
+          <a href="https://www.altivola.workers.dev/dukung">
+            {say('Dukung Pinguin Charming', 'Support Pinguin Charming')}
+          </a>
         </div>
       </div>
       <div className="site-wrap site-footer-bottom">
-        <span>{weddingBrand} · Altivola</span>
+        <span>{weddingBrand} · Pinguin Charming</span>
         <span>{say('Dibuat di Indonesia', 'Made in Indonesia')}</span>
       </div>
     </footer>

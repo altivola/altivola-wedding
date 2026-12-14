@@ -1,6 +1,8 @@
-# Titip Undang (altivola-wedding)
+# Pichy Wedding (pichy-wedding)
 
-Titip Undang is a wedding invitation builder, live at https://wedding.altivola.workers.dev. Anyone can pick a theme and build an invitation without an account. An account is needed to keep the draft longer than 3 days and to publish it. The product was called Hari Bersama until 29 Nov 2026, which is why some storage keys still start with `hb-`.
+Pichy Wedding (formerly Titip Undang), by Pinguin Charming.
+
+Pichy Wedding is a wedding invitation builder, live at https://wedding.altivola.workers.dev. Anyone can pick a theme and build an invitation without an account. An account is needed to keep the draft longer than 3 days and to publish it. The product was called Hari Bersama until 29 Nov 2026, which is why some storage keys still start with `hb-`.
 
 - **Builder:** 17 sections (cover, opening, couple, story, little things, events, countdown, gallery, RSVP and wishes, dress code, gift, film, live stream, photobooth, camera, notes, thank you). Each field can be hidden. Sections can be turned off and dragged into a new order. A live phone and desktop preview shows the theme's samples until the couple fills in their own details.
 - **Themes:** themes in five collections (Sinematik, Klasik, Ilustrasi, Ceria, Nusantara), each with its own cover, opening, photo frames and photobooth frame. `pickableThemes` in `packages/api/src/invitation-model.ts` is the list the pickers show. Near duplicate themes are in `retiredThemeIds`: they stay out of the pickers but still render for invitations that use them. Theme code is in `apps/web/src/invite/themes/` and the artwork is in `apps/web/public/wedding/`.
@@ -51,7 +53,7 @@ New invitations play Akad by Payung Teduh. The Studio offers ten wedding songs (
 
 Drafts started without an account get an edit token that stays in the browser (`localStorage`, key `hb-drafts`) and is sent as the `x-draft-token` header. Unclaimed drafts are removed 3 days after they are created, together with their media. After sign-in, the Studio claims the draft for the account.
 
-To enable sign-in, register the callback with Altivola Auth and set the three `ALTIVOLA_AUTH_*` variables in the API environment. For the configured production origin, the callback is `https://wedding.altivola.workers.dev/api/auth/callback/altivola`. Locally, the email magic link goes to Mailpit.
+To enable sign-in, register the callback with Pinguin Charming Auth (provider id `altivola`) and set the three `ALTIVOLA_AUTH_*` variables in the API environment. For the configured production origin, the callback is `https://wedding.altivola.workers.dev/api/auth/callback/altivola`. Locally, the email magic link goes to Mailpit.
 
 ## Deployment status
 
@@ -64,8 +66,8 @@ free limits. Once those limits are reached, D1 operations fail until quota or
 storage becomes available.
 
 Pushes to `main` deploy after CI checks when the repository variable `DEPLOY` is
-`cloudflare`. CI reads production configuration from the private Altivola
-secrets repository, applies Postgres and D1 migrations, and deploys the
+`cloudflare`. CI reads production configuration from the private Pinguin Charming
+secrets repository (`pinguincharming/secrets`), applies Postgres and D1 migrations, and deploys the
 Worker with its runtime secrets.
 
 ## Commands
@@ -124,7 +126,7 @@ The web app and the API always share one origin: the Vite proxy in dev, nginx in
 
 ## Using this template for a new project
 
-1. `gh repo create altivola/altivola-<thing> --template altivola/starter --public --clone`
+1. `gh repo create pinguincharming/pichy-<thing> --template pinguincharming/starter --public --clone`
 2. Replace `App` in `apps/web/index.html`, `apps/web/vite.config.ts` (PWA manifest), `apps/web/src/routes/root.tsx`, and `apps/api/src/app.ts` (`openapiInfo`).
 3. Replace the Worker name, Hyperdrive id, queue name, and `BETTER_AUTH_URL` in `apps/api/wrangler.jsonc` (see Deploy).
 4. Delete the notes example once you have your own feature (procedure, migration, test, page).
@@ -152,7 +154,7 @@ First deploy of a new project, from `apps/api`:
 
 **Automatic deploys:** after the first deploy, every push to `main` runs the `deploy` job in CI once the checks pass: migrations on Neon, Hyperdrive URL, `wrangler deploy`, then Worker secrets. It reads every value from the private secrets repo, so it needs:
 
-- secret `SECRETS_REPO_TOKEN`: set once on the `altivola` org, shared by every repo (the GitHub token `GH_DEPLOY_TOKEN` from `secrets/ci.env`)
+- secret `SECRETS_REPO_TOKEN`: set once on the `pinguincharming` org, shared by every repo (the GitHub token `GH_DEPLOY_TOKEN` from `secrets/ci.env`)
 - repo variable `DEPLOY=cloudflare` (a new repo from this template does not deploy until it is set)
 
 Changing `prod.env` in the secrets repo starts the same job.
@@ -161,4 +163,4 @@ Sign in stays passwordless (magic link or OAuth) because the free Workers plan a
 
 ## Brand
 
-The shadcn components use the Altivola tokens in `packages/ui/tokens.css`: black, yellow `#FAFB03`, and white. Yellow is only a fill behind black text, never text on white. The Titip Undang site, onboarding and Studio have their own look on top of that: white with lilac (`#efebfa`) as the second color, a warm yellow (`#ffe17a`) with a hard shadow for the main action of a screen, and the DynaPuff and Nunito fonts. That code is in `apps/web/src/site/` and `apps/web/src/studio/studio.css`.
+The shadcn components use the Pinguin Charming tokens in `packages/ui/tokens.css`: black, yellow `#FAFB03`, and white. Yellow is only a fill behind black text, never text on white. The Pichy Wedding site, onboarding and Studio have their own look on top of that: white with lilac (`#efebfa`) as the second color, a warm yellow (`#ffe17a`) with a hard shadow for the main action of a screen, and the DynaPuff and Nunito fonts. That code is in `apps/web/src/site/` and `apps/web/src/studio/studio.css`.

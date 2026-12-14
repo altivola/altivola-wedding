@@ -1,4 +1,4 @@
-# Titip Undang. Invitations are for the guests who got the link, so they stay out of search.
+# Pichy Wedding. Invitations are for the guests who got the link, so they stay out of search.
 User-agent: *
 Allow: /
 Disallow: /u/

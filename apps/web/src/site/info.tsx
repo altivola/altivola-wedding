@@ -58,8 +58,8 @@ export function PrivacyPage() {
     <InfoShell
       title={say('Privasi', 'Privacy')}
       intro={say(
-        'Apa saja yang disimpan Titip Undang, untuk apa, dan kapan dihapus. Singkatnya: datamu dipakai buat undanganmu saja, tidak dijual, dan tidak ada iklan.',
-        'What Titip Undang stores, why, and when it is deleted. In short: your data only powers your invitation. It is never sold and there are no ads.',
+        'Apa saja yang disimpan Pichy Wedding, untuk apa, dan kapan dihapus. Singkatnya: datamu dipakai buat undanganmu saja, tidak dijual, dan tidak ada iklan.',
+        'What Pichy Wedding stores, why, and when it is deleted. In short: your data only powers your invitation. It is never sold and there are no ads.',
       )}
     >
       <section>
@@ -182,8 +182,8 @@ export function TermsPage() {
           </li>
           <li>
             {say(
-              'Dilarang memakai Titip Undang untuk penipuan, pornografi, ujaran kebencian, atau hal lain yang melanggar hukum. Undangan seperti itu bisa dihapus tanpa pemberitahuan.',
-              'Do not use Titip Undang for scams, pornography, hate speech or anything else illegal. Such invitations can be removed without notice.',
+              'Dilarang memakai Pichy Wedding untuk penipuan, pornografi, ujaran kebencian, atau hal lain yang melanggar hukum. Undangan seperti itu bisa dihapus tanpa pemberitahuan.',
+              'Do not use Pichy Wedding for scams, pornography, hate speech or anything else illegal. Such invitations can be removed without notice.',
             )}
           </li>
           <li>
@@ -198,8 +198,8 @@ export function TermsPage() {
         <h2>{say('Ketersediaan', 'Availability')}</h2>
         <p>
           {say(
-            'Titip Undang dijaga supaya selalu jalan, tapi tidak ada jaminan bebas gangguan. Unduh album fotomu secara berkala, apalagi menjelang masa simpan habis. Fitur dan ketentuan ini bisa berubah; perubahan penting diumumkan di situs ini.',
-            'Titip Undang is kept running with care, but uninterrupted service is not guaranteed. Download your photo album regularly, especially before the keep period ends. Features and these terms can change; important changes are announced on this site.',
+            'Pichy Wedding dijaga supaya selalu jalan, tapi tidak ada jaminan bebas gangguan. Unduh album fotomu secara berkala, apalagi menjelang masa simpan habis. Fitur dan ketentuan ini bisa berubah; perubahan penting diumumkan di situs ini.',
+            'Pichy Wedding is kept running with care, but uninterrupted service is not guaranteed. Download your photo album regularly, especially before the keep period ends. Features and these terms can change; important changes are announced on this site.',
           )}
         </p>
       </section>

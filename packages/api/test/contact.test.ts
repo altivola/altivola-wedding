@@ -107,9 +107,9 @@ describe('owner alerts for contact messages', () => {
     expect(sent[0]?.name).toBe('owner.alert')
     const [saved] = await sql`select id from contact_messages`
     expect(sent[0]?.payload).toEqual({
-      subject: 'Titip Undang: pesan baru (butuh lebih banyak foto)',
+      subject: 'Pichy Wedding: pesan baru (butuh lebih banyak foto)',
       text: [
-        'Pesan baru di halaman kontak Titip Undang.',
+        'Pesan baru di halaman kontak Pichy Wedding.',
         '',
         'Topik: butuh lebih banyak foto',
         'Nama: Nadia',

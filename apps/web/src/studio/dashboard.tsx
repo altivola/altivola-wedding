@@ -123,7 +123,7 @@ export function DashboardPage() {
           ))}
           {session && mine.isSuccess && mine.data.length === 0 && drafts.length === 0 && (
             <div className="dash-empty">
-              <EmptyState art="bride">
+              <EmptyState art="pichy">
                 <p>
                   {say(
                     'Belum ada undangan. Mulai dengan memilih desain.',

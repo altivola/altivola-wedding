@@ -338,6 +338,7 @@ export function NotFoundPage() {
         'The link may be mistyped, or the page has moved. Start again from the home page.',
       )}
     >
+      <img src="/wedding/pichy.webp" alt="" width="360" height="584" className="info-pichy" />
       <div className="premiere-actions">
         <Link to="/" className="premiere-pill is-accent">
           {say('Ke beranda', 'Back to home')}

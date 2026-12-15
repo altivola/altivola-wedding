@@ -143,7 +143,10 @@ export function SiteFooter() {
           <Link to="/ketentuan">{say('Ketentuan', 'Terms')}</Link>
         </div>
         <div>
-          <h3>Pinguin Charming</h3>
+          <h3 className="site-footer-studio">
+            <img src="/wedding/pinguin-charming.webp" alt="" width="64" height="64" />
+            Pinguin Charming
+          </h3>
           <a href="https://www.altivola.workers.dev">{say('Produk lain', 'Other products')}</a>
           <a href="https://www.altivola.workers.dev/dukung">
             {say('Dukung Pinguin Charming', 'Support Pinguin Charming')}

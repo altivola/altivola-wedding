@@ -174,3 +174,11 @@
 .info-sent p {
   margin: 0;
 }
+
+/* Pichy holding an invitation on the not found page. */
+.info-pichy {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin-bottom: 20px;
+}

@@ -1114,3 +1114,15 @@ fieldset.theme-chips {
   padding: 0;
   border: 0;
 }
+
+/* The Pinguin Charming penguin next to the studio name in the footer. */
+.site-footer-studio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-footer-studio img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}

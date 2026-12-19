@@ -16,6 +16,7 @@ import {
   ImagePlus,
   LogOut,
   Monitor,
+  Moon,
   Music,
   Paintbrush,
   Pause,
@@ -27,6 +28,7 @@ import {
   Send,
   Settings,
   Smartphone,
+  Sun,
   Trash2,
   TriangleAlert,
   Upload,
@@ -70,6 +72,8 @@ const icons = {
   down: ArrowDown,
   logout: LogOut,
   zap: Zap,
+  sun: Sun,
+  moon: Moon,
 } as const
 
 export type IconName = keyof typeof icons

@@ -182,7 +182,7 @@ function FrameCheck({
         )}
         <span
           className={`absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full border-2 ${
-            checked ? 'border-ink bg-ink text-white' : 'border-white bg-white/80'
+            checked ? 'border-ink bg-ink text-paper' : 'border-paper bg-paper/80'
           }`}
           aria-hidden="true"
         >

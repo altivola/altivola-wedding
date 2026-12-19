@@ -104,13 +104,13 @@ function CameraSettings({ invitation, slug }: { invitation: Editable; slug: stri
         title={say('Isi satu rol', 'Roll size')}
         hint={say('Jumlah jepretan untuk setiap tamu.', 'How many shots each guest gets.')}
       >
-        <fieldset className="inline-flex rounded-full border border-border bg-white p-1" disabled={save.isPending}>
+        <fieldset className="inline-flex rounded-full border border-border bg-paper p-1" disabled={save.isPending}>
           <legend className="sr-only">{say('Jepretan per rol', 'Shots per roll')}</legend>
           {rollSizes.map((size) => (
             <label
               key={size}
               className={`cursor-pointer rounded-full px-5 py-2 font-semibold text-[14px] transition focus-within:ring-[3px] focus-within:ring-ink/30 ${
-                camera.shots === size ? 'bg-ink text-white' : 'text-soft hover:text-ink'
+                camera.shots === size ? 'bg-ink text-paper' : 'text-soft hover:text-ink'
               }`}
             >
               <input
@@ -191,7 +191,7 @@ function FilmOption({ id, checked, onPick }: { id: FilmId; checked: boolean; onP
   return (
     <label
       className={`flex cursor-pointer flex-col gap-2 rounded-[18px] border-2 p-2 transition focus-within:ring-[3px] focus-within:ring-ink/30 ${
-        checked ? 'border-ink' : 'border-border hover:border-[#cfc6b4]'
+        checked ? 'border-ink' : 'border-border hover:border-[var(--st-line-strong)]'
       }`}
     >
       <input type="radio" name="camera-film" checked={checked} onChange={onPick} className="sr-only" />
@@ -202,7 +202,7 @@ function FilmOption({ id, checked, onPick }: { id: FilmId; checked: boolean; onP
           <span className="hb-skeleton block size-full" />
         )}
         {checked ? (
-          <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-ink text-white">
+          <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-ink text-paper">
             <Check className="size-3.5" aria-hidden="true" />
           </span>
         ) : null}

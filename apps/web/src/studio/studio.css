@@ -16,7 +16,52 @@
   --st-line-strong: #cfcdc8;
   --st-sand-deep: #e0d9f5;
   --st-yellow: #ffe17a;
-  --st-shadow: 3px 4px 0 var(--hb-ink);
+  /* Text on yellow stays black in both themes. */
+  --st-on-yellow: #171717;
+  --st-shadow-color: var(--hb-ink);
+  --st-shadow: 3px 4px 0 var(--st-shadow-color);
+  --st-glass: var(--st-glass);
+  --st-focus: var(--st-focus);
+  --st-knob: #fff;
+  --st-drag: var(--st-drag);
+  --st-grip: #a9a6a0;
+  --st-warn-text: #b4581a;
+  --st-missing-bg: #fdf0de;
+  --st-green-bg: #dcebd3;
+  --st-green-fg: #2f5d34;
+  --st-warn-bg: #fbe5c8;
+  --st-warn-fg: #8a4b0f;
+  --st-red-bg: #f6d8d2;
+  --st-red-fg: #9a2f1b;
+}
+
+/* Dark Studio follows the system setting or the saved choice (the .dark class on <html>).
+   The dashboard and onboarding reuse light homepage parts, so they stay light. */
+.dark :is(.st, .st-empty-page) {
+  color-scheme: dark;
+  --hb-paper: #221f2b;
+  --hb-ink: #f4f1ea;
+  --hb-soft: #cfcad9;
+  --hb-faint: #a7a2b5;
+  --hb-line: #3a3548;
+  --hb-sand: #15131b;
+  --hb-terra: #f0896f;
+  --st-line-strong: #565068;
+  --st-sand-deep: #312c40;
+  --st-shadow-color: #000;
+  --st-glass: rgb(34 31 43 / 0.96);
+  --st-focus: rgb(255 255 255 / 0.14);
+  --st-knob: #f4f1ea;
+  --st-drag: #3b3551;
+  --st-grip: #7a748b;
+  --st-warn-text: #f2a466;
+  --st-missing-bg: #3a2a17;
+  --st-green-bg: #203a25;
+  --st-green-fg: #a9d79f;
+  --st-warn-bg: #3d2b15;
+  --st-warn-fg: #f5c78c;
+  --st-red-bg: #43201b;
+  --st-red-fg: #f6a897;
 }
 
 .st {
@@ -114,11 +159,11 @@
 .st-button.is-dark {
   border-color: var(--hb-ink);
   background: var(--st-yellow);
-  color: var(--hb-ink);
+  color: var(--st-on-yellow);
   box-shadow: var(--st-shadow);
 }
 .st-button.is-dark:hover:not(:disabled) {
-  box-shadow: 4px 6px 0 var(--hb-ink);
+  box-shadow: 4px 6px 0 var(--st-shadow-color);
 }
 .st-button.is-small {
   height: 36px;
@@ -171,7 +216,7 @@
 }
 .st-icon-button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 2px 3px 0 var(--hb-ink);
+  box-shadow: 2px 3px 0 var(--st-shadow-color);
 }
 .st-label {
   display: flex;
@@ -191,14 +236,14 @@
   padding: 10px 14px;
   border: 1px solid var(--st-line-strong);
   border-radius: 14px;
-  background: #fff;
+  background: var(--hb-paper);
   color: var(--hb-ink);
   font: 500 15px / 1.4 var(--hb-body);
 }
 .st-input:focus {
   border-color: var(--hb-ink);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(28 26 22 / 0.08);
+  box-shadow: 0 0 0 3px var(--st-focus);
 }
 .st-input.is-auto {
   width: auto;
@@ -264,13 +309,14 @@ textarea.st-input {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--st-knob);
   transition: transform 0.2s ease;
 }
 .st-switch.is-on {
   background: var(--hb-ink);
 }
 .st-switch.is-on span {
+  background: var(--hb-paper);
   transform: translateX(16px);
 }
 .st-chip {
@@ -285,24 +331,24 @@ textarea.st-input {
   font-weight: 700;
 }
 .st-chip.is-green {
-  background: #dcebd3;
-  color: #2f5d34;
+  background: var(--st-green-bg);
+  color: var(--st-green-fg);
 }
 .st-chip.is-warn {
-  background: #fbe5c8;
-  color: #8a4b0f;
+  background: var(--st-warn-bg);
+  color: var(--st-warn-fg);
 }
 .st-chip.is-red {
-  background: #f6d8d2;
-  color: #9a2f1b;
+  background: var(--st-red-bg);
+  color: var(--st-red-fg);
 }
 .st-badge {
   display: inline-block;
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #fbe5c8;
-  color: #8a4b0f;
+  background: var(--st-warn-bg);
+  color: var(--st-warn-fg);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -351,7 +397,7 @@ textarea.st-input {
   color: var(--hb-ink);
 }
 .st-rail-item.is-active {
-  background: #fff;
+  background: var(--hb-paper);
   color: var(--hb-ink);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
 }
@@ -361,7 +407,7 @@ textarea.st-input {
   overflow: hidden;
   border-radius: 16px;
   border: 2px solid var(--hb-ink);
-  box-shadow: 2px 3px 0 var(--hb-ink);
+  box-shadow: 2px 3px 0 var(--st-shadow-color);
 }
 .st-rail-thumb .thumb {
   min-height: 0;
@@ -389,7 +435,7 @@ textarea.st-input {
   border: 0;
   border-radius: 50%;
   background: var(--hb-ink);
-  color: #fff;
+  color: var(--hb-paper);
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
@@ -458,7 +504,7 @@ textarea.st-input {
   padding: 16px 18px;
   border: 1px solid var(--hb-line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-banner > div {
   flex: 1;
@@ -482,7 +528,7 @@ textarea.st-input {
   justify-content: space-around;
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--hb-line);
-  background: rgb(255 255 255 / 0.96);
+  background: var(--st-glass);
   backdrop-filter: blur(10px);
 }
 .st-tabbar-item {
@@ -524,7 +570,7 @@ textarea.st-input {
 .st-form,
 .st-preview {
   border-radius: 26px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-sections {
   display: flex;
@@ -580,13 +626,13 @@ button.st-section {
   position: relative;
   z-index: 2;
   outline: 2px solid var(--hb-ink);
-  background: #fff;
+  background: var(--hb-paper);
   /* Lifted like an isometric slab: a lilac edge and an ink shadow. */
   box-shadow:
-    1px 1px 0 #d9d0f3,
-    2px 2px 0 #d9d0f3,
-    3px 3px 0 #d9d0f3,
-    5px 5px 0 var(--hb-ink);
+    1px 1px 0 var(--st-drag),
+    2px 2px 0 var(--st-drag),
+    3px 3px 0 var(--st-drag),
+    5px 5px 0 var(--st-shadow-color);
   transform: translate(-4px, -4px);
   cursor: grabbing;
 }
@@ -608,7 +654,7 @@ button.st-section {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #b4581a;
+  color: var(--st-warn-text);
   font-size: 11.5px;
   font-weight: 600;
 }
@@ -622,7 +668,7 @@ button.st-section {
   height: 30px;
   flex: none;
   border-radius: 8px;
-  color: #a9a6a0;
+  color: var(--st-grip);
   cursor: grab;
   touch-action: none;
 }
@@ -655,7 +701,7 @@ button.st-section {
   align-items: center;
   gap: 8px;
   padding: 12px 0;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-form-head h2 {
   margin: 0;
@@ -670,7 +716,7 @@ button.st-section {
   height: 34px;
   border: 1px solid var(--hb-line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--hb-paper);
   cursor: pointer;
 }
 .st-form-body {
@@ -696,8 +742,8 @@ button.st-section {
   padding: 12px 14px;
   border: 0;
   border-radius: 14px;
-  background: #fdf0de;
-  color: #8a4b0f;
+  background: var(--st-missing-bg);
+  color: var(--st-warn-fg);
   font: 600 13px / 1.3 var(--hb-body);
   text-align: left;
   cursor: pointer;
@@ -718,7 +764,7 @@ button.st-section {
   padding: 14px;
   border: 1px solid var(--hb-line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-field.is-hidden {
   opacity: 0.55;
@@ -755,7 +801,7 @@ button.st-section {
   padding: 2px;
   border: 1px solid var(--st-line-strong);
   border-radius: 12px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-photo {
   display: flex;
@@ -857,7 +903,7 @@ button.st-section {
   height: 26px;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--st-glass);
   cursor: pointer;
 }
 .st-gallery-tools button:first-child svg,
@@ -879,7 +925,7 @@ button.st-section {
 .st-gallery-add.is-busy {
   border-style: solid;
   border-color: var(--hb-ink);
-  background: #efebfa;
+  background: var(--hb-sand);
   cursor: progress;
 }
 /* Busy state of an upload: the phone-to-album scene loops until the file is in. */
@@ -888,7 +934,7 @@ button.st-section {
   flex: none;
 }
 .st-photo-thumb:has(.st-upload-loop) {
-  background: #efebfa;
+  background: var(--hb-sand);
 }
 .st-photo-thumb .st-upload-loop {
   width: 100%;
@@ -897,7 +943,7 @@ button.st-section {
   width: 52px;
   margin-left: auto;
   border-radius: 10px;
-  background: #efebfa;
+  background: var(--hb-sand);
 }
 .st-mini-list {
   margin: 0 0 10px;
@@ -927,11 +973,12 @@ button.st-section {
 .st-theme:hover {
   transform: translateY(-2px);
   border-color: var(--hb-ink);
-  box-shadow: 2px 3px 0 var(--hb-ink);
+  box-shadow: 2px 3px 0 var(--st-shadow-color);
 }
 .st-theme.is-on {
   border: 2px solid var(--hb-ink);
   background: var(--st-yellow);
+  color: var(--st-on-yellow);
   box-shadow: var(--st-shadow);
 }
 .st-theme-art {
@@ -1076,7 +1123,7 @@ button.st-section {
   border: 0;
   border-radius: 999px;
   background: var(--hb-ink);
-  color: #fff;
+  color: var(--hb-paper);
   font: 700 14px / 1 var(--hb-body);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.25);
   cursor: pointer;
@@ -1141,7 +1188,7 @@ button.st-section {
   overflow-y: auto;
   padding: 24px;
   border-radius: 26px;
-  background: #fff;
+  background: var(--hb-paper);
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.3);
 }
 /* A tall dialog scrolls instead of squeezing its buttons and fields. */
@@ -1186,8 +1233,8 @@ button.st-section {
   margin: 0;
   padding: 12px 14px 12px 30px;
   border-radius: 14px;
-  background: #fdf0de;
-  color: #8a4b0f;
+  background: var(--st-missing-bg);
+  color: var(--st-warn-fg);
   font-size: 13px;
 }
 
@@ -1223,7 +1270,7 @@ button.st-section {
 .st-card {
   padding: 20px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-card h2 {
   margin: 0 0 4px;
@@ -1239,7 +1286,7 @@ button.st-section {
 .st-stat {
   padding: 16px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-stat b {
   display: block;
@@ -1258,7 +1305,7 @@ button.st-section {
   gap: 10px;
   padding: 28px;
   border-radius: 26px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-locked h2 {
   margin: 0;
@@ -1309,7 +1356,7 @@ button.st-section {
   padding: 0 14px;
   border: 1px solid var(--st-line-strong);
   border-radius: 999px;
-  background: #fff;
+  background: var(--hb-paper);
   color: var(--hb-faint);
 }
 .st-search input {
@@ -1401,7 +1448,7 @@ button.st-section {
   padding: 14px;
   border: 1.5px solid var(--hb-line);
   border-radius: 24px;
-  background: #fff;
+  background: var(--hb-paper);
   color: var(--hb-ink);
   font: inherit;
   text-align: left;
@@ -1475,7 +1522,7 @@ button.st-section {
   gap: 12px;
   padding: 12px max(16px, calc((100vw - 1180px) / 2 + 20px)) calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--hb-line);
-  background: rgb(255 255 255 / 0.96);
+  background: var(--st-glass);
   backdrop-filter: blur(10px);
 }
 .ob-summary {
@@ -1628,8 +1675,8 @@ button.st-section {
   margin: 12px 0;
   padding: 12px 14px;
   border-radius: 16px;
-  background: #f6d8d2;
-  color: #9a2f1b;
+  background: var(--st-red-bg);
+  color: var(--st-red-fg);
   font-size: 14px;
 }
 .ho-edit .st-input:first-child {
@@ -1784,7 +1831,7 @@ button.st-section {
 }
 .st-more.is-full {
   border-style: solid;
-  box-shadow: 3px 3px 0 var(--hb-ink);
+  box-shadow: 3px 3px 0 var(--st-shadow-color);
 }
 
 /* Account menu from the rail avatar */
@@ -1861,7 +1908,7 @@ button.st-section {
   padding: 3px;
   border: 2px solid var(--hb-ink);
   border-radius: 99px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-language button {
   min-width: 34px;
@@ -1878,7 +1925,7 @@ button.st-section {
 }
 .st-language button[aria-pressed="true"] {
   background: var(--hb-ink);
-  color: #fff;
+  color: var(--hb-paper);
 }
 
 /* Quick fill: the key details on one screen, at the top of the section list. */
@@ -1886,7 +1933,7 @@ button.st-section {
   padding: 0;
   border: 0;
   background: none;
-  color: #b4581a;
+  color: var(--st-warn-text);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -1898,8 +1945,8 @@ button.st-section.st-quick-row {
   position: relative;
   margin-bottom: 4px;
   border: 2px solid var(--hb-ink);
-  background: #fff;
-  box-shadow: -3px 3px 0 var(--hb-ink);
+  background: var(--hb-paper);
+  box-shadow: -3px 3px 0 var(--st-shadow-color);
 }
 button.st-section.st-quick-row.is-on {
   background: var(--hb-sand);
@@ -1914,8 +1961,8 @@ button.st-section.st-quick-row.is-on {
   height: 22px;
   border: 2px solid var(--hb-ink);
   border-radius: 50%;
-  background: #ffe17a;
-  color: var(--hb-ink);
+  background: var(--st-yellow);
+  color: var(--st-on-yellow);
   transform: translateY(-50%);
 }
 .st-quick-progress {
@@ -1937,12 +1984,12 @@ button.st-section.st-quick-row.is-on {
   overflow: hidden;
   border: 2px solid var(--hb-ink);
   border-radius: 99px;
-  background: #fff;
+  background: var(--hb-paper);
 }
 .st-quick-meter span {
   display: block;
   height: 100%;
-  background: #ffe17a;
+  background: var(--st-yellow);
   transition: width 0.3s ease;
 }
 .st-quick-group {

@@ -25,7 +25,7 @@ export function HostPage({ title, intro, children }: { title: string; intro?: st
 
 export function NoticeCard({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[24px] border border-border bg-white p-6">
+    <div className="flex flex-col items-start gap-3 rounded-[24px] border border-border bg-paper p-6">
       <p className="font-display font-semibold text-[20px] text-ink">{title}</p>
       {text ? <p className="max-w-[560px] text-[15px] text-soft">{text}</p> : null}
       {action}
@@ -45,7 +45,7 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-[24px] border border-border bg-white p-5">
+    <section className="rounded-[24px] border border-border bg-paper p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-[16px] text-ink">{title}</h2>
@@ -178,7 +178,7 @@ export function Switch({
         className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${checked ? 'bg-ink' : 'bg-[var(--st-line-strong)]'} ${focusRing}`}
       >
         <span
-          className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`}
+          className={`absolute top-1 left-1 size-5 rounded-full shadow transition-transform ${checked ? 'translate-x-5 bg-paper' : 'bg-[var(--st-knob)]'}`}
         />
       </button>
     </div>
@@ -276,7 +276,7 @@ export function QrPanel({
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <div className="grid size-[168px] shrink-0 place-items-center rounded-[20px] border border-border bg-white p-2">
+      <div className="grid size-[168px] shrink-0 place-items-center rounded-[20px] border border-border bg-paper p-2">
         {qr ? (
           <img
             src={qr}

@@ -9,6 +9,7 @@ Pichy Wedding is a wedding invitation builder, live at https://wedding.altivola.
 - **Guests:** personal links with the guest's name on the cover, up to three events with a per guest choice of which events they see, CSV import and export, WhatsApp messages from a template, and share links for group chats.
 - **Replies:** RSVP with party size, a check-in QR for guests who say yes, and wishes that the couple can hide.
 - **Check-in:** QR scanning in the browser, name search, walk-ins, and a queue that keeps scans while the venue has no signal.
+- **Dark Studio:** the Studio follows the device's dark setting, with a sun and moon button in its header to choose. The dashboard and the create flow stay light like the homepage.
 - **Handout desk:** the same QR records boxed meals, souvenirs and other things guests take home, per person or per invitation, optionally for one event, so no one takes twice. A guest who skipped the door is checked in at the desk.
 - **Photobooth:** guests pick a layout and a theme frame, take three shots on their own phone, and add the strip to a shared album.
 - **Disposable camera:** each guest gets a roll of 24 shots with no preview. Five film looks. The couple decides when the album opens.

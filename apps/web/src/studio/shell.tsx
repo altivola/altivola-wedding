@@ -8,6 +8,7 @@ import { authClient } from '@/lib/auth'
 import { draftToken, forgetDraft, setActiveDraft } from '@/lib/drafts'
 import { useLanguage } from '@/lib/language'
 import { client, errorMessage } from '@/lib/orpc'
+import { currentTheme, setTheme, type Theme } from '@/lib/theme'
 import { copyText, toast } from '@/lib/toast'
 import { IsoScene } from '@/site/iso/iso-scene'
 import { ThemeThumb } from '@/site/theme-thumb'
@@ -404,6 +405,7 @@ export function StudioShell() {
               </p>
             </div>
             <div className="st-header-actions">
+              <StudioTheme />
               <StudioLanguage />
               {value.invitation.slug && value.invitation.publishedAt && (
                 <a
@@ -485,6 +487,29 @@ export function StudioShell() {
         {publishing && <PublishDialog value={value} onClose={() => setPublishing(false)} />}
       </div>
     </StudioContext.Provider>
+  )
+}
+
+/** Light or dark Studio. It starts from the system setting and remembers a choice. */
+function StudioTheme() {
+  const { say } = useLanguage()
+  const [theme, setState] = useState<Theme>(currentTheme)
+  const next = theme === 'dark' ? 'light' : 'dark'
+  return (
+    <button
+      type="button"
+      className="st-icon-button st-theme-toggle"
+      aria-label={
+        next === 'dark' ? say('Pakai mode gelap', 'Use dark mode') : say('Pakai mode terang', 'Use light mode')
+      }
+      title={next === 'dark' ? say('Mode gelap', 'Dark mode') : say('Mode terang', 'Light mode')}
+      onClick={() => {
+        setTheme(next)
+        setState(next)
+      }}
+    >
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
+    </button>
   )
 }
 

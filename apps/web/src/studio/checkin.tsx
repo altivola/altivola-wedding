@@ -482,7 +482,9 @@ function CheckInBoard() {
         </Modal>
       )}
       {desk ? (
-        <HandoutRecent guests={list} items={handouts.items} records={handouts.records} onChange={handouts.reload} />
+        handouts.items.length > 0 && (
+          <HandoutRecent guests={list} items={handouts.items} records={handouts.records} onChange={handouts.reload} />
+        )
       ) : (
         <div className="st-card">
           <h2>{say('Baru datang', 'Just arrived')}</h2>

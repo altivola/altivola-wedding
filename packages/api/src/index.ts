@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { contact } from './contact.ts'
 import { pub } from './context.ts'
+import { handouts } from './handouts.ts'
 import { invitations } from './invitations.ts'
 import { music } from './music.ts'
 import { notes } from './notes.ts'
@@ -21,6 +22,7 @@ export const router = {
   music,
   contact,
   invitations,
+  handouts,
 }
 
 export type Router = typeof router

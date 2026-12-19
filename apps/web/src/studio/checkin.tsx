@@ -7,11 +7,31 @@ import { playMoment } from '@/site/iso/player'
 import { EmptyState } from '@/studio/empty-state'
 import { useStudio } from './context'
 import { Gate } from './gate'
+import { HandoutEditor, HandoutModal, HandoutRecent, HandoutStats, useHandouts } from './handouts'
 import { Icon } from './icons'
 import { Modal } from './modal'
 
 type Guest = Awaited<ReturnType<typeof client.invitations.guests>>[number]
 type Queued = { code: string; party: number; name: string; at: string }
+type Mode = 'door' | 'desk'
+
+function modeKey(id: string) {
+  return `hb-checkin-mode-${id}`
+}
+function readMode(id: string): Mode {
+  try {
+    return localStorage.getItem(modeKey(id)) === 'desk' ? 'desk' : 'door'
+  } catch {
+    return 'door'
+  }
+}
+function writeMode(id: string, mode: Mode) {
+  try {
+    localStorage.setItem(modeKey(id), mode)
+  } catch {
+    // Without storage the mode resets on reload.
+  }
+}
 
 async function scan(video: HTMLVideoElement, signal: AbortSignal) {
   const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
@@ -89,6 +109,11 @@ function CheckInBoard() {
   const [search, setSearch] = useState('')
   const [walkIn, setWalkIn] = useState({ name: '', party: 1 })
   const [queue, setQueue] = useState<Queued[]>(() => readQueue(invitation.id))
+  const [mode, setMode] = useState<Mode>(() => readMode(invitation.id))
+  const [collecting, setCollecting] = useState<Guest | null>(null)
+  const [editing, setEditing] = useState(false)
+  const handouts = useHandouts()
+  const desk = mode === 'desk'
   const video = useRef<HTMLVideoElement>(null)
   const reload = useCallback(
     () => queryClient.invalidateQueries({ queryKey: orpc.invitations.guests.key({ input: { id: invitation.id } }) }),
@@ -134,6 +159,10 @@ function CheckInBoard() {
           toast(say('Kode ini bukan untuk undangan ini', 'This code is not for this invitation'))
           return
         }
+        if (desk) {
+          setCollecting(guest)
+          return
+        }
         setFound(guest)
         setParty(guest.party || guest.seats)
       })
@@ -147,7 +176,7 @@ function CheckInBoard() {
         )
       })
     return () => controller.abort()
-  }, [scanning, guests.data, invitation.slug, say])
+  }, [scanning, guests.data, invitation.slug, say, desk])
 
   const confirm = async (guest: Guest, count: number) => {
     try {
@@ -191,58 +220,216 @@ function CheckInBoard() {
   const people = arrived.reduce((sum, guest) => sum + (guest.checkedInParty ?? 0), 0)
   const expected = listed.reduce((sum, guest) => sum + (guest.attending ? (guest.party ?? 0) : 0), 0)
   const needle = search.trim().toLowerCase()
-  const matches = needle ? listed.filter((guest) => guest.name.toLowerCase().includes(needle)).slice(0, 12) : []
+  const matches = needle
+    ? (desk ? list : listed).filter((guest) => guest.name.toLowerCase().includes(needle)).slice(0, 12)
+    : []
+  const reloadAll = () => {
+    void reload()
+    void handouts.reload()
+  }
+  const switchMode = (next: Mode) => {
+    setMode(next)
+    writeMode(invitation.id, next)
+    setScanning(false)
+  }
 
   return (
     <>
-      <div className="st-stats">
-        <div className="st-stat">
-          <b>
-            {people} / {expected}
-          </b>
-          <span>{say('orang datang dari yang konfirmasi', 'people arrived out of those who confirmed')}</span>
-        </div>
-        <div className="st-stat">
-          <b>{arrived.filter((guest) => !guest.walkIn).length}</b>
-          <span>{say('tamu undangan', 'invited guests')}</span>
-        </div>
-        <div className="st-stat">
-          <b>{arrived.filter((guest) => guest.walkIn).length}</b>
-          <span>{say('tamu tanpa undangan', 'walk-in guests')}</span>
-        </div>
-        {queue.length > 0 && (
-          <div className="st-stat">
-            <b>{queue.length}</b>
-            <span>{say('menunggu sinyal', 'waiting for signal')}</span>
-          </div>
-        )}
+      <div className="st-segment ci-mode">
+        {(
+          [
+            ['door', say('Pintu masuk', 'Door')],
+            ['desk', say('Meja paket', 'Handout desk')],
+          ] as const
+        ).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => switchMode(value)}>
+            {label}
+          </button>
+        ))}
       </div>
-      <div className="st-card">
-        <h2>{say('Scan QR tamu', 'Scan guest QR')}</h2>
-        <p className="st-muted">
-          {say(
-            'Tamu yang konfirmasi hadir punya QR di undangannya. Arahkan kamera ke kode itu.',
-            'Guests who confirmed have a QR on their invitation. Point the camera at that code.',
-          )}
-        </p>
-        {scanning ? (
-          <div className="ci-scan">
-            <video ref={video} playsInline muted />
-            <button type="button" className="st-button" onClick={() => setScanning(false)}>
-              {say('Berhenti', 'Stop')}
+      {editing && <HandoutEditor items={handouts.items} onClose={() => setEditing(false)} onSaved={handouts.reload} />}
+      {collecting && (
+        <HandoutModal
+          guest={list.find((guest) => guest.id === collecting.id) ?? collecting}
+          items={handouts.items}
+          records={handouts.records}
+          onClose={() => setCollecting(null)}
+          onDone={reloadAll}
+        />
+      )}
+      {desk && (
+        <div className="st-card">
+          <div className="st-row is-between">
+            <div>
+              <h2>{say('Meja paket', 'Handout desk')}</h2>
+              <p className="st-muted">
+                {handouts.items.length
+                  ? say(
+                      `Scan QR yang sama untuk ${handouts.items.map((item) => item.name).join(', ')}. Tamu yang belum check-in dicatat hadir sekalian.`,
+                      `Scan the same QR for ${handouts.items.map((item) => item.name).join(', ')}. Guests who have not checked in are checked in too.`,
+                    )
+                  : say(
+                      'Catat nasi kotak, souvenir, atau barang lain yang dibawa pulang tamu, supaya tidak ada yang ambil dua kali.',
+                      'Record boxed meals, souvenirs or other things guests take home, so no one takes twice.',
+                    )}
+              </p>
+            </div>
+            <button
+              type="button"
+              className={handouts.items.length ? 'st-button is-small' : 'st-button is-dark'}
+              disabled={!handouts.loaded}
+              onClick={() => setEditing(true)}
+            >
+              <Icon name={handouts.items.length ? 'gear' : 'plus'} size={15} />{' '}
+              {handouts.items.length ? say('Atur barang', 'Edit items') : say('Tambah barang', 'Add items')}
             </button>
           </div>
-        ) : (
-          <button
-            type="button"
-            className="st-button is-dark is-large"
-            style={{ marginTop: 12 }}
-            onClick={() => setScanning(true)}
-          >
-            <Icon name="scan" /> {say('Mulai scan', 'Start scan')}
-          </button>
-        )}
-      </div>
+        </div>
+      )}
+      {desk ? (
+        handouts.items.length > 0 && <HandoutStats guests={list} items={handouts.items} records={handouts.records} />
+      ) : (
+        <div className="st-stats">
+          <div className="st-stat">
+            <b>
+              {people} / {expected}
+            </b>
+            <span>{say('orang datang dari yang konfirmasi', 'people arrived out of those who confirmed')}</span>
+          </div>
+          <div className="st-stat">
+            <b>{arrived.filter((guest) => !guest.walkIn).length}</b>
+            <span>{say('tamu undangan', 'invited guests')}</span>
+          </div>
+          <div className="st-stat">
+            <b>{arrived.filter((guest) => guest.walkIn).length}</b>
+            <span>{say('tamu tanpa undangan', 'walk-in guests')}</span>
+          </div>
+          {queue.length > 0 && (
+            <div className="st-stat">
+              <b>{queue.length}</b>
+              <span>{say('menunggu sinyal', 'waiting for signal')}</span>
+            </div>
+          )}
+        </div>
+      )}
+      {(!desk || handouts.items.length > 0) && (
+        <>
+          <div className="st-card">
+            <h2>{say('Scan QR tamu', 'Scan guest QR')}</h2>
+            <p className="st-muted">
+              {say(
+                'Tamu yang konfirmasi hadir punya QR di undangannya. Arahkan kamera ke kode itu.',
+                'Guests who confirmed have a QR on their invitation. Point the camera at that code.',
+              )}
+            </p>
+            {scanning ? (
+              <div className="ci-scan">
+                <video ref={video} playsInline muted />
+                <button type="button" className="st-button" onClick={() => setScanning(false)}>
+                  {say('Berhenti', 'Stop')}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="st-button is-dark is-large"
+                style={{ marginTop: 12 }}
+                onClick={() => setScanning(true)}
+              >
+                <Icon name="scan" /> {say('Mulai scan', 'Start scan')}
+              </button>
+            )}
+          </div>
+          <div className="st-card">
+            <h2>{say('Cari nama', 'Search by name')}</h2>
+            <p className="st-muted">{say('Untuk tamu yang lupa QR-nya.', 'For guests who forgot their QR.')}</p>
+            <label className="st-search" style={{ marginTop: 12 }}>
+              <Icon name="search" size={16} />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={say('Ketik nama tamu', 'Type the guest name')}
+              />
+            </label>
+            <div className="st-list" style={{ marginTop: 6 }}>
+              {matches.map((guest) => (
+                <div key={guest.id} className="st-list-row">
+                  <div className="st-list-main">
+                    <strong>{guest.name}</strong>
+                    <span>
+                      {guest.walkIn ? say('Tanpa undangan', 'Walk-in') : guest.label || say('Tamu', 'Guest')} ·{' '}
+                      {say(`${guest.seats} kursi`, `${guest.seats} ${guest.seats === 1 ? 'seat' : 'seats'}`)}
+                      {guest.checkedInAt ? say(' · sudah datang', ' · arrived') : ''}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="st-button is-small is-dark"
+                    onClick={() => {
+                      if (desk) {
+                        setCollecting(guest)
+                        return
+                      }
+                      setFound(guest)
+                      setParty(guest.party || guest.seats)
+                    }}
+                  >
+                    {desk ? say('Paket', 'Handouts') : say('Check-in', 'Check-in')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="st-card">
+            <h2>{say('Tamu tanpa undangan', 'Walk-in guests')}</h2>
+            <form
+              className="st-row"
+              style={{ marginTop: 12 }}
+              onSubmit={async (event) => {
+                event.preventDefault()
+                try {
+                  const row = await client.invitations.walkIn({
+                    id: invitation.id,
+                    name: walkIn.name.trim(),
+                    party: walkIn.party,
+                  })
+                  setWalkIn({ name: '', party: 1 })
+                  await reload()
+                  if (desk) setCollecting(row)
+                  else playMoment('scanner', say(`${row.name} dicatat`, `${row.name} is added`))
+                } catch (error) {
+                  toast(errorMessage(error, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
+                }
+              }}
+            >
+              <input
+                className="st-input"
+                style={{ flex: 1, minWidth: 180 }}
+                value={walkIn.name}
+                onChange={(event) => setWalkIn({ ...walkIn, name: event.target.value })}
+                placeholder={say('Nama', 'Name')}
+                required
+                maxLength={100}
+              />
+              <input
+                className="st-input is-auto"
+                type="number"
+                min={1}
+                max={20}
+                value={walkIn.party}
+                aria-label={say('Jumlah orang', 'Number of people')}
+                onChange={(event) =>
+                  setWalkIn({ ...walkIn, party: Math.max(1, Math.min(20, Number(event.target.value) || 1)) })
+                }
+                style={{ width: 80 }}
+              />
+              <button type="submit" className="st-button is-dark">
+                {say('Catat', 'Add')}
+              </button>
+            </form>
+          </div>
+        </>
+      )}
       {found && (
         <Modal label={say('Check-in', 'Check-in')} onClose={() => setFound(null)}>
           <h2>{found.name}</h2>
@@ -294,121 +481,46 @@ function CheckInBoard() {
           </div>
         </Modal>
       )}
-      <div className="st-card">
-        <h2>{say('Cari nama', 'Search by name')}</h2>
-        <p className="st-muted">{say('Untuk tamu yang lupa QR-nya.', 'For guests who forgot their QR.')}</p>
-        <label className="st-search" style={{ marginTop: 12 }}>
-          <Icon name="search" size={16} />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={say('Ketik nama tamu', 'Type the guest name')}
-          />
-        </label>
-        <div className="st-list" style={{ marginTop: 6 }}>
-          {matches.map((guest) => (
-            <div key={guest.id} className="st-list-row">
-              <div className="st-list-main">
-                <strong>{guest.name}</strong>
-                <span>
-                  {guest.label || say('Tamu', 'Guest')} ·{' '}
-                  {say(`${guest.seats} kursi`, `${guest.seats} ${guest.seats === 1 ? 'seat' : 'seats'}`)}
-                  {guest.checkedInAt ? say(' · sudah datang', ' · arrived') : ''}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="st-button is-small is-dark"
-                onClick={() => {
-                  setFound(guest)
-                  setParty(guest.party || guest.seats)
-                }}
-              >
-                {say('Check-in', 'Check-in')}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="st-card">
-        <h2>{say('Tamu tanpa undangan', 'Walk-in guests')}</h2>
-        <form
-          className="st-row"
-          style={{ marginTop: 12 }}
-          onSubmit={async (event) => {
-            event.preventDefault()
-            try {
-              await client.invitations.walkIn({ id: invitation.id, name: walkIn.name.trim(), party: walkIn.party })
-              playMoment('scanner', say(`${walkIn.name} dicatat`, `${walkIn.name} is added`))
-              setWalkIn({ name: '', party: 1 })
-              await reload()
-            } catch (error) {
-              toast(errorMessage(error, say('Ada yang salah. Coba lagi.', 'Something went wrong. Try again.')))
-            }
-          }}
-        >
-          <input
-            className="st-input"
-            style={{ flex: 1, minWidth: 180 }}
-            value={walkIn.name}
-            onChange={(event) => setWalkIn({ ...walkIn, name: event.target.value })}
-            placeholder={say('Nama', 'Name')}
-            required
-            maxLength={100}
-          />
-          <input
-            className="st-input is-auto"
-            type="number"
-            min={1}
-            max={20}
-            value={walkIn.party}
-            aria-label={say('Jumlah orang', 'Number of people')}
-            onChange={(event) =>
-              setWalkIn({ ...walkIn, party: Math.max(1, Math.min(20, Number(event.target.value) || 1)) })
-            }
-            style={{ width: 80 }}
-          />
-          <button type="submit" className="st-button is-dark">
-            {say('Catat', 'Add')}
-          </button>
-        </form>
-      </div>
-      <div className="st-card">
-        <h2>{say('Baru datang', 'Just arrived')}</h2>
-        <div className="st-list" style={{ marginTop: 6 }}>
-          {arrived.length === 0 && (
-            <EmptyState art="groom">{say('Belum ada yang check-in.', 'No one has checked in yet.')}</EmptyState>
-          )}
-          {[...arrived]
-            .sort((a, b) => (b.checkedInAt ?? '').localeCompare(a.checkedInAt ?? ''))
-            .slice(0, 30)
-            .map((guest) => (
-              <div key={guest.id} className="st-list-row">
-                <div className="st-list-main">
-                  <strong>{guest.name}</strong>
-                  <span>
-                    {say(
-                      `${guest.checkedInParty} orang`,
-                      `${guest.checkedInParty} ${guest.checkedInParty === 1 ? 'person' : 'people'}`,
-                    )}{' '}
-                    ·{' '}
-                    {guest.checkedInAt
-                      ? new Date(guest.checkedInAt).toLocaleTimeString(language === 'en' ? 'en-GB' : 'id-ID', {
-                          timeStyle: 'short',
-                        })
-                      : ''}
-                    {guest.walkIn ? say(' · tanpa undangan', ' · walk-in') : ''}
-                  </span>
+      {desk ? (
+        <HandoutRecent guests={list} items={handouts.items} records={handouts.records} onChange={handouts.reload} />
+      ) : (
+        <div className="st-card">
+          <h2>{say('Baru datang', 'Just arrived')}</h2>
+          <div className="st-list" style={{ marginTop: 6 }}>
+            {arrived.length === 0 && (
+              <EmptyState art="groom">{say('Belum ada yang check-in.', 'No one has checked in yet.')}</EmptyState>
+            )}
+            {[...arrived]
+              .sort((a, b) => (b.checkedInAt ?? '').localeCompare(a.checkedInAt ?? ''))
+              .slice(0, 30)
+              .map((guest) => (
+                <div key={guest.id} className="st-list-row">
+                  <div className="st-list-main">
+                    <strong>{guest.name}</strong>
+                    <span>
+                      {say(
+                        `${guest.checkedInParty} orang`,
+                        `${guest.checkedInParty} ${guest.checkedInParty === 1 ? 'person' : 'people'}`,
+                      )}{' '}
+                      ·{' '}
+                      {guest.checkedInAt
+                        ? new Date(guest.checkedInAt).toLocaleTimeString(language === 'en' ? 'en-GB' : 'id-ID', {
+                            timeStyle: 'short',
+                          })
+                        : ''}
+                      {guest.walkIn ? say(' · tanpa undangan', ' · walk-in') : ''}
+                    </span>
+                  </div>
+                  {!guest.walkIn && (
+                    <button type="button" className="st-button is-small is-ghost" onClick={() => undo(guest)}>
+                      {say('Batalkan', 'Undo')}
+                    </button>
+                  )}
                 </div>
-                {!guest.walkIn && (
-                  <button type="button" className="st-button is-small is-ghost" onClick={() => undo(guest)}>
-                    {say('Batalkan', 'Undo')}
-                  </button>
-                )}
-              </div>
-            ))}
+              ))}
+          </div>
         </div>
-      </div>
+      )}
     </>
   )
 }

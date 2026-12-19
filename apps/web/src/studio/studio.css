@@ -1614,6 +1614,24 @@ button.st-section {
   font-size: 26px;
   text-align: center;
 }
+.ci-mode {
+  align-self: flex-start;
+}
+.ho-done {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f6d8d2;
+  color: #9a2f1b;
+  font-size: 14px;
+}
+.ho-edit .st-input:first-child {
+  flex: 1;
+  min-width: 160px;
+}
 
 .st-builder > * {
   min-width: 0;

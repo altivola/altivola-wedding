@@ -41,7 +41,7 @@ const slugSchema = z
   .min(3)
   .max(40)
   .regex(/^[a-z0-9](-?[a-z0-9])*$/, 'Pakai huruf kecil, angka, dan tanda hubung')
-const codeSchema = z.string().regex(/^[a-z0-9]{6}$/)
+export const codeSchema = z.string().regex(/^[a-z0-9]{6}$/)
 const base64 = (max: number) =>
   z
     .string()
@@ -191,7 +191,7 @@ async function requireEditable(sql: Sql, id: string, access: Access) {
   return row
 }
 
-async function requireOwned(sql: Sql, id: string, userId: string) {
+export async function requireOwned(sql: Sql, id: string, userId: string) {
   const row = await findEditable(sql, id, { userId, tokenHash: null })
   if (!row) throw new ORPCError('NOT_FOUND')
   return row
@@ -477,7 +477,7 @@ export type GuestRow = {
   checkedInParty: number | null
 }
 
-const guestColumns = (sql: Sql) => sql`
+export const guestColumns = (sql: Sql) => sql`
   id, code, name, phone, email, label, events, seats, walk_in as "walkIn", attending, party,
   responded_at::text as "respondedAt", checked_in_at::text as "checkedInAt", checked_in_party as "checkedInParty"
 `
@@ -779,7 +779,7 @@ const guestInput = z.object({
   seats: z.number().int().min(1).max(20).default(2),
 })
 
-const guestRow = z.object({
+export const guestRow = z.object({
   id: z.uuid(),
   code: z.string(),
   name: z.string(),

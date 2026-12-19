@@ -79,8 +79,8 @@ export function PrivacyPage() {
           </li>
           <li>
             {say(
-              'Data tamu: nama tamu yang kamu masukkan, konfirmasi kehadiran, ucapan, dan check-in.',
-              'Guest data: the guest names you add, RSVPs, wishes and check-ins.',
+              'Data tamu: nama tamu yang kamu masukkan, konfirmasi kehadiran, ucapan, check-in, dan paket yang sudah diambil.',
+              'Guest data: the guest names you add, RSVPs, wishes, check-ins and handouts collected.',
             )}
           </li>
           <li>

@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./contact-topics": "./src/contact-topics.ts",
+    "./handout-model": "./src/handout-model.ts",
     "./invitation-model": "./src/invitation-model.ts",
     "./music": "./src/music.ts",
     "./studio-english": "./src/studio-english.ts"

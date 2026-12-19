@@ -1144,6 +1144,10 @@ button.st-section {
   background: #fff;
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.3);
 }
+/* A tall dialog scrolls instead of squeezing its buttons and fields. */
+.st-dialog > * {
+  flex-shrink: 0;
+}
 .st-dialog h2 {
   margin: 0;
   font-family: var(--hb-display);

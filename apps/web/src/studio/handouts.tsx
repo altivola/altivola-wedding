@@ -48,11 +48,22 @@ export function waitingGuests(guests: Guest[], items: Item[], records: Taken[]) 
   )
 }
 
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+function Stepper({
+  label,
+  value,
+  onChange,
+  hideLabel = false,
+}: {
+  label: string
+  value: number
+  onChange: (value: number) => void
+  /** The row already shows the label, so only the buttons name it. */
+  hideLabel?: boolean
+}) {
   const { say } = useLanguage()
   return (
     <div className="ci-stepper">
-      <span>{label}</span>
+      {!hideLabel && <span>{label}</span>}
       <button
         type="button"
         className="st-icon-button"
@@ -232,7 +243,7 @@ export function HandoutEditor({
         <button
           type="button"
           className="st-button is-small"
-          style={{ marginTop: 8 }}
+          style={{ marginTop: 8, alignSelf: 'flex-start' }}
           onClick={() => setDrafts([...drafts, { name: '', per: 'person', event: null, stock: '' }])}
         >
           <Icon name="plus" size={15} /> {say('Tambah barang', 'Add item')}
@@ -351,6 +362,7 @@ export function HandoutModal({
             </div>
             <Stepper
               label={row.item.name}
+              hideLabel
               value={amountOf(row)}
               onChange={(value) => setAmounts({ ...amounts, [row.item.id]: value })}
             />
